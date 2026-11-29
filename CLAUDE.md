@@ -35,6 +35,10 @@ caminante»):
 |---|---|---|
 | Código (tech) | `~/dev/caminante/codigo` | `depto/codigo` |
 | Legal y fiscal | `~/dev/caminante/legal-fiscal` | `depto/legal-fiscal` |
+| Negocio (business model canvas y business plan) | `~/dev/caminante/negocio` | `depto/negocio` |
+
+Negocio nació el 29 nov 2026 y trabaja en `design/negocio/` (su README dice de
+dónde sale cada dato); no escribe código ni texto legal.
 
 Los departamentos son independientes: código no decide lo legal ni lo fiscal,
 y legal no escribe código. Se hablan por mensajes y por
