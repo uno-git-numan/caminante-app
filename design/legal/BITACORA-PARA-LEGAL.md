@@ -38,9 +38,10 @@ descuenta un cargo de cancelación fijo cuando cancela el cliente, y el
 convenio pasa a la operadora el costo del procesador cuando la salida se
 cancela por su causa. No toca precio ni checkout.
 
-**Un dato que me sirve:** de los 9 pagos devueltos, cuántos fueron porque
-canceló el cliente y cuántos porque se canceló la salida. Sólo en los primeros
-se habría podido retener algo.
+**Con tu conteo del 29 nov** (7 por salida cancelada, 1 de persona a los 3
+días hábiles de pagar, 1 sin registro; los 9 de la casa): nada era retenible.
+El de $16,500 cae en el arrepentimiento legal (pagó lunes 31 ago, salida a
+más de 10 días hábiles, reembolso el jueves 3 sep). Queda en D32, punto 7.
 
 ---
 

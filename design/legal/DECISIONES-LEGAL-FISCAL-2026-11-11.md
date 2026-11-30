@@ -1007,6 +1007,23 @@ El porcentaje del cargo de cancelación lo decide Luis. Referencia: el costo med
 
 **6 · El convenio.** Cualquiera de los dos caminos es versión nueva, mayor. La v3.6 sigue sin publicarse (verificado el 29 nov: en la base están v3.2, v3.3 y v3.5), así que el cambio puede ir en la misma publicación. No lo redacto hasta que Luis elija.
 
+**7 · Lo que dicen los 9 pagos devueltos (conteo de código, 29 nov, sin datos de clientes).** Los 9 son ventas de la casa; ninguno de operadora.
+
+| Por qué se devolvió | Pagos | Importe | Costo del procesador que consta | ¿Se habría podido retener? |
+|---|---|---|---|---|
+| Se canceló la salida (una de ellas por no alcanzar cupo) | 7 | $22,950 | $762.83 (en 5 de 7) | No |
+| Canceló la persona, a los 3 días hábiles de pagar y con la salida a más de 10 días hábiles | 1 | $16,500 | No se guardó | No: cae en el arrepentimiento legal (LFPC 56) |
+| Sin registro de la causa | 1 | $2,550 | $109.97 | No se sabe |
+| **Total** | **9** | **$42,000** | **$872.80** | |
+
+**Conclusión.** De lo que se sabe, ni el camino B ni el C habrían recuperado un peso: todo fue salida cancelada por la casa o arrepentimiento dentro del plazo de ley. Tampoco la propuesta original, que en esos casos no es válida. El costo que se perdió es el costo de cancelar salidas propias. Lo que sí lo reduce, sin tocar la ley:
+
+- **Cancelar menos salidas ya cobradas.** La cláusula de cupo mínimo (D26) ya está en producción: fija la fecha de confirmación y avisa a tiempo.
+- **Ofrecer cambio de fecha o saldo a favor antes de devolver.** Si el cliente lo acepta, no hay devolución y no se pierde la comisión del procesador. Tiene que ser su elección: el derecho a la devolución no se le puede quitar (LFPC 92 y 92 Bis).
+- **La transferencia no tiene este costo.**
+
+El camino C sigue siendo válido como protección hacia adelante, sobre todo cuando haya ventas de operadoras, pero con estos datos no es urgente.
+
 **Fuentes leídas el 29 nov.** LFPC 7, 7 Bis, 10, 56, 76 Bis, 90, 92, 92 Bis y 92 Ter (texto con reforma DOF 12-12-2025); NOM-010-TUR-2001, 5.2, 6.2.5 y 6.4; LIVA 18 (texto con última reforma DOF 12-11-2021); comunicado de Profeco del 30 jul 2025; documentación de recargos de Stripe. No leí los contratos de afiliación bancarios ni las reglas de las marcas de tarjetas: de ellos sólo cito lo que dice Profeco.
 
 ## 5 · El convenio, cerrado (v3.2 → v3.3)
