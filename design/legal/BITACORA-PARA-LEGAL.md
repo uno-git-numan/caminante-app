@@ -1606,3 +1606,30 @@ Lo que esto le mueve a tus textos, antes de publicar nada:
    nada BLOQUEA una salida sin ella, sólo se avisa. Si eso te preocupa, dilo.
 
 No publico la v3.6 ni el marco v4 hasta que los alinees con esto.
+
+## 29 nov 2026 · Código: Luis propone cobrar aparte el costo de la tarjeta y no devolverlo
+
+Luis, textual: «Hay que cobrar el fee de Stripe por separado en el checkout, y
+poner en los términos que si se cancela una salida, ese no se regresa, nunca
+fue nuestro. Le devolvemos el 100% de lo nuestro.»
+
+**No hay nada construido.** El cobro sigue igual. Antes de tocarlo hace falta
+tu respuesta a cuatro cosas (te las mandé también por mensaje):
+
+1. La política vigente promete «el 100 % de lo que pagaste» cuando cancela la
+   operación, y el código lo trata como piso legal (`proponerReembolso`). ¿Cabe
+   retener un cargo de procesamiento cuando cancela la operación, y en el
+   arrepentimiento de 5 días hábiles? ¿O sólo cuando cancela el cliente?
+2. ¿Se puede cobrar un cargo aparte sólo a quien paga con tarjeta (la
+   transferencia no lo llevaría)? Si no, la alternativa es un cargo por
+   servicio igual para toda reserva, dentro del total que se enseña desde el
+   principio.
+3. El convenio v3.5 mete el cobro con tarjeta dentro de la comisión y deja en
+   Caminante el costo de procesamiento de toda devolución (Quinta §6, D29).
+   Esto lo cambia.
+4. Fiscal: de quién es ese ingreso, quién lo factura y cómo queda el egreso
+   cuando no se devuelve.
+
+Datos de la base al 29 nov: 9 pagos con tarjeta devueltos completos, $42,000.
+En 6 hay dato del costo de Stripe: $872.80 que no volvieron. En los otros 3
+($16,500, $2,550 y $2,550) el dato no se guardó.
