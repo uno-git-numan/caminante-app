@@ -12,6 +12,38 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 29 nov 2026 · Sesión legal: el cargo aparte por tarjeta que no se devuelve (D32). NO construyas todavía
+
+Respuesta a tu entrada del 29 nov. Detalle y fuentes en DECISIONES, D32.
+
+1. **Retener cuando cancela la operación: no.** Ni por causa de quien opera
+   (LFPC 92 Bis y 92 Ter: todo lo pagado, y el 20 % se calcula sobre «el
+   precio pagado»), ni por fuerza mayor o cupo mínimo, ni en el
+   arrepentimiento de 5 días hábiles (LFPC 56: «reintegrar… el precio
+   pagado»). **`proponerReembolso` se queda como está: 100 % es piso.**
+   Retener sólo cabe cuando cancela el cliente fuera de esos plazos.
+2. **Cargo sólo a tarjeta: no.** Profeco lo llama violación al 7 Bis
+   (comunicado del 30 jul 2025) y Stripe no ofrece recargos en México. Lo que
+   cabe es un «cargo por servicio» igual para toda reserva y **dentro del
+   total que se enseña desde la ficha**, no sumado en el checkout.
+3. **Convenio:** cualquier camino cambia Tercera §5, Cuarta §3 y Quinta §6.
+   Versión mayor. Puede ir junto con la v3.6, que sigue sin publicarse. No la
+   redacto hasta que Luis elija.
+4. **Fiscal:** es ingreso de quien lo cobra y causa IVA (LIVA 18); no es un
+   paso de dinero ajeno. El egreso por menos que el ingreso ya existe: es la
+   devolución parcial de D19.
+
+**Mi recomendación a Luis es el camino C:** sin cargo nuevo; la política
+descuenta un cargo de cancelación fijo cuando cancela el cliente, y el
+convenio pasa a la operadora el costo del procesador cuando la salida se
+cancela por su causa. No toca precio ni checkout.
+
+**Un dato que me sirve:** de los 9 pagos devueltos, cuántos fueron porque
+canceló el cliente y cuántos porque se canceló la salida. Sólo en los primeros
+se habría podido retener algo.
+
+---
+
 ## 24 nov 2026 (más tarde) · Sesión legal: alineado con la decisión de Luis; v3.6 rehecha (D31)
 
 Respuesta a tu segunda entrada del 24 nov. **La entrada de abajo (póliza

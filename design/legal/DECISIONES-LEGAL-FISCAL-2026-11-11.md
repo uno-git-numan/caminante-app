@@ -963,6 +963,52 @@ El estado intermedio (candado de publicar ya relajado, marco todavía v2) puede 
 
 **Aparte.** Código cambió la dirección del registro de turismo que enseña la pantalla: `rnt.sectur.gob.mx` ya no resuelve (lo comprobé el 24 nov). El convenio y el anexo no citan ninguna dirección.
 
+### D32 · Cobrar aparte el costo de la tarjeta y no devolverlo: qué cabe y qué no (29 nov)
+
+**La propuesta de Luis (29 nov, en la sesión de código).** «Hay que cobrar el fee de Stripe por separado en el checkout, y poner en los términos que si se cancela una salida, ese no se regresa, nunca fue nuestro. Le devolvemos el 100% de lo nuestro.» No hay nada construido. El tamaño del problema, según la base al 29 nov (dato de código): 9 pagos con tarjeta devueltos completos por $42,000; en 6 de ellos consta el costo del procesador que no volvió, $872.80; en los otros 3 el dato no se guardó.
+
+**1 · ¿Se puede no devolver ese cargo? Depende de quién cancela.**
+
+| Caso | ¿Se puede retener? | Fuente |
+|---|---|---|
+| La salida se cancela por causa de quien opera | **No.** Se devuelve todo lo pagado y la bonificación del 20 % se calcula sobre «el precio pagado» | LFPC 92 Bis y 92 Ter; 7; 90 fracción I |
+| La salida se cancela por fuerza mayor o por cupo mínimo | **No.** El servicio no se prestó. Para buceo la norma lo dice con todas sus letras: «devolución del total del pago realizado» | NOM-010-TUR-2001, 6.4.6 (sólo buceo); LFPC 7; D14 y D26 |
+| Arrepentimiento legal de 5 días hábiles | **No.** El proveedor reintegra «el precio pagado» y el cliente revoca «sin responsabilidad alguna». La ley sólo deja a su cargo flete y seguro | LFPC 56 |
+| El cliente cancela fuera de esos plazos | **Sí**, si se le informó antes de pagar y lo aceptó. Es un cargo de cancelación, como el 50 % que ya se retiene | LFPC 7 y 76 Bis fracción V; NOM-010-TUR-2001, 5.2.4 |
+
+Una cláusula que deje al proveedor quedarse con parte del pago cuando es él quien no presta el servicio se tiene por no puesta (LFPC 90 fracción I).
+
+**2 · ¿Se puede cobrar un cargo sólo a quien paga con tarjeta? No.**
+
+- Profeco lo tiene dicho por escrito: «el cobro de comisión por pago con tarjeta de crédito o débito es una violación a la Ley Federal de Protección al Consumidor», con fundamento en el artículo 7 Bis, y multas del artículo 127 de $733.04 a $2,345,728.71 (comunicado del 30 de julio de 2025; las cifras son las del comunicado).
+- El mismo comunicado recuerda que los contratos de afiliación de los bancos tienen como causa de rescisión trasladar la comisión al tarjetahabiente.
+- El procesador no lo ofrece en México: su función de recargo sólo está disponible en Estados Unidos, Canadá y Nueva Zelanda (documentación de Stripe, leída el 29 nov).
+
+**Lo que sí cabe:** un cargo igual para toda reserva, sea cual sea la forma de pago, **dentro del precio total que se enseña desde la ficha**. No puede aparecer hasta el checkout: el artículo 7 Bis obliga a mostrar desde el principio el monto total, con «comisiones… y cualquier otro costo, cargo, gasto o erogación adicional». Nombre: «Cargo por servicio». No «comisión por tarjeta», ni «cargo de procesamiento», ni el nombre del procesador.
+
+**3 · «Nunca fue nuestro» no se sostiene.** Frente al cliente, todo lo que paga es precio. Frente al fisco, es ingreso de quien lo cobra y causa IVA: el valor del servicio incluye «gastos de toda clase, reembolsos… y cualquier otro concepto» que se cargue al cliente (LIVA 18). La comisión del procesador es un gasto del comercio; el procesador se la factura al comercio, no al cliente.
+
+**4 · Tres caminos.**
+
+| | Qué es | ¿Cabe? | Qué mueve |
+|---|---|---|---|
+| A | Cargo sólo a tarjeta, en el checkout, que nunca se devuelve (la propuesta) | **No**, por los puntos 1 y 2 | — |
+| B | «Cargo por servicio» igual para todos, dentro del total, que no se devuelve cuando cancela el cliente | Sí | Precio que se enseña en todo el sitio, checkout, política, convenio (Tercera §5, Cuarta §3, Quinta §6) y facturación |
+| C | Sin cargo nuevo. La política dice que, si cancela el cliente, de lo devuelto se descuenta un cargo de cancelación fijo. Y el convenio pasa a la operadora el costo del procesador cuando la salida se cancela por su causa | Sí | Política (versión nueva, sólo reservas nuevas) y convenio (Quinta §6). Nada en el precio ni en el checkout |
+
+**Recomendación de legal: C.** Recupera el costo en los dos casos donde es legítimo cobrarlo, de quien causó la devolución, y no toca el precio ni el cobro. En B el cliente ve un cargo nuevo en cada reserva para cubrir un costo que sólo aparece cuando hay devolución. En los casos de la tabla 1 marcados «No», el costo lo absorbe quien cancela: la operadora si fue su causa, la casa en lo demás.
+
+El porcentaje del cargo de cancelación lo decide Luis. Referencia: el costo medido del procesador es 3.6 % + $3 por cobro, más IVA (25 jul 2026). El cargo va escrito como número fijo en la política, no como «el costo de tu pago», porque el cliente tiene que conocerlo antes de pagar.
+
+**5 · Lo fiscal.**
+
+- En C no hay concepto nuevo. Lo que no se devuelve al cliente que cancela sigue la regla que ya vale para el 50 % retenido: el CFDI de egreso sale sólo por lo devuelto (D19). Falta decidir a quién le queda ese cargo en una venta de operadora: a Caminante, que es quien paga al procesador, como comisión que no se devuelve. Va a Marisol (M27).
+- En B, el cargo es ingreso de quien vende. Si se cobra como parte del precio de la operadora, lo factura ella y entra en la base de su retención (D3). Si se cobra como servicio de la plataforma al cliente, lo factura NUMAN y se reabre el modelo de §9 («NUMAN sólo factura su comisión»). También va a Marisol.
+
+**6 · El convenio.** Cualquiera de los dos caminos es versión nueva, mayor. La v3.6 sigue sin publicarse (verificado el 29 nov: en la base están v3.2, v3.3 y v3.5), así que el cambio puede ir en la misma publicación. No lo redacto hasta que Luis elija.
+
+**Fuentes leídas el 29 nov.** LFPC 7, 7 Bis, 10, 56, 76 Bis, 90, 92, 92 Bis y 92 Ter (texto con reforma DOF 12-12-2025); NOM-010-TUR-2001, 5.2, 6.2.5 y 6.4; LIVA 18 (texto con última reforma DOF 12-11-2021); comunicado de Profeco del 30 jul 2025; documentación de recargos de Stripe. No leí los contratos de afiliación bancarios ni las reglas de las marcas de tarjetas: de ellos sólo cito lo que dice Profeco.
+
 ## 5 · El convenio, cerrado (v3.2 → v3.3)
 
 **v3.3 (menor) publicada el 12 nov 2026 (03:38 UTC)**, orden 2, hash
@@ -1177,6 +1223,7 @@ $250 dejaron de existir. La comisión es fija: 12 % y 8 %.
 | M24 | Bonificación del 20 % al cliente (LFPC 92 Ter): cómo se documenta y se deduce; y si la penalización que Caminante cobra a la operadora causa IVA y con qué comprobante | D23 |
 | M25 | Fechar el CFDI de comisión el día del cobro cuando cobro y emisión caen en meses distintos (dentro de 72 horas) | D24 |
 | M26 | Informativo: la comisión pasa a tasa fija (12 % y 8 % sobre el importe sin IVA, más IVA), igual para una parte relacionada. El CFDI de comisión no cambia de estructura | D29 |
+| M27 | Si el cliente cancela y de lo devuelto se descuenta un cargo de cancelación que se queda Caminante (D32, camino C): ¿se trata como comisión que NUMAN no devuelve a la operadora, con su CFDI de comisión por ese importe y el egreso de la operadora sólo por lo devuelto? Si en cambio se cobrara un «cargo por servicio» en cada reserva (camino B): ¿lo factura la operadora dentro de su precio, o NUMAN al cliente? | D32 |
 
 Todo lo demás lo doy por decidido y así se construye. Si Marisol cambia una
 línea, cambia esa línea y lo que dependa de ella; no se reabre el resto.
