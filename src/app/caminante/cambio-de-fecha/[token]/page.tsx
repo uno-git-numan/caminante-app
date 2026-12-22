@@ -7,7 +7,9 @@ import { responderCambio } from "@/lib/cancelacion/cambio-fecha-actions";
 import {
   BOTON_CONFIRMO,
   BOTON_DEVOLUCION,
+  BONIFICACION_QUE_RECIBES,
   cleanCambioToken,
+  despuesDeElegir,
   PLAZOS_HACIA_LA_NUEVA,
   renglonesDelAviso,
   textoDeAceptacion,
@@ -57,12 +59,15 @@ function Formulario({ token, eleccion, children }: { token: string; eleccion: "a
 }
 
 const cerrado = (v: CambioVista): { titulo: string; texto: string } | null => {
+  // Lo que ve después de elegir es texto de legal (§5), con las frases que ya
+  // traía el aviso cuando aplican: los plazos hacia la fecha nueva y el 20 %.
   if (v.estado === "acepta") {
-    return { titulo: "Vas en la nueva fecha", texto: `Confirmaste que vas a ${v.datos.experiencia} el ${v.datos.fechaNueva}.${v.politicaAceptada ? ` ${PLAZOS_HACIA_LA_NUEVA}` : ""}` };
+    const d = despuesDeElegir("acepta", v.datos.fechaNueva);
+    return { titulo: d.titulo, texto: `${d.texto}${v.politicaAceptada ? ` ${PLAZOS_HACIA_LA_NUEVA}` : ""}` };
   }
   if (v.estado === "devolucion") {
-    // Las frases de la opción, tal como las escribió legal para el aviso.
-    return { titulo: "Pediste tu devolución", texto: renglonesDelAviso(v.datos).opciones[1].replace(/^\*\*Pedir tu devolución\.\*\* /, "") + " Te avisamos por correo en cuanto salga." };
+    const d = despuesDeElegir("devolucion", v.datos.fechaNueva);
+    return { titulo: d.titulo, texto: `${d.texto}${v.datos.conBonificacion ? ` ${BONIFICACION_QUE_RECIBES.replace(/\*\*/g, "")}` : ""}` };
   }
   if (v.estado === "superada") {
     return { titulo: "Esta liga ya no está activa", texto: "La fecha de esta salida volvió a cambiar o la salida se canceló. Revisa el correo más reciente, o escríbenos y lo resolvemos." };

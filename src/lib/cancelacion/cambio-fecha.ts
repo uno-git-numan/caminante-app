@@ -189,6 +189,41 @@ export const textoDeAceptacion = (d: { experiencia: string; fechaNueva: string; 
 /** Sólo si la reserva aceptó la política de cancelación al pagar. A las demás no se les pide aceptarla aquí. */
 export const PLAZOS_HACIA_LA_NUEVA = "Los plazos para cancelar se cuentan hacia la nueva fecha.";
 
+/**
+ * Lo que ve la persona después de elegir (texto de legal, §5). `titulo` es la
+ * parte en negritas; `texto`, lo que sigue.
+ */
+export const RECIBIMOS_VOY = (fechaNueva: string) => `**Recibimos tu respuesta: vas en la nueva fecha.** Te esperamos el ${fechaNueva}.`;
+export const RECIBIMOS_DEVOLUCION =
+  "**Recibimos tu respuesta: prefieres tu devolución.** Sale a más tardar el siguiente día hábil, a la misma forma de pago que usaste. El tiempo en que la veas reflejada depende de tu banco.";
+export function despuesDeElegir(eleccion: Eleccion, fechaNueva: string): { titulo: string; texto: string } {
+  const [, titulo, texto] = (eleccion === "acepta" ? RECIBIMOS_VOY(fechaNueva) : RECIBIMOS_DEVOLUCION).match(/^\*\*(.+?)\*\* (.+)$/) as RegExpMatchArray;
+  return { titulo: titulo.replace(/\.$/, ""), texto };
+}
+/** La frase de la bonificación, tal como va en el aviso: también se le recuerda a quien ya pidió su devolución. */
+export const BONIFICACION_QUE_RECIBES = BONIFICACION_EN_AVISO;
+
+// ── Cambiar una respuesta (legal, §5) ───────────────────────────────────────
+
+/**
+ * De «prefiero mi devolución» a «sí voy» se puede, con su mensaje POR ESCRITO:
+ * por eso aquí no está el teléfono. Al revés no es una corrección: es una
+ * cancelación de la persona, con las reglas normales.
+ */
+export const CANALES_ESCRITOS = { whatsapp: "WhatsApp", correo: "Correo", otro: "Otro medio escrito" } as const;
+export type CanalEscrito = keyof typeof CANALES_ESCRITOS;
+export const esCanalEscrito = (v: unknown): v is CanalEscrito => typeof v === "string" && v in CANALES_ESCRITOS;
+
+/** La nota que queda en el renglón que sustituye y en la bonificación cancelada. */
+export const notaDeSustitucion = (el: string, canal: CanalEscrito, extra: string): string =>
+  `Había pedido su devolución por el cambio de fecha y el ${diaConAnio(el)} dijo por escrito (${CANALES_ESCRITOS[canal]}) que sí va en la fecha nueva.${extra.trim() ? ` ${extra.trim()}` : ""}`;
+
+/**
+ * Hasta cuándo confirma la casa una devolución elegida: a más tardar el día
+ * hábil siguiente (legal, §7). `true` si ya se pasó.
+ */
+export const devolucionVencida = (eligioEl: string, hoy: string): boolean => hoy > sumarDiasHabiles(eligioEl, 1);
+
 // ── Validar lo que se captura al reprogramar ────────────────────────────────
 
 /**

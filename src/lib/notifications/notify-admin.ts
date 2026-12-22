@@ -468,11 +468,18 @@ ${info.faltan.map((f) => fila("Falta", f)).join("")}
 export type CambioDeFechaInfo = {
   experiencia: string;
   fechaNueva: string;
-  /** `devolucion` = alguien eligió su devolución · `pendientes` = faltan respuestas. */
-  tipo: "devolucion" | "pendientes";
+  /**
+   * `devolucion` = alguien eligió su devolución · `pendientes` = faltan
+   * respuestas · `sin-confirmar` = la lista diaria de devoluciones elegidas que
+   * la casa no ha confirmado (legal: a más tardar el día hábil siguiente).
+   */
+  tipo: "devolucion" | "pendientes" | "sin-confirmar";
   van: number;
   devoluciones: number;
   sinRespuesta: number;
+  /** Devoluciones elegidas y sin confirmar, y cuántas ya pasaron de su día hábil. */
+  sinConfirmar: number;
+  vencidas: number;
   /** Ya en palabras: «30 de diciembre de 2026». */
   responderHasta: string;
   /** Días que faltan para la salida nueva. */
@@ -486,20 +493,29 @@ export async function notifyCambioDeFecha(info: CambioDeFechaInfo): Promise<void
   if (!key) return;
   const fila = (k: string, v: string) =>
     `<tr><td style="padding:6px 12px;color:#637154;font-size:13px;">${k}</td><td style="padding:6px 12px;font-size:14px;font-weight:600;color:#20211c;">${v}</td></tr>`;
-  const titulo = info.tipo === "devolucion" ? "Cambio de fecha: pidieron su devolución" : "Cambio de fecha: faltan respuestas";
+  const n = info.sinConfirmar;
+  const titulo =
+    info.tipo === "devolucion"
+      ? "Cambio de fecha: pidieron su devolución"
+      : info.tipo === "sin-confirmar"
+        ? "Cambio de fecha: devoluciones sin confirmar"
+        : "Cambio de fecha: faltan respuestas";
   const cuerpo =
     info.tipo === "devolucion"
-      ? `Una persona eligió su devolución desde su liga. Le corresponde el <b>100 %</b> de lo que pagó${info.conBonificacion ? " <b>más la bonificación del 20 %</b>, que ya quedó por pagar en Pagos" : ""}. El sistema no devuelve solo: confírmala en Salidas → «Reembolsar o cancelar».`
-      : `Hay reservas que no han dicho si van en la fecha nueva. El silencio no es aceptación: no cuentan como lugar confirmado y conservan su derecho al 100 %. Búscalas; <b>antes de que empiece la salida, toda reserva sin aceptación se devuelve completa</b>${info.conBonificacion ? " (con el 20 %)" : ""}. Si contestan por WhatsApp, regístralo en Salidas con la captura.`;
+      ? `Una persona eligió su devolución. Le corresponde el <b>100 %</b> de lo que pagó${info.conBonificacion ? " <b>más la bonificación del 20 %</b>, que ya quedó por pagar en Pagos" : ""}. El sistema no devuelve solo: confírmala en Salidas → «Reembolsar o cancelar» <b>a más tardar el siguiente día hábil</b>; es lo que se le dijo.`
+      : info.tipo === "sin-confirmar"
+        ? `${n === 1 ? "Hay <b>1 devolución elegida</b> que nadie ha confirmado" : `Hay <b>${n} devoluciones elegidas</b> que nadie ha confirmado`}${info.vencidas ? `, y <b>${info.vencidas === 1 ? "1 ya pasó" : `${info.vencidas} ya pasaron`} del día hábil siguiente</b> a la elección` : ""}. A cada persona se le dijo que su devolución sale a más tardar el siguiente día hábil. Confírmalas en Salidas → «Reembolsar o cancelar», que ya propone el 100 %${info.conBonificacion ? " (la bonificación del 20 % está por pagar en Pagos)" : ""}.`
+        : `Hay reservas que no han dicho si van en la fecha nueva. El silencio no es aceptación: no cuentan como lugar confirmado y conservan su derecho al 100 %. Búscalas; <b>antes de que empiece la salida, toda reserva sin aceptación se devuelve completa</b>${info.conBonificacion ? " (con el 20 %)" : ""}. Si contestan por WhatsApp, regístralo en Salidas con la captura.`;
   const html = `<body style="margin:0;background:#fbfbf7;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
 <div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid rgba(32,33,28,.13);border-radius:16px;overflow:hidden;">
 <div style="background:#20392b;color:#fff;padding:16px 20px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;">Caminante · ${titulo}</div>
 <div style="padding:16px 20px 4px;font-size:14px;color:#20211c;">${cuerpo}</div>
 <table style="width:100%;border-collapse:collapse;">
 ${fila("Experiencia", info.experiencia)}
-${fila("Fecha nueva", `${info.fechaNueva} (${info.dias <= 0 ? "hoy" : info.dias === 1 ? "mañana" : `en ${info.dias} días`})`)}
+${fila("Fecha nueva", `${info.fechaNueva} (${info.dias < 0 ? "ya pasó" : info.dias === 0 ? "hoy" : info.dias === 1 ? "mañana" : `en ${info.dias} días`})`)}
 ${fila("Van", String(info.van))}
 ${fila("Pidieron devolución", String(info.devoluciones))}
+${fila("Sin confirmar", info.vencidas ? `${info.sinConfirmar} (${info.vencidas} fuera de plazo)` : String(info.sinConfirmar))}
 ${fila("Sin respuesta", String(info.sinRespuesta))}
 ${fila("Plazo para responder", info.responderHasta)}
 </table>
@@ -508,7 +524,9 @@ ${fila("Plazo para responder", info.responderHasta)}
   const asunto =
     info.tipo === "devolucion"
       ? `Pidieron su devolución por el cambio de fecha · ${info.experiencia}`
-      : `Faltan ${info.sinRespuesta} ${info.sinRespuesta === 1 ? "respuesta" : "respuestas"} sobre la fecha nueva · ${info.experiencia}`;
+      : info.tipo === "sin-confirmar"
+        ? `${n === 1 ? "1 devolución" : `${n} devoluciones`} sin confirmar por el cambio de fecha · ${info.experiencia}`
+        : `Faltan ${info.sinRespuesta} ${info.sinRespuesta === 1 ? "respuesta" : "respuestas"} sobre la fecha nueva · ${info.experiencia}`;
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "User-Agent": "caminante-notify/1.0", Accept: "application/json" },

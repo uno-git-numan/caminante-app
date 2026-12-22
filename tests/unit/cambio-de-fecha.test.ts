@@ -7,15 +7,21 @@ import {
   BOTON_DEVOLUCION,
   BOTON_VOY,
   CANALES_A_MANO,
+  CANALES_ESCRITOS,
   CANALES_AVISO,
   CAUSAS_CAMBIO,
   cleanCambioToken,
   debeBonificacion,
+  despuesDeElegir,
+  devolucionVencida,
   etiquetaCorta,
   fechaDeSalida,
   MOTIVO_REGLA_CAMBIO,
+  notaDeSustitucion,
   PLAZOS_HACIA_LA_NUEVA,
   plazoDeRespuesta,
+  RECIBIMOS_DEVOLUCION,
+  RECIBIMOS_VOY,
   porQueNoSeReprograma,
   renglonesDelAviso,
   rutaDePruebaValida,
@@ -118,6 +124,48 @@ describe("la fecha de una salida, en palabras", () => {
     expect(fechaDeSalida("2026-10-08", "2026-10-11")).toBe("8 al 11 de octubre de 2026");
     expect(fechaDeSalida("2026-11-30", "2026-12-02")).toBe("30 de noviembre al 2 de diciembre de 2026");
     expect(fechaDeSalida("2026-12-30", "2027-01-02")).toBe("30 de diciembre de 2026 al 2 de enero de 2027");
+  });
+});
+
+describe("después de elegir y cambiar de opinión (legal, §5 y §7)", () => {
+  it("lo que ve la persona es el texto de legal", () => {
+    expect(legal).toContain(RECIBIMOS_VOY("{fecha_nueva}"));
+    expect(legal).toContain(RECIBIMOS_DEVOLUCION);
+    expect(despuesDeElegir("acepta", "23 y 24 de enero de 2027")).toEqual({
+      titulo: "Recibimos tu respuesta: vas en la nueva fecha",
+      texto: "Te esperamos el 23 y 24 de enero de 2027.",
+    });
+    const d = despuesDeElegir("devolucion", "x");
+    expect(d.titulo).toBe("Recibimos tu respuesta: prefieres tu devolución");
+    expect(d.texto.startsWith("Sale a más tardar el siguiente día hábil")).toBe(true);
+  });
+
+  it("la casa confirma la devolución a más tardar el día hábil siguiente", () => {
+    // Martes 22 dic 2026 → vence al terminar el miércoles 23.
+    expect(devolucionVencida("2026-12-22", "2026-12-22")).toBe(false);
+    expect(devolucionVencida("2026-12-22", "2026-12-23")).toBe(false);
+    expect(devolucionVencida("2026-12-22", "2026-12-24")).toBe(true);
+    // Jueves 24: el 25 es descanso obligatorio y luego viene el fin de semana → lunes 28.
+    expect(devolucionVencida("2026-12-24", "2026-12-28")).toBe(false);
+    expect(devolucionVencida("2026-12-24", "2026-12-29")).toBe(true);
+  });
+
+  it("el «sí voy» que sustituye es por escrito: sin teléfono, y la base dice lo mismo", () => {
+    expect(Object.keys(CANALES_ESCRITOS).sort()).toEqual(["correo", "otro", "whatsapp"]);
+    const sql = readFileSync("supabase/migrations/0096_cambio_de_fecha_sustitucion.sql", "utf8");
+    const enBase = /canal text not null check \(canal in \(([^)]+)\)\)/.exec(sql)![1].split(",").map((x) => x.trim().replace(/'/g, "")).sort();
+    expect(enBase).toEqual(Object.keys(CANALES_ESCRITOS).sort());
+    // Sólo un sentido: de la devolución a la aceptación.
+    expect(sql).toContain("check (respuesta = 'acepta')");
+    expect(sql).toContain("estado in ('por-pagar', 'pagada', 'cancelada')");
+  });
+
+  it("la nota dice el día, el canal y lo que cambió", () => {
+    const n = notaDeSustitucion("2026-12-28", "whatsapp", "  Lo confirmó su hermana también.  ");
+    expect(n).toContain("28 de diciembre de 2026");
+    expect(n).toContain("WhatsApp");
+    expect(n.endsWith("Lo confirmó su hermana también.")).toBe(true);
+    expect(notaDeSustitucion("2026-12-28", "correo", "").endsWith("sí va en la fecha nueva.")).toBe(true);
   });
 });
 

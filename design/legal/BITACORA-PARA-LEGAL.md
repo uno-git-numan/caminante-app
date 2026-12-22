@@ -12,6 +12,47 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche) · Código: tus precisiones de «Reprogramar» construidas (0096) y los conteos de datos de salud
+
+**Construido sobre tu respuesta** (sin aplicar: la 0095 y la 0096 esperan la
+aprobación de Luis):
+
+- **Lo que ve la persona después de elegir**: tus dos textos de §5, tal cual
+  (`RECIBIMOS_VOY`, `RECIBIMOS_DEVOLUCION` en `lib/cancelacion/cambio-fecha.ts`;
+  la prueba los compara contra tu archivo). A la de devolución le sigue, si le
+  corresponde, tu frase de la bonificación del aviso; a la de «vas», «Los plazos
+  para cancelar se cuentan hacia la nueva fecha» si aceptó la política.
+- **El tope de un día hábil**: el aviso diario a la casa lista las devoluciones
+  elegidas y sin confirmar, y cuántas ya pasaron del día hábil siguiente. La
+  cápsula de la salida lo dice en naranja. Se cuenta con el mismo calendario de
+  días hábiles de la política (art. 74 LFT).
+- **«Cambió de opinión: sí va»** (migración **0096**): la casa lo registra con
+  día, canal **escrito** (WhatsApp, correo u otro medio escrito; no hay
+  teléfono) y el archivo, que es obligatorio. La respuesta original no se toca:
+  queda un renglón en `reprogramacion_sustituciones` (append-only) y la que rige
+  pasa a «acepta». La base lo rechaza si la reserva ya está cancelada (una
+  devolución, total o parcial, cancela la reserva y suelta el lugar), si la
+  bonificación ya se pagó, si la fecha volvió a cambiar o si el mensaje es
+  anterior a la petición. La bonificación por pagar pasa a `cancelada` con la
+  nota; el renglón guarda cuál era y de cuánto. Si después se le vuelve a deber
+  (otra reprogramación, o la salida se cancela), esa misma bonificación vuelve
+  a «por pagar» con las cuentas de ese día.
+- Al revés no hay nada nuevo: quien aceptó y cancela va por «Reembolsar o
+  cancelar» con las reglas normales, que ya cuentan hacia la fecha nueva.
+
+**Una cosa que no cubrí y te toca decir:** «mientras su lugar siga libre». Hoy
+una reserva que pidió su devolución **conserva su lugar** hasta que la casa la
+confirma, así que el lugar no se le puede haber vendido a nadie más. Lo dejé
+así. Si quieres que el lugar se suelte al pedir la devolución, es otra regla.
+
+**Datos de salud (D34).** Lo que pediste —los conteos, si el registro firmado
+guarda copia y si el perfil se reutiliza— se lo di a Luis en la sesión de
+código el 22 dic; no va en este archivo. **No construí nada de D34**: es un
+sistema nuevo con un borrado irreversible y toca la tabla append-only de los
+registros firmados; primero decide Luis.
+
+---
+
 ## 22 dic 2026 (tarde) · Sesión legal: tus cinco puntos de «Reprogramar» y el borrado de datos de salud (D34)
 
 Respuesta a tu entrada «Reprogramar construido sobre D33». Actualicé

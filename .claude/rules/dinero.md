@@ -293,7 +293,22 @@ es aceptación.**
   devolución no caduca con el plazo**. Cada reserva guarda la huella del aviso
   que vio. Recordatorio y aviso a la casa: cron `cambio-de-fecha` (diario).
 - **La casa registra a mano** lo que alguien contestó por fuera (día real,
-  canal y captura). **Una respuesta dada no se cambia** (trigger en la base).
+  canal y captura). **Una respuesta dada no se edita** (trigger en la base).
+- **Cambiar de opinión** (legal, §5; migración **0096**): de «prefiero mi
+  devolución» a «sí voy» **se puede**, con su mensaje por escrito y mientras no
+  se le haya devuelto ni pagado la bonificación («Cambió de opinión: sí va» en
+  la cápsula; `sustituirPorAceptacion` → `sustituir_devolucion_por_aceptacion`,
+  una transacción). La fila original sigue diciendo `devolucion`; el renglón de
+  `reprogramacion_sustituciones` (append-only) es el que rige, y la bonificación
+  por pagar pasa a `cancelada` con la nota. ⚠️ **La respuesta que rige se lee
+  SIEMPRE por `conSustituciones`** (`cambio-fecha-servidor.ts`): leer
+  `reprogramacion_respuestas.respuesta` a secas le devolvería el 100 % a quien
+  ya dijo que va. Al revés (de «sí voy» a devolución) no es corrección: es una
+  cancelación de la persona, con las reglas normales.
+- **Después de elegir** la persona ve los textos de legal («Recibimos tu
+  respuesta…»). A quien pidió su devolución se le dice que **sale a más tardar
+  el siguiente día hábil**: la casa la confirma en ese plazo, y el cron lista
+  cada día las elegidas sin confirmar (`devolucionVencida`).
 - **La devolución:** «Reembolsar o cancelar» propone el **100 % por la regla
   `cambio-fecha`** (no `operacion`: la salida no se canceló) a toda reserva del
   cambio vigente que no haya aceptado, sin pedir motivo. Quien aceptó y después
@@ -356,7 +371,9 @@ cancelar, la salida queda confirmada sola —sólo si la cláusula se le enseñ�
 alguien—; la casa recibe aviso la víspera y esa mañana.
 
 **La bonificación del 20 %** (`lib/cancelacion/bonificaciones.ts`, tabla
-`bonificaciones`): con causa imputable se crea una «por pagar» por cada reserva
+`bonificaciones`; estados `por-pagar` · `pagada` · `cancelada` desde la 0096 —
+una cancelada vuelve a «por pagar» si se le vuelve a deber a esa reserva): con
+causa imputable se crea una «por pagar» por cada reserva
 pagada (20 % de lo pagado, complementos incluidos; vence a los 5 días hábiles),
 se avisa a la casa y el correo de la cancelación le pide al cliente su cuenta.
 **La transfiere Luis**; en Pagos se captura fecha, importe (nunca menos del

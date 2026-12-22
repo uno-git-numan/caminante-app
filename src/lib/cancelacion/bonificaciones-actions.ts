@@ -34,6 +34,7 @@ export async function registrarPagoBonificacion(
   const sb = createSupabaseAdminClient();
   const { data: b } = await sb.from("bonificaciones").select("id, monto_mxn, estado").eq("id", id).maybeSingle();
   if (!b) return { ok: false, error: "No se encontró esa bonificación." };
+  if (b.estado === "cancelada") return { ok: false, error: "Esa bonificación se canceló: la persona decidió ir en la fecha nueva." };
   if (b.estado !== "por-pagar") return { ok: false, error: "Esa bonificación ya está registrada como pagada." };
   // La ley fija el 20 % como mínimo (LFPC 92 Ter): se puede pagar más, no menos.
   if (monto < Number(b.monto_mxn) - 0.01) {

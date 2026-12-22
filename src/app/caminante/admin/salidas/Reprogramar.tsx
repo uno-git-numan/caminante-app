@@ -24,6 +24,7 @@ import {
   BOTON_VOY,
   CANALES_A_MANO,
   CANALES_AVISO,
+  CANALES_ESCRITOS,
   CAUSAS_CAMBIO,
   diaConAnio,
   etiquetaCorta,
@@ -32,10 +33,11 @@ import {
   renglonesDelAviso,
   type CanalAMano,
   type CanalAviso,
+  type CanalEscrito,
   type CausaCambio,
   type Eleccion,
 } from "@/lib/cancelacion/cambio-fecha";
-import { reenviarAvisoDeCambio, registrarRespuestaAMano, reprogramarSalida } from "@/lib/cancelacion/cambio-fecha-actions";
+import { reenviarAvisoDeCambio, registrarRespuestaAMano, reprogramarSalida, sustituirPorAceptacion } from "@/lib/cancelacion/cambio-fecha-actions";
 
 const ACEPTA = "image/jpeg,image/png,image/webp,image/heic,application/pdf,text/plain,application/zip,.zip,.txt";
 const hoyCdmx = () => new Date(Date.now() - 6 * 3600_000).toISOString().slice(0, 10);
@@ -338,11 +340,15 @@ export function CambioDeFecha({ s }: { s: Salida }) {
   const [copiada, setCopiada] = useState("");
   // El registro a mano, de una reserva a la vez.
   const [aMano, setAMano] = useState<{ id: string; eleccion: Eleccion; el: string; canal: CanalAMano; prueba: { path: string; nombre: string } | null } | null>(null);
+  // «Cambió de opinión: sí va», de una reserva a la vez (legal, §5).
+  const [siVa, setSiVa] = useState<{ id: string; el: string; canal: CanalEscrito; prueba: { path: string; nombre: string } | null; nota: string } | null>(null);
   if (!c) return null;
 
   const cuenta = (e: string) => c.respuestas.filter((r) => r.estado === e).length;
   const sinResp = cuenta("sin-respuesta");
   const pidieron = cuenta("devolucion");
+  const sinConfirmar = c.respuestas.filter((r) => r.estado === "devolucion" && !r.reservaCancelada);
+  const vencidas = sinConfirmar.filter((r) => r.devolucionVencida).length;
   const hoy = hoyCdmx();
 
   return (
@@ -370,6 +376,15 @@ export function CambioDeFecha({ s }: { s: Salida }) {
         <b>{cuenta("acepta")}</b> {cuenta("acepta") === 1 ? "va" : "van"} · <b>{pidieron}</b> {pidieron === 1 ? "pidió" : "pidieron"} devolución ·{" "}
         <b>{sinResp}</b> sin respuesta
       </p>
+      {sinConfirmar.length ? (
+        <p style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 4, color: "var(--orange)" }}>
+          <b>
+            {sinConfirmar.length === 1 ? "1 devolución elegida sin confirmar" : `${sinConfirmar.length} devoluciones elegidas sin confirmar`}
+            {vencidas ? ` (${vencidas} fuera de plazo)` : ""}.
+          </b>{" "}
+          A cada persona se le dijo que sale a más tardar el siguiente día hábil: confírmalas en «Reembolsar o cancelar».
+        </p>
+      ) : null}
       {pidieron + sinResp > 0 ? (
         <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 4 }}>
           Quien no ha dicho por escrito que va <b>no cuenta como lugar confirmado</b> y se le devuelve el 100 % cuando lo pida
@@ -384,14 +399,37 @@ export function CambioDeFecha({ s }: { s: Salida }) {
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <span className="av">{iniciales(r.nombre)}</span>
               <span style={{ fontSize: 14 }}>{r.nombre}</span>
-              <span className="mut" style={{ fontSize: 12.5, color: r.estado === "sin-respuesta" ? "var(--orange)" : undefined }}>
-                {ESTADO[r.estado]}
-                {r.respondioEl ? ` · ${diaConAnio(r.respondioEl)}${r.canal ? `, ${CANAL[r.canal] ?? r.canal}` : ""}` : ""}
+              <span className="mut" style={{ fontSize: 12.5, color: r.estado === "sin-respuesta" || r.devolucionVencida ? "var(--orange)" : undefined }}>
+                {r.sustituida ? (
+                  <>
+                    {ESTADO.acepta} · {diaConAnio(r.sustituida.el)}, {CANAL[r.sustituida.canal] ?? r.sustituida.canal} · antes había pedido su devolución
+                    {r.respondioEl ? ` (${diaConAnio(r.respondioEl)})` : ""}
+                  </>
+                ) : (
+                  <>
+                    {ESTADO[r.estado]}
+                    {r.respondioEl ? ` · ${diaConAnio(r.respondioEl)}${r.canal ? `, ${CANAL[r.canal] ?? r.canal}` : ""}` : ""}
+                    {r.estado === "devolucion" ? (r.reservaCancelada ? " · ya se le devolvió" : r.devolucionVencida ? " · sin confirmar, fuera de plazo" : " · sin confirmar") : ""}
+                  </>
+                )}
               </span>
-              {r.prueba ? (
+              {r.sustituida ? (
+                <a className="mut" style={{ fontSize: 12.5 }} href={verArchivo(r.sustituida.prueba)} target="_blank" rel="noopener">
+                  ver su mensaje
+                </a>
+              ) : r.prueba ? (
                 <a className="mut" style={{ fontSize: 12.5 }} href={verArchivo(r.prueba)} target="_blank" rel="noopener">
                   ver prueba
                 </a>
+              ) : null}
+              {r.estado === "devolucion" && !r.reservaCancelada ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setSiVa(siVa?.id === r.id ? null : { id: r.id, el: hoy, canal: "whatsapp", prueba: null, nota: "" })}
+                >
+                  {siVa?.id === r.id ? "Cerrar" : "Cambió de opinión: sí va"}
+                </button>
               ) : null}
               {r.estado === "sin-respuesta" ? (
                 <>
@@ -480,6 +518,53 @@ export function CambioDeFecha({ s }: { s: Salida }) {
                   }}
                 >
                   {ocupado === r.id ? "Guardando…" : "Guardar (no se puede cambiar después)"}
+                </button>
+              </div>
+            ) : null}
+            {siVa?.id === r.id ? (
+              <div className="mini-form" style={{ marginTop: 8 }}>
+                <span className="mut" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+                  Sólo con su mensaje por escrito. Su petición de devolución no se borra: queda este renglón encima
+                  {r.conBonificacion ? ", y su bonificación del 20 % se cancela" : ""}.
+                </span>
+                <label className="mut" style={{ fontSize: 12.5 }}>
+                  Lo escribió el <input type="date" value={siVa.el} max={hoy} onChange={(e) => setSiVa({ ...siVa, el: e.target.value })} />
+                </label>
+                <label className="mut" style={{ fontSize: 12.5 }}>
+                  Por{" "}
+                  <select value={siVa.canal} onChange={(e) => setSiVa({ ...siVa, canal: e.target.value as CanalEscrito })}>
+                    {(Object.keys(CANALES_ESCRITOS) as CanalEscrito[]).map((k) => (
+                      <option key={k} value={k}>{CANALES_ESCRITOS[k]}</option>
+                    ))}
+                  </select>
+                </label>
+                <span className="mut" style={{ fontSize: 12.5 }}>
+                  Captura o correo donde dice que sí va:{" "}
+                  <Archivo valor={siVa.prueba} onCambio={(v) => setSiVa((m) => (m ? { ...m, prueba: v } : m))} deshabilitado={!!ocupado} />
+                </span>
+                <input
+                  value={siVa.nota}
+                  onChange={(e) => setSiVa({ ...siVa, nota: e.target.value })}
+                  placeholder="Nota (opcional)"
+                  maxLength={500}
+                  style={{ minWidth: 220 }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-orange btn-sm"
+                  disabled={!!ocupado || !siVa.el || !siVa.prueba}
+                  onClick={async () => {
+                    setOcupado(r.id);
+                    setAviso(null);
+                    const x = await sustituirPorAceptacion({ respuestaId: r.id, el: siVa.el, canal: siVa.canal, prueba: siVa.prueba?.path ?? null, nota: siVa.nota });
+                    setOcupado("");
+                    if (!x.ok) { setAviso({ ok: false, texto: x.error }); return; }
+                    setAviso({ ok: true, texto: `Quedó registrado que ${r.nombre} sí va en la fecha nueva. Ya no se le devuelve por el cambio de fecha.` });
+                    setSiVa(null);
+                    router.refresh();
+                  }}
+                >
+                  {ocupado === r.id ? "Guardando…" : "Guardar: sí va"}
                 </button>
               </div>
             ) : null}

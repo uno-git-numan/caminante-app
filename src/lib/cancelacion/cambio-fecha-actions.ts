@@ -27,13 +27,16 @@ import {
   debeBonificacion,
   esCanalAMano,
   esCanalAviso,
+  esCanalEscrito,
   esEleccion,
+  notaDeSustitucion,
   plazoDeRespuesta,
   porQueNoSeReprograma,
   rutaDePruebaValida,
   textoDelAviso,
   type CanalAMano,
   type CanalAviso,
+  type CanalEscrito,
   type CausaCambio,
   type Eleccion,
 } from "@/lib/cancelacion/cambio-fecha";
@@ -292,6 +295,55 @@ export async function registrarRespuestaAMano(i: {
   });
   revalidatePath("/caminante/admin/salidas");
   return r;
+}
+
+/**
+ * Un «sí voy» por escrito sustituye a una petición de devolución (legal, §5):
+ * mientras no se haya devuelto el dinero ni pagado la bonificación. La
+ * respuesta original no se edita; se añade el renglón que la sustituye, y la
+ * bonificación que había nacido se cancela con la misma nota. Todo en una
+ * transacción (`sustituir_devolucion_por_aceptacion`, 0096).
+ *
+ * Al revés —de «sí voy» a «quiero mi devolución»— no pasa por aquí: es una
+ * cancelación de la persona y va por «Reembolsar o cancelar».
+ */
+export async function sustituirPorAceptacion(i: {
+  respuestaId: string;
+  /** YYYY-MM-DD: el día de su mensaje. */
+  el: string;
+  canal: CanalEscrito;
+  prueba: string | null;
+  nota: string;
+}): Promise<Ok> {
+  const auth = await soloLaCasa();
+  if (!auth.ok) return auth;
+  if (!auth.quien) return { ok: false, error: "No se pudo identificar tu sesión: vuelve a entrar y regístralo otra vez." };
+  if (!esCanalEscrito(i.canal)) return { ok: false, error: "Hace falta su mensaje por escrito: elige por dónde lo mandó." };
+  const hoy = ymdCdmx(new Date());
+  if (!YMD.test(i.el) || i.el > hoy) return { ok: false, error: "Pon el día de su mensaje (no puede ser futuro)." };
+  if (!i.prueba || !rutaDePruebaValida(i.prueba)) return { ok: false, error: "Sube la captura o el correo donde dice que sí va: sin su mensaje por escrito no se sustituye." };
+
+  const sb = createSupabaseAdminClient();
+  const { data: id, error } = await sb.rpc("sustituir_devolucion_por_aceptacion", {
+    p_respuesta: i.respuestaId,
+    p_recibida_at: i.el === hoy ? new Date().toISOString() : mediodia(i.el),
+    p_canal: i.canal,
+    p_prueba: i.prueba,
+    p_quien: auth.quien,
+    p_nota: notaDeSustitucion(i.el, i.canal, (i.nota || "").slice(0, 500)),
+  });
+  if (error || !id) {
+    const falta = /sustituir_devolucion_por_aceptacion|schema cache|PGRST202/i.test(error?.message ?? "");
+    return {
+      ok: false,
+      error: falta
+        ? "Falta aplicar la migración 0096: no se cambió nada."
+        : `No se pudo registrar: ${error?.message ?? "sin respuesta de la base"} No se cambió nada.`,
+    };
+  }
+  revalidatePath("/caminante/admin/salidas");
+  revalidatePath("/caminante/admin/pagos");
+  return { ok: true };
 }
 
 /** Vuelve a mandarle el aviso a una persona que no ha respondido. */

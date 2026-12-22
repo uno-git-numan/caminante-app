@@ -21,6 +21,7 @@ import {
   ASUNTO_RECORDATORIO,
   BOTON_DEVOLUCION,
   BOTON_VOY,
+  devolucionVencida,
   diaConAnio,
   fechaDeSalida,
   renglonesDelAviso,
@@ -67,12 +68,45 @@ export type FilaRespuesta = {
   prueba_path: string | null;
   aviso_enviado_at: string | null;
   recordatorio_at: string | null;
+  /**
+   * Había pedido su devolución y después dijo por escrito que sí va (0096).
+   * Donde viene, `respuesta` YA es `acepta`: es la que rige. La fila original
+   * de la base sigue diciendo `devolucion`.
+   */
+  sustituida?: { el: string; canal: string; prueba: string } | null;
 };
 
 const COLS_CAMBIO =
   "id, slot_id, de_inicio, de_fin, de_etiqueta, a_inicio, a_fin, a_etiqueta, causa, motivo, aviso_at, aviso_canal, aviso_prueba_path, documento_path, responder_hasta, encuesta_enviada, created_at";
 const COLS_RESPUESTA =
   "id, reprogramacion_id, reservation_id, token, con_bonificacion, respuesta, respondio_at, canal, prueba_path, aviso_enviado_at, recordatorio_at";
+
+/**
+ * La respuesta que RIGE de cada fila: la suya, salvo que un «sí voy» por
+ * escrito haya sustituido a su petición de devolución (legal, §5; 0096). Todo
+ * lo que decide algo —a quién se le propone el 100 %, quién cuenta como lugar,
+ * qué ve la persona— lee las filas por aquí. Antes de la 0096 no hay tabla y
+ * las filas pasan tal cual.
+ */
+export async function conSustituciones<T extends { id: string; respuesta: Eleccion | null }>(
+  sb: SupabaseClient,
+  filas: T[],
+): Promise<(T & { sustituida: { el: string; canal: string; prueba: string } | null })[]> {
+  const pidieron = filas.filter((f) => f.respuesta === "devolucion").map((f) => f.id);
+  const porRespuesta = new Map<string, { el: string; canal: string; prueba: string }>();
+  if (pidieron.length) {
+    const { data, error } = await sb.from("reprogramacion_sustituciones").select("respuesta_id, recibida_at, canal, prueba_path").in("respuesta_id", pidieron);
+    if (!error) {
+      for (const x of (data ?? []) as { respuesta_id: string; recibida_at: string; canal: string; prueba_path: string }[]) {
+        porRespuesta.set(x.respuesta_id, { el: ymdCdmx(x.recibida_at), canal: x.canal, prueba: x.prueba_path });
+      }
+    }
+  }
+  return filas.map((f) => {
+    const x = porRespuesta.get(f.id) ?? null;
+    return x ? { ...f, respuesta: "acepta" as const, sustituida: x } : { ...f, sustituida: null };
+  });
+}
 
 /** El último cambio de fecha de cada salida: es el que rige. Vacío antes de la 0095. */
 export async function ultimosCambios(sb: SupabaseClient, slotIds: string[]): Promise<Map<string, FilaCambio>> {
@@ -106,7 +140,8 @@ export async function cambioDeReserva(
     .eq("reprogramacion_id", cambio.id)
     .eq("reservation_id", reservationId)
     .maybeSingle();
-  return { cambio, respuesta: (data as FilaRespuesta | null) ?? null };
+  const [respuesta] = data ? await conSustituciones(sb, [data as FilaRespuesta]) : [null];
+  return { cambio, respuesta };
 }
 
 /** ¿A esta reserva se le devuelve por la regla `cambio-fecha`? Mientras no haya aceptado la fecha nueva, la pida cuando la pida. */
@@ -233,24 +268,46 @@ async function pagadoVivo(sb: SupabaseClient, reservationId: string): Promise<nu
   return Math.round(n * 100) / 100;
 }
 
-async function conteoDe(sb: SupabaseClient, cambioId: string): Promise<{ van: number; devoluciones: number; sinRespuesta: number }> {
-  const { data } = await sb.from("reprogramacion_respuestas").select("respuesta, reservation_id").eq("reprogramacion_id", cambioId);
-  const filas = (data ?? []) as { respuesta: Eleccion | null; reservation_id: string }[];
-  const sinResp = filas.filter((f) => f.respuesta == null).map((f) => f.reservation_id);
-  // Sin respuesta y ya cancelada (se le devolvió) no es alguien a quien buscar.
-  let vivas = sinResp.length;
-  if (sinResp.length) {
-    const { data: rs } = await sb.from("reservations").select("id, status").in("id", sinResp);
-    vivas = ((rs ?? []) as { status: string }[]).filter((r) => r.status !== "cancelled").length;
+type Conteo = {
+  van: number;
+  devoluciones: number;
+  sinRespuesta: number;
+  /** Devoluciones elegidas que la casa todavía no confirma (la reserva sigue viva). */
+  sinConfirmar: number;
+  /** De ésas, las que ya pasaron del día hábil siguiente a la elección. */
+  vencidas: number;
+};
+
+async function conteoDe(sb: SupabaseClient, cambioId: string, hoy: string = ymdCdmx(new Date())): Promise<Conteo> {
+  const { data } = await sb.from("reprogramacion_respuestas").select("id, respuesta, respondio_at, reservation_id").eq("reprogramacion_id", cambioId);
+  const filas = await conSustituciones(sb, (data ?? []) as { id: string; respuesta: Eleccion | null; respondio_at: string | null; reservation_id: string }[]);
+  const porRevisar = filas.filter((f) => f.respuesta !== "acepta").map((f) => f.reservation_id);
+  const canceladas = new Set<string>();
+  if (porRevisar.length) {
+    const { data: rs } = await sb.from("reservations").select("id, status").in("id", porRevisar);
+    for (const r of (rs ?? []) as { id: string; status: string }[]) if (r.status === "cancelled") canceladas.add(r.id);
   }
+  // Una reserva ya cancelada (se le devolvió) no es alguien a quien buscar ni a quien confirmarle.
+  const sinConfirmar = filas.filter((f) => f.respuesta === "devolucion" && !canceladas.has(f.reservation_id));
+  const vencida = (f: { respondio_at: string | null }): boolean => {
+    if (!f.respondio_at) return false;
+    try {
+      return devolucionVencida(ymdCdmx(f.respondio_at), hoy);
+    } catch {
+      // Año sin lista de días de descanso: se cuenta el día natural siguiente.
+      return diasNaturales(ymdCdmx(f.respondio_at), hoy) > 1;
+    }
+  };
   return {
     van: filas.filter((f) => f.respuesta === "acepta").length,
     devoluciones: filas.filter((f) => f.respuesta === "devolucion").length,
-    sinRespuesta: vivas,
+    sinRespuesta: filas.filter((f) => f.respuesta == null && !canceladas.has(f.reservation_id)).length,
+    sinConfirmar: sinConfirmar.length,
+    vencidas: sinConfirmar.filter(vencida).length,
   };
 }
 
-async function avisarALaCasa(sb: SupabaseClient, cambio: FilaCambio, tipo: "devolucion" | "pendientes", conBonificacion: boolean): Promise<void> {
+async function avisarALaCasa(sb: SupabaseClient, cambio: FilaCambio, tipo: "devolucion" | "pendientes" | "sin-confirmar", conBonificacion: boolean): Promise<void> {
   const [{ experiencia }, conteo] = await Promise.all([tituloDeSalida(sb, cambio.slot_id), conteoDe(sb, cambio.id)]);
   await notifyCambioDeFecha({
     experiencia,
@@ -346,7 +403,7 @@ export async function fetchCambioPorToken(token: string): Promise<CambioVista | 
   const sb = createSupabaseAdminClient();
   const { data: f, error } = await sb.from("reprogramacion_respuestas").select(COLS_RESPUESTA).eq("token", token).maybeSingle();
   if (error || !f) return null;
-  const fila = f as FilaRespuesta;
+  const [fila] = await conSustituciones(sb, [f as FilaRespuesta]);
   const { data: fc } = await sb.from("slot_reprogramaciones").select(COLS_CAMBIO).eq("id", fila.reprogramacion_id).maybeSingle();
   const cambio = fc as FilaCambio | null;
   if (!cambio) return null;
@@ -395,6 +452,12 @@ export type RespuestaDeCambio = {
   tieneCorreo: boolean;
   liga: string;
   conBonificacion: boolean;
+  /** La reserva ya está cancelada: si había pedido su devolución, ya salió. */
+  reservaCancelada: boolean;
+  /** Eligió su devolución hace más de un día hábil y la casa no la ha confirmado. */
+  devolucionVencida: boolean;
+  /** Había pedido su devolución y después dijo por escrito que sí va. */
+  sustituida: { el: string; canal: string; prueba: string } | null;
 };
 
 export type CambioDeSalida = {
@@ -424,7 +487,7 @@ export async function cambiosDeSalidas(sb: SupabaseClient, slotIds: string[]): P
     .from("reprogramacion_respuestas")
     .select(COLS_RESPUESTA)
     .in("reprogramacion_id", [...cambios.values()].map((c) => c.id));
-  const respuestas = (filas ?? []) as FilaRespuesta[];
+  const respuestas = await conSustituciones(sb, (filas ?? []) as FilaRespuesta[]);
   const resvIds = [...new Set(respuestas.map((r) => r.reservation_id))];
   const { data: resvs } = resvIds.length ? await sb.from("reservations").select("id, contact_id, status").in("id", resvIds) : { data: [] };
   const porReserva = new Map(((resvs ?? []) as { id: string; contact_id: string; status: string }[]).map((r) => [r.id, r]));
@@ -463,12 +526,25 @@ export async function cambiosDeSalidas(sb: SupabaseClient, slotIds: string[]): P
             tieneCorreo: !!contacto?.email,
             liga: urlDeCambio(r.token),
             conBonificacion: r.con_bonificacion,
+            reservaCancelada: resv?.status === "cancelled",
+            devolucionVencida:
+              r.respuesta === "devolucion" && resv?.status !== "cancelled" && !!r.respondio_at && venceSinTronar(ymdCdmx(r.respondio_at), hoy),
+            sustituida: r.sustituida,
           };
         })
         .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
     });
   }
   return out;
+}
+
+/** `devolucionVencida`, pero un año sin lista de días de descanso no tumba la pantalla: cuenta el día natural. */
+function venceSinTronar(eligioEl: string, hoy: string): boolean {
+  try {
+    return devolucionVencida(eligioEl, hoy);
+  } catch {
+    return diasNaturales(eligioEl, hoy) > 1;
+  }
 }
 
 // ── El cron ──────────────────────────────────────────────────────────────────
@@ -478,12 +554,51 @@ export async function cambiosDeSalidas(sb: SupabaseClient, slotIds: string[]): P
  * empezado y con reservas sin responder:
  *   · un día hábil antes del plazo (o después, si se pasó) → el recordatorio, una vez;
  *   · ese día, y cada día de los tres últimos antes de la salida → aviso a la casa.
- * El sistema nunca devuelve solo.
+ * Y aparte, haya pasado o no la fecha nueva: cada día, la lista de devoluciones
+ * que alguien eligió y la casa no ha confirmado (legal, §7: a más tardar el día
+ * hábil siguiente). El sistema nunca devuelve solo.
  */
-export async function revisarCambiosDeFecha(ahora: Date = new Date()): Promise<{ recordatorios: number; avisosALaCasa: number; errores: string[] }> {
+export async function revisarCambiosDeFecha(
+  ahora: Date = new Date(),
+): Promise<{ recordatorios: number; avisosALaCasa: number; devolucionesSinConfirmar: number; errores: string[] }> {
   const sb = createSupabaseAdminClient();
-  const res = { recordatorios: 0, avisosALaCasa: 0, errores: [] as string[] };
+  const res = { recordatorios: 0, avisosALaCasa: 0, devolucionesSinConfirmar: 0, errores: [] as string[] };
   const hoy = ymdCdmx(ahora);
+
+  // Las devoluciones elegidas y sin confirmar.
+  try {
+    const { data: pidieron, error: e1 } = await sb.from("reprogramacion_respuestas").select("reprogramacion_id").eq("respuesta", "devolucion");
+    const ids = [...new Set(((e1 ? [] : pidieron) ?? []).map((x) => (x as { reprogramacion_id: string }).reprogramacion_id))];
+    if (ids.length) {
+      const { data: de } = await sb.from("slot_reprogramaciones").select("slot_id").in("id", ids);
+      // Sólo el cambio vigente de cada salida: si la fecha volvió a cambiar, la
+      // elección se abrió otra vez y a esa persona se le busca por «sin respuesta».
+      const vigentes = await ultimosCambios(sb, [...new Set(((de ?? []) as { slot_id: string }[]).map((d) => d.slot_id))]);
+      for (const c of vigentes.values()) {
+        try {
+          if (!ids.includes(c.id)) continue;
+          const { data: slot } = await sb.from("experience_slots").select("status").eq("id", c.slot_id).maybeSingle();
+          // Salida cancelada: esas devoluciones van por la cancelación, con su propia lista.
+          if (!slot || slot.status === "cancelled") continue;
+          const conteo = await conteoDe(sb, c.id, hoy);
+          if (!conteo.sinConfirmar) continue;
+          const { count } = await sb
+            .from("reprogramacion_respuestas")
+            .select("id", { count: "exact", head: true })
+            .eq("reprogramacion_id", c.id)
+            .eq("respuesta", "devolucion")
+            .eq("con_bonificacion", true);
+          await avisarALaCasa(sb, c, "sin-confirmar", (count ?? 0) > 0);
+          res.devolucionesSinConfirmar += conteo.sinConfirmar;
+        } catch (e) {
+          res.errores.push(`${c.id}: ${(e as Error).message}`);
+        }
+      }
+    }
+  } catch (e) {
+    res.errores.push(`sin confirmar: ${(e as Error).message}`);
+  }
+
   const { data, error } = await sb.from("slot_reprogramaciones").select("slot_id").gt("a_inicio", ahora.toISOString());
   if (error || !data?.length) return res; // antes de la 0095, o nada por venir
   const cambios = await ultimosCambios(sb, [...new Set((data as { slot_id: string }[]).map((d) => d.slot_id))]);

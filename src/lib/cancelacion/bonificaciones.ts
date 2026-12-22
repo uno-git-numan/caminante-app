@@ -89,10 +89,34 @@ export async function crearBonificaciones(
   const { data: creadas, error } = await sb
     .from("bonificaciones")
     .upsert(renglones, { onConflict: "reservation_id", ignoreDuplicates: true })
-    .select("id, monto_mxn");
+    .select("id, monto_mxn, reservation_id");
   if (error) return { ok: false, error: `No se pudieron crear las bonificaciones: ${error.message}.` };
 
-  const nuevas = (creadas ?? []) as { id: string; monto_mxn: number }[];
+  const nuevas = (creadas ?? []) as { id: string; monto_mxn: number; reservation_id: string }[];
+  // Una bonificación CANCELADA (la persona había pedido su devolución por un
+  // cambio de fecha y después dijo que sí iba, 0096) ocupa el lugar único de su
+  // reserva. Si ahora se le vuelve a deber —la fecha cambió otra vez, o la
+  // salida se canceló—, esa misma fila vuelve a «por pagar» con las cuentas de
+  // hoy. Lo que se canceló queda escrito en `reprogramacion_sustituciones`.
+  const yaEstaban = renglones.filter((r) => !nuevas.some((n) => n.reservation_id === r.reservation_id));
+  if (yaEstaban.length) {
+    const { data: canceladas } = await sb
+      .from("bonificaciones")
+      .select("id, reservation_id")
+      .in("reservation_id", yaEstaban.map((r) => r.reservation_id))
+      .eq("estado", "cancelada");
+    for (const c of (canceladas ?? []) as { id: string; reservation_id: string }[]) {
+      const r = yaEstaban.find((x) => x.reservation_id === c.reservation_id)!;
+      const { data: viva, error: e2 } = await sb
+        .from("bonificaciones")
+        .update({ ...r, estado: "por-pagar", cancelada_at: null, cancelada_nota: null, cancelada_por: null })
+        .eq("id", c.id)
+        .eq("estado", "cancelada")
+        .select("id, monto_mxn, reservation_id");
+      if (e2) return { ok: false, error: `No se pudo reabrir una bonificación cancelada: ${e2.message}.` };
+      nuevas.push(...((viva ?? []) as { id: string; monto_mxn: number; reservation_id: string }[]));
+    }
+  }
   const total = r2(nuevas.reduce((s, b) => s + Number(b.monto_mxn || 0), 0));
   if (nuevas.length) {
     await notifyBonificaciones({
@@ -187,6 +211,6 @@ export async function bonificacionesDeLaCasa(): Promise<{ porPagar: Bonificacion
 
 /** La bonificación de una reserva, para el correo que avisa la cancelación. null si no hay. */
 export async function bonificacionDeReserva(sb: SupabaseClient, reservationId: string): Promise<{ monto: number; venceEl: string } | null> {
-  const { data } = await sb.from("bonificaciones").select("monto_mxn, vence_el").eq("reservation_id", reservationId).maybeSingle();
+  const { data } = await sb.from("bonificaciones").select("monto_mxn, vence_el").eq("reservation_id", reservationId).neq("estado", "cancelada").maybeSingle();
   return data ? { monto: Number(data.monto_mxn), venceEl: data.vence_el as string } : null;
 }

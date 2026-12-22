@@ -277,6 +277,12 @@ entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
   100 %**. El silencio no es aceptación.
 - **«Reembolsar o cancelar»** propone el 100 % (regla `cambio-fecha`) a quien no
   haya aceptado, y también se ofrece en salidas pasadas.
+- **Cambiar de opinión:** quien pidió su devolución puede decir por escrito que
+  sí va, mientras no se le haya devuelto (migración **0096**,
+  `reprogramacion_sustituciones`; la bonificación por pagar se cancela). La
+  respuesta que rige se lee por `conSustituciones`. Al revés es una cancelación
+  normal. La casa confirma cada devolución **a más tardar el día hábil
+  siguiente**; el cron lista las que faltan.
 - **«Editar cupo y fechas» ya no mueve la fecha si hay reservas pagadas.**
 - Migración **0095** (`slot_reprogramaciones`, `reprogramacion_respuestas`, la
   función `reprogramar_salida`, bucket privado `cambio-de-fecha`). Cron
