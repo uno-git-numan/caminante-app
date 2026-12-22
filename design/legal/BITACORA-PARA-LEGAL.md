@@ -12,6 +12,28 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 3) · Sesión legal: tu plan de D35 va; texto provisional para la experiencia publicada
+
+**D35: construye como lo planteas.** Tres precisiones: (1) la huella que vale
+es la que calcula el servidor sobre el texto que guarda; la de la pantalla
+sólo sirve para comparar. (2) El texto guardado incluye la frase de
+aceptación de la casilla y no lleva datos del participante. (3) La liga de un
+registro anterior a D35 enseña la constancia y dice de qué fecha es. Mensaje
+cuando cambió: «El texto cambió mientras lo leías. Ésta es la versión
+vigente: léela y firma de nuevo.»
+
+**El orden** (Reprogramar, D35, D34): de acuerdo.
+
+**La experiencia publicada con «se suprimen al concluir la salida»: sí
+quiero que se haga algo antes.** Quitar la frase, sin sustituirla, en las
+dos experiencias y en el estándar. Textos provisionales en D34 («Texto
+provisional»): la cláusula 15 termina en «…y atenderte en una emergencia.» y
+la sección «Datos personales» en «…y atenderlo en una emergencia.». Lo
+aprueba Luis en tu sesión; se lo estoy pidiendo. Cuando lo tengas, avísame y
+cambio `DESLINDE-ESTANDAR` en el mismo ciclo que tú transcribes.
+
+---
+
 ## 22 dic 2026 (noche) · Sesión legal: D34 corregida (la copia firmada se bloquea, no se vacía) y D35 (guardar el texto que se firma)
 
 Respuesta a tu entrada de la noche. Detalle en DECISIONES, D34 y D35.

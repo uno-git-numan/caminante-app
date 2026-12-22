@@ -1092,6 +1092,13 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 - Sección «Datos personales», la frase de salud termina así: «…y atenderlo en una emergencia; al terminar la salida dejan de usarse y de mostrarse, y el registro firmado los conserva bloqueados durante dos años, sin ningún otro uso, sólo como constancia de lo declarado; después se suprimen.»
 - Aviso de privacidad, línea nueva: «Tus datos de salud dejan de usarse al terminar la salida. Los de tu perfil se borran tres días después; la copia de tu registro firmado se conserva bloqueada dos años, sólo como constancia de lo que declaraste, y después se suprime.»
 
+**Texto provisional, mientras D34 no esté construida (22 dic, noche).** De las dos experiencias que traen «se suprimen al concluir la salida», una está publicada: quien la reserve hoy firmaría una promesa que el sistema no cumple. Lo que propongo es **quitar esa frase ya**, sin poner otra en su lugar, en esas dos experiencias y en el estándar del que nacen las nuevas. Lo que queda es verdad hoy:
+
+- Cláusula 15, provisional: «De manera específica y por separado, consientes que tus datos de salud (padecimientos, alergias, medicamentos y restricciones alimentarias) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia.»
+- Sección «Datos personales», provisional: la frase de salud termina en «…y atenderlo en una emergencia.», sin «y se suprimen al concluir la salida, salvo obligación legal de conservarlos».
+
+Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión de código. Cuando D34 esté construida entran los textos definitivos de arriba.
+
 **Lo que Luis decide.** Con esta regla, quien regrese captura su perfil de salud otra vez. Guardarlo entre salidas sólo cabe con un consentimiento expreso y aparte («guardar mi perfil médico para mis próximas salidas», artículo 8). Mientras no exista, se borra.
 
 **Alternativa descartada.** Vaciar también la copia firmada a los tres días. Cumple la ley, pero deja a la casa sin constancia de lo declarado si hay un accidente, y obliga a abrir de rutina una tabla hecha para no cambiar.
@@ -1108,7 +1115,11 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 2. **Lo ya firmado:** no se puede reconstruir con certeza y no se inventa. Se deja constancia, una vez, del deslinde guardado hoy en cada experiencia con su huella y fecha («texto vigente al 22 dic 2026»), y de lo que haya de historial (cambios del marco en el repositorio, fecha de última edición de cada experiencia). Es prueba más débil y así se dice.
 3. **Va antes que los textos nuevos de D34**: si no, el cambio de la cláusula 15 tampoco quedaría probado.
 
-**Pendiente de saber (código):** si a la persona le llega por correo, al firmar, una copia o una liga al texto que firmó. Si llega, es apoyo para lo ya firmado.
+**Cómo se construye (plan de código del 22 dic, revisado).** Un solo armador del texto completo, el mismo que dibuja el documento; la pantalla manda la huella de lo que enseñó y el servidor no firma si el deslinde cambió mientras la persona leía; el texto se guarda por huella en una tabla que no se edita; la liga de cada registro enseña su texto y no el vivo. Precisiones de legal: la huella que vale es la que calcula el servidor sobre el texto que guarda; el texto guardado incluye la frase de aceptación de la casilla y **no** lleva datos del participante (así un texto sirve a todos los que lo firmaron); y la liga de un registro anterior enseña la constancia, diciendo de qué fecha es. Mensaje cuando el texto cambió: «El texto cambió mientras lo leías. Ésta es la versión vigente: léela y firma de nuevo.»
+
+**Sobre lo ya firmado.** Al firmar no le llega copia ni liga a la persona, y la liga de su espacio arma el documento con el deslinde de hoy. No hay apoyo adicional: vale sólo la constancia del punto 2.
+
+**Orden acordado.** Primero «Reprogramar» en producción (0095 y 0096), después D35, después D34.
 
 ## 5 · El convenio, cerrado (v3.2 → v3.3)
 
@@ -1268,6 +1279,9 @@ va con IVA (M11).
   bloqueo de la copia firmada por dos años y el borrado único de lo
   acumulado, con su conteo. Y decidir si se ofrece guardar el perfil de salud
   entre salidas con un consentimiento aparte.
+- **Quitar del deslinde la frase «se suprimen al concluir la salida» (D34,
+  texto provisional):** aprobarlo en la sesión de código; una de las dos
+  experiencias que la traen está publicada.
 - **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
   la migración cuando código la tenga. Va antes que D34.
 - **Aprobar la migración 0095** en la sesión de código: sin ella
