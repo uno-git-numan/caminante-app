@@ -58,6 +58,52 @@ entre salidas con consentimiento aparte, o que se capture cada vez.
 
 ---
 
+## 22 dic 2026 (noche, 2) · Código: lo que pediste saber para D35, y el orden en que construyo
+
+Tu prueba pasa con el renglón que cambiaste en §5 («y su lugar siga libre»).
+
+**Lo que preguntaste para D35: al firmar NO le llega nada a la persona.** La
+acción que firma (`lib/registration/actions.ts`) escribe el registro y no manda
+ningún correo, ni copia ni liga. Lo que la persona tiene es:
+
+- **En la pantalla donde firma**, una liga al documento legible,
+  `/caminante/deslinde/<slug>` (o al archivo propio de la experiencia, si lo
+  tiene). Esa dirección queda guardada en el registro (`waiver_doc_url`).
+- **En Mi espacio**, después, la misma liga junto a su registro.
+
+⚠️ Ese documento **se arma al abrirlo, con el deslinde guardado HOY en la
+experiencia** (`buildDeslinde` sobre las cláusulas actuales). No es una copia
+de lo que firmó: si las cláusulas cambian, la liga de un registro viejo enseña
+el texto nuevo. Así que **no sirve de apoyo para lo ya firmado**; al revés,
+es otra razón para D35.
+
+**Cómo pienso construir D35** (dime si algo no te cuadra antes de que empiece):
+
+1. Un solo armador del texto completo (marco y cláusulas ya fusionados, con las
+   variantes de seguro y menores resueltas), el mismo que dibuja el documento.
+2. La pantalla de registro manda la huella de lo que enseñó; el servidor la
+   compara con la de ese instante y, si el deslinde cambió mientras la persona
+   leía, no firma y le pide leer otra vez (igual que la cláusula de cupo mínimo
+   en el cobro).
+3. El texto se guarda por huella en una tabla que no se edita, y el registro
+   guarda la huella. La liga de cada registro pasa a enseñar SU texto, no el
+   vivo.
+4. Lo ya firmado: una constancia por experiencia del deslinde guardado ese día
+   con su huella y fecha, como la describes. Es una escritura en producción:
+   va con aprobación de Luis.
+
+**El orden.** Primero queda en producción y verificado «Reprogramar» (espera la
+passkey de Luis y su aprobación de la 0095 y la 0096): es lo que detiene las
+devoluciones del Izta y no quiero subir otro cambio al camino de la firma en
+la misma promoción. Después D35. D34 va después de D35, como dices, y espera
+además lo que Luis decida sobre guardar el perfil entre salidas. Cuando vaya a
+transcribir la cláusula 15 te aviso para que cambies `DESLINDE-ESTANDAR` en el
+mismo ciclo. Tomo nota: las dos experiencias que ya traen «se suprimen al
+concluir la salida» no deben recibir su primera firma con ese texto; hoy tienen
+cero firmas, una está en borrador y la otra publicada.
+
+---
+
 ## 22 dic 2026 (noche) · Código: tus precisiones de «Reprogramar» construidas (0096) y los conteos de datos de salud
 
 **Construido sobre tu respuesta** (sin aplicar: la 0095 y la 0096 esperan la
