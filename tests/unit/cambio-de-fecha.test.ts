@@ -11,6 +11,7 @@ import {
   CAUSAS_CAMBIO,
   cleanCambioToken,
   debeBonificacion,
+  etiquetaCorta,
   fechaDeSalida,
   MOTIVO_REGLA_CAMBIO,
   PLAZOS_HACIA_LA_NUEVA,
@@ -117,6 +118,14 @@ describe("la fecha de una salida, en palabras", () => {
     expect(fechaDeSalida("2026-10-08", "2026-10-11")).toBe("8 al 11 de octubre de 2026");
     expect(fechaDeSalida("2026-11-30", "2026-12-02")).toBe("30 de noviembre al 2 de diciembre de 2026");
     expect(fechaDeSalida("2026-12-30", "2027-01-02")).toBe("30 de diciembre de 2026 al 2 de enero de 2027");
+  });
+});
+
+describe("la etiqueta corta que se propone", () => {
+  it("como las del panel", () => {
+    expect(etiquetaCorta("2027-01-23", null)).toBe("Ene 23");
+    expect(etiquetaCorta("2026-11-28", "2026-11-29")).toBe("Nov 28–29");
+    expect(etiquetaCorta("2027-01-30", "2027-02-01")).toBe("Ene 30 – Feb 1");
   });
 });
 

@@ -26,6 +26,7 @@ import {
   CANALES_AVISO,
   CAUSAS_CAMBIO,
   diaConAnio,
+  etiquetaCorta,
   fechaDeSalida,
   plazoDeRespuesta,
   renglonesDelAviso,
@@ -86,7 +87,8 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const router = useRouter();
   const [ini, setIni] = useState("");
   const [fin, setFin] = useState("");
-  const [etiqueta, setEtiqueta] = useState("");
+  // La etiqueta se propone sola con las fechas («Ene 23–24») hasta que alguien la escribe.
+  const [etiquetaAMano, setEtiquetaAMano] = useState<string | null>(null);
   const [causa, setCausa] = useState<"" | CausaCambio>("");
   const [clase, setClase] = useState<ClaseFuerzaMayor | "">("");
   const [documento, setDocumento] = useState<{ path: string; nombre: string } | null>(null);
@@ -99,6 +101,7 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
 
+  const etiqueta = etiquetaAMano ?? (ini ? etiquetaCorta(ini, fin || null) : "");
   const hoy = hoyCdmx();
   const finErr = !!fin && !!ini && fin < ini;
   const iniErr = !!ini && ini <= hoy;
@@ -152,7 +155,7 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
         </label>
         <label className="mut" style={{ fontSize: 12.5 }}>
           Etiqueta nueva{" "}
-          <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} placeholder={s.label} style={{ width: 150 }} />
+          <input value={etiqueta} onChange={(e) => setEtiquetaAMano(e.target.value)} placeholder={s.label} style={{ width: 150 }} />
         </label>
       </div>
       {iniErr ? <p style={{ fontSize: 12.5, color: "var(--orange)", marginTop: 8 }}>La fecha nueva tiene que ser después de hoy.</p> : null}

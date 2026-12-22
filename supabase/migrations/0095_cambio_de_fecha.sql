@@ -206,6 +206,7 @@ create or replace function public.reprogramar_salida(
   p_responder_hasta date,
   p_encuesta        boolean,
   p_reabrir         boolean, -- la salida se había cerrado sola al pasar su fecha: vuelve a la venta
+  p_fecha_limite    date,    -- la fecha para apartar en el espacio del grupo, recalculada (sólo si la salida tenía una)
   p_quien           uuid,
   p_respuestas      jsonb    -- [{ "reservation_id": uuid, "token": text, "con_bonificacion": bool, "aviso_huella": text }]
 ) returns uuid
@@ -244,7 +245,12 @@ begin
 
   update public.experience_slots
      set starts_at = p_a_inicio, ends_at = p_a_fin, label = btrim(p_a_etiqueta), updated_at = now(),
-         status = case when coalesce(p_reabrir, false) and status = 'closed' then 'open' else status end
+         status = case when coalesce(p_reabrir, false) and status = 'closed' then 'open' else status end,
+         -- La fecha para apartar (espacio del grupo, 0073) se contaba hacia la
+         -- fecha vieja: vencida, el cobro rechaza a cualquiera que quiera
+         -- sumarse a la nueva. `confirmacion_limite` (cupo mínimo) NO se toca:
+         -- conserva su fecha original para quien ya pagó (D33 §8).
+         fecha_limite = case when fecha_limite is not null then p_fecha_limite else fecha_limite end
    where id = p_slot;
 
   -- Lo que el calendario disparó solo creyendo que la salida ocurrió.
@@ -264,7 +270,7 @@ begin
   return v_id;
 end $$;
 
-revoke all on function public.reprogramar_salida(uuid, timestamptz, timestamptz, text, text, text, text, text, timestamptz, text, text, text, text, date, boolean, boolean, uuid, jsonb) from public, anon, authenticated;
-grant execute on function public.reprogramar_salida(uuid, timestamptz, timestamptz, text, text, text, text, text, timestamptz, text, text, text, text, date, boolean, boolean, uuid, jsonb) to service_role;
+revoke all on function public.reprogramar_salida(uuid, timestamptz, timestamptz, text, text, text, text, text, timestamptz, text, text, text, text, date, boolean, boolean, date, uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.reprogramar_salida(uuid, timestamptz, timestamptz, text, text, text, text, text, timestamptz, text, text, text, text, date, boolean, boolean, date, uuid, jsonb) to service_role;
 
 commit;

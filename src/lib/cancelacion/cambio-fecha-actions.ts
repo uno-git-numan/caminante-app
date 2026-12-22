@@ -48,6 +48,7 @@ import {
 } from "@/lib/cancelacion/cambio-fecha-servidor";
 import { experienceTitle } from "@/lib/admin/queries";
 import type { Experience } from "@/lib/experiences/types";
+import { fechaLimiteInicial } from "@/lib/grupo/salida-privada";
 
 type Ok<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -223,6 +224,10 @@ export async function reprogramarSalida(
     p_responder_hasta: responderHasta,
     p_encuesta: encuesta,
     p_reabrir: !!i.reabrir,
+    // La fecha para apartar en el espacio del grupo se recalcula hacia la fecha
+    // nueva con la regla de siempre (dos semanas antes). La base sólo la
+    // escribe si la salida ya tenía una.
+    p_fecha_limite: fechaLimiteInicial(i.inicio, ahora),
     p_quien: auth.quien,
     p_respuestas: respuestas,
   });

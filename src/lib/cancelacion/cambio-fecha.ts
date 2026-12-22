@@ -79,6 +79,15 @@ export function fechaDeSalida(inicio: string, fin: string | null): string {
   return `${a.d} ${junta} ${b.d} de ${MESES[b.m - 1]} de ${b.a}`;
 }
 
+const MES_CORTO = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+/** La etiqueta corta de una salida, como las del panel: «Ene 23», «Ene 23–24», «Ene 30 – Feb 1». Es sólo la sugerencia. */
+export function etiquetaCorta(inicio: string, fin: string | null): string {
+  const a = partes(inicio);
+  if (!fin || fin <= inicio) return `${MES_CORTO[a.m - 1]} ${a.d}`;
+  const b = partes(fin);
+  return a.m === b.m && a.a === b.a ? `${MES_CORTO[a.m - 1]} ${a.d}–${b.d}` : `${MES_CORTO[a.m - 1]} ${a.d} – ${MES_CORTO[b.m - 1]} ${b.d}`;
+}
+
 /**
  * Hasta cuándo se pide respuesta (criterio de legal, no un número de ley):
  * 5 días hábiles desde el día en que sale el aviso con las dos opciones; si la
