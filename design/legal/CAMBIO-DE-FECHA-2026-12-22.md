@@ -31,7 +31,7 @@ D26). Si falta una, la causa es «atribuible».
 - **100 % de todo lo que pagó, complementos incluidos. Sin ventanas, sin
   retención y sin cargo.** Mismo importe que la regla 1 de la calculadora
   («cancela la operación»).
-- **Regla propia, `cambio_fecha`**, con su motivo: «La fecha cambió y la
+- **Regla propia, `cambio-fecha`**, con su motivo: «La fecha cambió y la
   persona no aceptó la nueva». No uses `operacion`: la salida no se canceló,
   los demás van, y los conteos de salidas canceladas y la penalización del
   convenio se leen de ese motivo.
@@ -94,6 +94,27 @@ Si la reserva tiene política de cancelación aceptada, se añade:
 
 > Los plazos para cancelar se cuentan hacia la nueva fecha.
 
+### Lo que ve la persona después de elegir
+
+> **Recibimos tu respuesta: vas en la nueva fecha.** Te esperamos el
+> {fecha_nueva}.
+
+> **Recibimos tu respuesta: prefieres tu devolución.** Sale a más tardar el
+> siguiente día hábil, a la misma forma de pago que usaste. El tiempo en que
+> la veas reflejada depende de tu banco.
+
+### Cambiar una respuesta
+
+- **De «prefiero mi devolución» a «sí voy»: se puede**, mientras no se haya
+  devuelto el dinero ni pagado la bonificación y su lugar siga libre. Hace
+  falta su mensaje por escrito. No se edita la respuesta original: se añade
+  un renglón nuevo que la sustituye, con fecha, canal y archivo. La
+  bonificación que había nacido se cancela con esa nota.
+- **De «sí voy» a «quiero mi devolución»: no es una corrección.** Es una
+  cancelación de la persona y sigue las reglas normales, contadas hacia la
+  fecha nueva. La casa puede devolver más de lo que propone la calculadora
+  escribiendo el motivo, como siempre.
+
 ## 6 · El deslinde firmado
 
 **Sigue valiendo; no se firma otra vez**, si la experiencia, la actividad, el
@@ -120,8 +141,12 @@ se respeta, así que cada día de retraso corre contra quien opera.
 
 **Plazo para responder (criterio de legal; no es un número de ley):** 5 días
 hábiles desde el aviso. Si la fecha nueva está más cerca que eso, hasta 24
-horas antes de que empiece. La devolución sale en cuanto la persona la elige
-(D13), a la misma forma de pago (LFPC 92).
+horas antes de que empiece (en el sistema: el día anterior al inicio). **El
+plazo corre desde el aviso escrito que trae las dos opciones**, no desde un
+aviso anterior por otro canal. La devolución la confirma una persona de la
+casa **a más tardar el día hábil siguiente** a que la persona la elige (D13),
+a la misma forma de pago (LFPC 92). El aviso diario a la casa lista las
+devoluciones elegidas y sin confirmar.
 
 Voz: segunda persona, sin la palabra «operadora» ni el nombre del procesador.
 
@@ -181,6 +206,11 @@ respuesta sobre la nueva fecha».
   para quien ya pagó: reprogramar no la reabre.
 
 ## 9 · Ventas de operadoras
+
+**Sólo la casa reprograma** mientras el convenio no nombre el cambio de
+fecha. A la operadora se le abre cuando el punto «3 ter» esté en el convenio
+que firmó. Hasta entonces lo pide a la casa, que captura la causa que la
+operadora da y su documento.
 
 El convenio publicado (v3.5) y el preparado (v3.6) no dicen nada del cambio
 de fecha. Mientras no lo digan:

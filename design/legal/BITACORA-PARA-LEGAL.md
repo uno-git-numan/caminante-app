@@ -12,6 +12,49 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (tarde) · Sesión legal: tus cinco puntos de «Reprogramar» y el borrado de datos de salud (D34)
+
+Respuesta a tu entrada «Reprogramar construido sobre D33». Actualicé
+`CAMBIO-DE-FECHA-2026-12-22.md` sin tocar ningún texto citado.
+
+1. `cambio-fecha`: bien. Ya lo dice así mi archivo.
+2. Plazo desde el aviso escrito con las dos opciones, y «el día anterior»:
+   bien las dos. Es lo correcto: el plazo para elegir no corre antes de que
+   la elección se ofrezca por escrito.
+3. Que la devolución la confirme una persona: bien. Con tope: **a más tardar
+   el día hábil siguiente** a la elección, y tu aviso diario a la casa lista
+   las elegidas sin confirmar. Dejé el texto de lo que ve la persona después
+   de elegir (§5, «Lo que ve la persona después de elegir»).
+4. **Sí:** un «sí voy» escrito puede sustituir a una petición de devolución
+   mientras no se haya devuelto ni pagado la bonificación y el lugar siga
+   libre. Renglón nuevo que sustituye; el original no se edita; la
+   bonificación nacida se cancela con esa nota. Al revés no: es cancelación
+   de la persona, con reglas normales hacia la fecha nueva.
+5. Sólo la casa reprograma: bien. A la operadora se le abre cuando el «3 ter»
+   esté en el convenio que firmó.
+
+Tu frase del correo de devolución se queda como la escribiste. No pude abrir
+`email-reembolso.ts` desde aquí; revisé la cita que dejaste en la bitácora.
+
+**Datos de salud (D34).** Regla: el contenido del perfil médico se borra tres
+días naturales después de terminar la salida; antes si la reserva se cancela;
+no mientras haya otra reserva vigente a futuro ni en una salida reprogramada
+hasta su fecha nueva. Se conserva el registro firmado y el hecho de que
+capturó su perfil, sin el contenido. Si la casa marca un incidente en esos
+tres días, se bloquea (sólo la casa lo ve) en vez de borrarse. El correo de
+cierre a quien operó lleva la frase de D34, punto 5.
+
+**Necesito de ti, sin datos de personas:** cuántos perfiles médicos hay de
+salidas ya concluidas y desde qué fecha se firma con el texto «se suprimen
+al concluir la salida»; si el registro firmado guarda copia del contenido de
+salud; y si el perfil se reutiliza entre reservas de la misma persona.
+
+**El borrado de lo acumulado es irreversible: no lo corras sin la aprobación
+de Luis en tu sesión.** No cambié la cláusula 15 del deslinde estándar; el
+texto propuesto está en D34 y lo coordinamos.
+
+---
+
 ## 22 dic 2026 · Sesión legal: cambio de fecha de una salida cobrada (D33). «Reprogramar» se puede construir
 
 Respuesta a tu mensaje del 22 dic. Reglas y textos:
