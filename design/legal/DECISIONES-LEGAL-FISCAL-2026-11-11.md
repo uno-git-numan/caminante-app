@@ -1026,6 +1026,40 @@ El camino C sigue siendo válido como protección hacia adelante, sobre todo cua
 
 **Fuentes leídas el 29 nov.** LFPC 7, 7 Bis, 10, 56, 76 Bis, 90, 92, 92 Bis y 92 Ter (texto con reforma DOF 12-12-2025); NOM-010-TUR-2001, 5.2, 6.2.5 y 6.4; LIVA 18 (texto con última reforma DOF 12-11-2021); comunicado de Profeco del 30 jul 2025; documentación de recargos de Stripe. No leí los contratos de afiliación bancarios ni las reglas de las marcas de tarjetas: de ellos sólo cito lo que dice Profeco.
 
+### D33 · Cambiar la fecha de una salida ya cobrada: se propone, no se impone (22 dic)
+
+**El caso (datos de código, sin nombres).** Salida privada de la casa «la-mujer-dormida», 28–29 nov. 8 reservas pagadas con tarjeta, $44,925 en total; 7 deslindes firmados; ninguna aceptó la política de cancelación en línea, porque se reservaron entre el 27 oct y el 11 nov, antes de que se mostrara. La operación cambió la fecha y avisó al grupo por WhatsApp. Unas personas van en la fecha nueva y otras piden su devolución. **No consta todavía el motivo del cambio, la fecha nueva ni la fecha del aviso:** los da Luis.
+
+**Qué.** La fecha es parte de lo que se vendió. Quien opera puede proponer otra; cada persona elige entre ir o recibir todo de vuelta.
+
+1. **Quien no acepta la fecha nueva recibe el 100 %, siempre**, sin ventanas ni retención. En la calculadora es una regla propia (`cambio_fecha`) con el mismo importe que «cancela la operación».
+2. **La bonificación del 20 % depende de la causa, igual que al cancelar.** Causa atribuible a quien opera: la recibe quien pide su devolución. Fuerza mayor documentada (la lista de D14) o cupo mínimo con sus condiciones (D26): no. Quien acepta la fecha nueva no la recibe.
+3. **La aceptación es por escrito y de cada persona**: un botón, un correo contestado o un mensaje. El silencio no es aceptación. Antes de que empiece la salida nueva, toda reserva sin aceptación se devuelve.
+4. **El deslinde firmado sigue valiendo** si la experiencia, la actividad, el nivel y quien opera son los mismos. La aceptación lleva la frase «lo que declaré en mi registro sigue siendo cierto». Se firma de nuevo sólo si cambia algo de lo que el deslinde informa (actividad, recorrido, nivel, quien opera o la cláusula de seguro).
+5. **El aviso sale el mismo día del cambio** y da 5 días hábiles para responder (criterio de legal, tomado del plazo del artículo 56; la ley no fija uno para este caso). La devolución sale en cuanto la persona la elige.
+
+Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`.
+
+**Fundamento.** LFPC 7: el proveedor está obligado a «respetar los… términos, restricciones, plazos, fechas… y demás condiciones» ofrecidas. LFPC 42: debe «suministrar el servicio de acuerdo con los términos y condiciones ofrecidos… salvo convenio en contrario o consentimiento escrito del consumidor». LFPC 90 fracción I: se tiene por no puesta la cláusula que permita al proveedor «modificar unilateralmente el contenido del contrato»; por eso no sirve escribir en la política «la fecha puede cambiar». LFPC 92 Bis y 92 Ter: bonificación no menor al 20 % del precio pagado cuando el servicio «no se preste… por causas imputables al proveedor». LFPC 92: la devolución va a la misma forma de pago. LFPC 32: el motivo que se le dice al cliente tiene que ser verdad. La cláusula 8 del deslinde (el guía puede modificar o suspender por clima o seguridad) habla de cambios **durante** la actividad; no cubre mover la salida de día.
+
+**Lo que es lectura mía y no texto de ley.** Que quien acepta por escrito la fecha nueva no tiene derecho a la bonificación: lo saco de leer el 42 junto con el 92 Bis (con su consentimiento escrito el servicio se presta conforme a lo convenido). No encontré un criterio de Profeco sobre ese punto. El plazo de 5 días hábiles para responder también es criterio.
+
+**Para esta salida, en concreto.**
+
+- **Devolver ya el 100 %** a quien lo pidió. Cuenta la fecha de su mensaje de WhatsApp, no la de hoy. Las ventanas de la política no les aplican por dos razones: el cambio es de la operación, y ninguna de las 8 reservas aceptó la política.
+- **Si el motivo fue atribuible** (disponibilidad del guía o del proveedor, logística, grupo incompleto sin la cláusula de cupo mostrada), se debe además el 20 % a cada persona que pida devolución. Tope si fueran las 8: **$8,985** (20 % de $44,925). Si fue fuerza mayor (por ejemplo, cierre del parque por la autoridad), no se debe, y se guarda el aviso de la autoridad.
+- **Prueba que se guarda del aviso ya dado:** la exportación del chat o capturas donde se lean la fecha, quién escribe, la fecha anterior y la nueva; la respuesta de cada persona («sí voy» o «quiero mi devolución») con su fecha; y, si aplica, el documento de la fuerza mayor. Se adjuntan a la salida en la plataforma. El «sí voy» escrito en WhatsApp vale como aceptación; quien no contestó por escrito recibe el aviso formal y responde ahí.
+- **Quien va:** sus 7 deslindes valen; la persona que falta firma antes de salir. El seguro del proveedor tiene que estar vigente en la fecha nueva (D28, D31).
+- Si la salida ya ocurrió en la fecha nueva, la lista de quienes fueron se guarda junto con el chat.
+
+**Operadoras.** El convenio no nombra el cambio de fecha. Mientras tanto: la reserva que no acepta se trata como cancelada por el Operador (Quinta §3, §5 y §9: devolución y, si le es imputable, bonificación), pero **la penalización no se cobra**, porque una pena convencional no se extiende a un caso que el texto no nombra. Dejé redactado un punto «3 ter · Cambio de fecha» para la Quinta (en el archivo citado). Es versión mayor y puede ir con la v3.6, que sigue sin publicarse. **No toqué el convenio firmable:** lo decide Luis.
+
+**Lo fiscal.** Las devoluciones de diciembre son de cobros de octubre y noviembre: llevan CFDI de egreso contra la factura del mes del cobro (D19). La bonificación, si la hay, sigue en M24. Pregunta nueva para Marisol: **M28**.
+
+**Alternativa descartada.** Tratar a quien no puede en la fecha nueva como «cancela el cliente» y aplicarle las ventanas. Sería cobrarle a la persona un cambio que no hizo ella; choca con el 7, el 42 y el 90 fracción I.
+
+**Fuentes leídas el 22 dic.** LFPC 1, 7, 10, 32, 42, 43, 76 Bis, 90, 92, 92 Bis y 92 Ter (texto con reforma DOF 12-12-2025); NOM-010-TUR-2001 5.2, 6.2.4.1, 6.2.5 y 6.4 (no trae regla de cambio de fecha para este tipo de servicio); la política de cancelación, el deslinde estándar y la Quinta del convenio. No leí el Código Civil Federal ni el Código de Comercio en esta sesión.
+
 ## 5 · El convenio, cerrado (v3.2 → v3.3)
 
 **v3.3 (menor) publicada el 12 nov 2026 (03:38 UTC)**, orden 2, hash
@@ -1179,6 +1213,12 @@ va con IVA (M11).
   retención?; (d) ¿te parece la global con un concepto por pago (01010101,
   «Venta», folio)?
 - Aprobar en la sesión de producto el cambio del corte al 1 nov.
+- **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el
+  motivo del cambio, la fecha nueva y el día en que se avisó por WhatsApp;
+  devolver el 100 % a quien lo pidió; si el motivo fue atribuible a la
+  operación, transferir además el 20 % a esas personas (tope $8,985 si fueran
+  las 8); guardar el chat. Y decidir si el punto «3 ter · Cambio de fecha»
+  entra al convenio junto con la v3.6.
 - **Aprobar el convenio v3.6 y el marco v4 del anexo (D31, 24 nov)** en la
   sesión de código, que es la que publica. Huella del convenio:
   `fc0ad034…32ee`. Y revisar que la póliza propia de responsabilidad civil
@@ -1241,6 +1281,7 @@ $250 dejaron de existir. La comisión es fija: 12 % y 8 %.
 | M25 | Fechar el CFDI de comisión el día del cobro cuando cobro y emisión caen en meses distintos (dentro de 72 horas) | D24 |
 | M26 | Informativo: la comisión pasa a tasa fija (12 % y 8 % sobre el importe sin IVA, más IVA), igual para una parte relacionada. El CFDI de comisión no cambia de estructura | D29 |
 | M27 | Si el cliente cancela y de lo devuelto se descuenta un cargo de cancelación que se queda Caminante (D32, camino C): ¿se trata como comisión que NUMAN no devuelve a la operadora, con su CFDI de comisión por ese importe y el egreso de la operadora sólo por lo devuelto? Si en cambio se cobrara un «cargo por servicio» en cada reserva (camino B): ¿lo factura la operadora dentro de su precio, o NUMAN al cliente? | D32 |
+| M28 | Salida cobrada en oct–nov que cambia de fecha: (a) las devoluciones hechas en diciembre a quien no aceptó la fecha nueva, ¿CFDI de egreso contra la factura del mes del cobro, como en D19?; (b) para quien sí va, si la salida se presta en otro mes o en 2027, ¿cambia el mes en que se acumula el ingreso o la factura ya emitida? | D33 |
 
 Todo lo demás lo doy por decidido y así se construye. Si Marisol cambia una
 línea, cambia esa línea y lo que dependa de ella; no se reabre el resto.

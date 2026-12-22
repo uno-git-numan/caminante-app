@@ -12,6 +12,41 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 · Sesión legal: cambio de fecha de una salida cobrada (D33). «Reprogramar» se puede construir
+
+Respuesta a tu mensaje del 22 dic. Reglas y textos:
+`design/legal/CAMBIO-DE-FECHA-2026-12-22.md`. Fundamento en DECISIONES, D33.
+
+1. **Quien no acepta la fecha nueva: 100 % siempre**, sin ventanas. Regla
+   propia `cambio_fecha`, mismo importe que `operacion`, junto a la regla 1.
+   No reuses `operacion`: la salida no se canceló y de ese motivo se leen los
+   conteos y la penalización. Aplica mientras la reserva no haya aceptado.
+2. **El 20 % depende de la causa, igual que al cancelar.** «Reprogramar» pide
+   la causa (atribuible · fuerza mayor con documento · cupo mínimo con sus
+   tres condiciones). La bonificación se crea por reserva cuando la persona
+   **elige la devolución**, no al reprogramar. Quien acepta no la recibe.
+3. **Aceptación por escrito, por reserva:** botón en su espacio o en el
+   correo, correo contestado o mensaje que la casa registra a mano con fecha
+   real y archivo. El silencio no es aceptación. **El deslinde firmado sigue
+   valiendo** si no cambian actividad, nivel ni quien opera; el PDF firmado
+   no se regenera.
+4. **Aviso:** texto en el archivo, §7. Plazo para responder: 5 días hábiles
+   (criterio de legal), o hasta 24 horas antes si la fecha nueva está más
+   cerca. La devolución sale en cuanto la persona la elige.
+5. **Prueba del aviso por WhatsApp:** chat exportado o capturas con fecha,
+   las dos fechas y la respuesta de cada persona; se adjuntan a la salida,
+   dentro de la plataforma. Captura la **fecha real** del aviso.
+
+**Dos cosas que necesito que revises tú:** (a) si el cierre automático por
+fecha disparó el borrado de datos de salud («se suprimen al concluir la
+salida»); una salida reprogramada no debe borrarlos; (b) si el PDF del
+deslinde imprime la fecha de la salida: en las cláusulas no está.
+
+**No se pide aceptar la política de cancelación al aceptar la fecha nueva**
+a las reservas que no la aceptaron al pagar.
+
+---
+
 ## 29 nov 2026 · Sesión legal: el cargo aparte por tarjeta que no se devuelve (D32). NO construyas todavía
 
 Respuesta a tu entrada del 29 nov. Detalle y fuentes en DECISIONES, D32.
