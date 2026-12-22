@@ -35,6 +35,7 @@ import SuEspacio from "@/app/caminante/admin/ui/SuEspacio";
 import { LinkEspecial, LinksPendientes } from "./LinkEspecial";
 import { CodigosDeSalida } from "./CodigoDescuento";
 import { GrupoMinimo } from "./GrupoMinimo";
+import { CambioDeFecha, Reprogramar } from "./Reprogramar";
 
 const pct = (a: number, b: number | null) => (b && b > 0 ? Math.min(100, (a / b) * 100) : a > 0 ? 100 : 0);
 /** Con coma decimal: es un número que se lee, no un identificador. */
@@ -219,7 +220,8 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
   const propuestaDe = (r: Salida["reembolsables"][number]): PropuestaReembolso | null => {
     if (!r.caso || !avisoIso || avisoAntesDeReservar(r)) return null;
     try {
-      return proponerReembolso({ ...r.caso, avisoAt: avisoIso, pagado: r.monto, cancela: "cliente" });
+      // La salida cambió de fecha y esta reserva no aceptó la nueva (D33): 100 %.
+      return proponerReembolso({ ...r.caso, avisoAt: avisoIso, pagado: r.monto, cancela: r.porCambioDeFecha ? "cambio-fecha" : "cliente" });
     } catch {
       return null; // año sin lista de días de descanso: no se propone con una fecha supuesta
     }
@@ -301,7 +303,7 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
             // aceptó en línea (referencia, salvo el piso legal): decide la
             // casa y lo que decide queda escrito (D24.1). El servidor lo exige igual.
             const soloReferencia =
-              prop != null && r.caso != null && !r.caso.aceptada && prop.regla !== "arrepentimiento-legal" && prop.regla !== "operacion";
+              prop != null && r.caso != null && !r.caso.aceptada && prop.regla !== "arrepentimiento-legal" && prop.regla !== "operacion" && prop.regla !== "cambio-fecha";
             const faltaMotivo = (cambiada || prop == null || soloReferencia) && !motivo.trim();
             return (
               <div key={r.reservationId} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
@@ -569,6 +571,7 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
   const [cobrando, setCobrando] = useState(false);
   const [conCodigo, setConCodigo] = useState(false);
   const [reembolsando, setReembolsando] = useState(false);
+  const [reprogramando, setReprogramando] = useState(false);
   const [conMinimo, setConMinimo] = useState(false);
   const [tokenGrupo, setTokenGrupo] = useState(s.tokenGrupo);
   const [generando, setGenerando] = useState(false);
@@ -866,7 +869,16 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                     {reembolsando ? "Cerrar reembolsos" : "Reembolsar o cancelar"}
                   </button>
                 ) : null}
+                {/* Y si la salida NO ocurrió ese día porque cambió de fecha, se
+                    dice aquí: «Reprogramar» (D33 de legal). */}
+                {esCasa ? (
+                  <button type="button" className="btn btn-ghost" onClick={() => setReprogramando((v) => !v)}>
+                    {reprogramando ? "Cerrar reprogramar" : "Reprogramar"}
+                  </button>
+                ) : null}
               </div>
+              {esCasa && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {esCasa ? <CambioDeFecha s={s} /> : null}
               {esCasa && reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
           ) : (
@@ -981,6 +993,13 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                     {reembolsando ? "Cerrar reembolsos" : "Reembolsar o cancelar"}
                   </button>
                 ) : null}
+                {/* Con gente pagada la fecha no se mueve desde «Editar»: se
+                    reprograma, que deja el rastro y le pregunta a cada quien. */}
+                {esCasa ? (
+                  <button type="button" className="btn btn-ghost" onClick={() => setReprogramando((v) => !v)}>
+                    {reprogramando ? "Cerrar reprogramar" : "Reprogramar"}
+                  </button>
+                ) : null}
                 {s.estado !== "open" ? (
                   <span className="mut" style={{ fontSize: 12.5 }}>
                     Ya no se vende. La fecha y su gente siguen aquí.
@@ -991,6 +1010,8 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
               {cobrando ? <LinkEspecial slotId={s.id} precioLista={s.precioLista} gente={s.grupo?.gente} onListo={() => setCobrando(false)} /> : null}
               {conCodigo ? <CodigosDeSalida slotId={s.id} codigos={s.codigos} titulo={s.experiencia} fechaLarga={s.fechaLarga} liga={s.ligaVenta} abierta={s.estado === "open"} precioLista={s.precioLista} onListo={() => setConCodigo(false)} /> : null}
               {conMinimo ? <GrupoMinimo s={s} /> : null}
+              {esCasa && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {esCasa ? <CambioDeFecha s={s} /> : null}
               {reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
           )}

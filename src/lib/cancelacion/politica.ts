@@ -221,7 +221,7 @@ export const diasNaturales = (desde: string, hasta: string): number => Math.roun
 
 // ── 3 · La calculadora ──────────────────────────────────────────────────────
 
-export type ReglaReembolso = "operacion" | "arrepentimiento-legal" | "arrepentimiento-24h" | "ventana";
+export type ReglaReembolso = "operacion" | "cambio-fecha" | "arrepentimiento-legal" | "arrepentimiento-24h" | "ventana";
 
 export type PropuestaReembolso = { pct: number; regla: ReglaReembolso; porque: string; importe: number };
 
@@ -246,8 +246,13 @@ export type CasoReembolso = {
   avisoAt: string;
   /** Lo que pagó, complementos incluidos. */
   pagado: number;
-  /** `operacion` = cancela quien opera o la casa; `cliente` = cancela el cliente. */
-  cancela: "cliente" | "operacion";
+  /**
+   * `operacion` = cancela quien opera o la casa; `cliente` = cancela el cliente;
+   * `cambio-fecha` = la salida cambió de fecha y esta reserva no aceptó la
+   * nueva (D33): mismo importe que `operacion`, regla propia. La salida no se
+   * canceló y los demás van; de la regla se leen los conteos de canceladas.
+   */
+  cancela: "cliente" | "operacion" | "cambio-fecha";
 };
 
 /** El último instante (ISO) en que el cliente puede arrepentirse con el 100 %, o null si no tiene ese derecho. */
@@ -266,7 +271,8 @@ export function limiteArrepentimiento(reservadaAt: string, salidaInicio: string,
 
 /**
  * Lo que el sistema PROPONE devolver. Orden de las reglas (gana la más
- * favorable al cliente): cancela la operación → arrepentimiento legal →
+ * favorable al cliente): cancela la operación → cambió la fecha y no la
+ * aceptó → arrepentimiento legal →
  * arrepentimiento de 24 horas → ventanas de la variante.
  *
  * Devuelve null sólo cuando no hay variante y tampoco aplica el piso legal: ahí
@@ -275,6 +281,8 @@ export function limiteArrepentimiento(reservadaAt: string, salidaInicio: string,
 export function proponerReembolso(c: CasoReembolso): PropuestaReembolso | null {
   const con = (pct: number, regla: ReglaReembolso, porque: string): PropuestaReembolso => ({ pct, regla, porque, importe: r2((c.pagado * pct) / 100) });
   if (c.cancela === "operacion") return con(100, "operacion", "La salida se cancela: se devuelve siempre el 100 %.");
+  // D33: sin ventanas, sin retención y sin cargo, la pida cuando la pida.
+  if (c.cancela === "cambio-fecha") return con(100, "cambio-fecha", "La fecha cambió y la persona no aceptó la nueva: se devuelve el 100 %.");
 
   const reserva = ymdCdmx(c.reservadaAt);
   const aviso = ymdCdmx(c.avisoAt);

@@ -263,6 +263,28 @@ quedaron todas en `unico`: aplicarla no movió ni un número.
 ⚠️ Ojo con los dos ejes: **`tipo`** (fijo/variable/buffer) decide el EQUILIBRIO;
 **`modo`** decide CÓMO se calcula el monto. No se deducen uno del otro.
 
+## Reprogramar: el cambio de fecha de una salida cobrada (22 dic 2026)
+
+La salida del Izta del 28–29 nov cambió de fecha por fuera de la plataforma.
+Aquí pasó como «hecha», se cerró sola, le mandó «¿cómo te fue?» a ocho personas
+que no habían viajado, y no dejaba ni mover la fecha ni devolver. Desde
+entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
+
+- **Salidas → «Reprogramar»** (sólo la casa): fecha nueva, causa, motivo para
+  el cliente y, si ya se avisó por fuera, el día real, el canal y la prueba.
+  Le llega un correo a cada persona que pagó con su liga
+  `/caminante/cambio-de-fecha/<token>`: **va en la fecha nueva o recibe el
+  100 %**. El silencio no es aceptación.
+- **«Reembolsar o cancelar»** propone el 100 % (regla `cambio-fecha`) a quien no
+  haya aceptado, y también se ofrece en salidas pasadas.
+- **«Editar cupo y fechas» ya no mueve la fecha si hay reservas pagadas.**
+- Migración **0095** (`slot_reprogramaciones`, `reprogramacion_respuestas`, la
+  función `reprogramar_salida`, bucket privado `cambio-de-fecha`). Cron
+  `cambio-de-fecha` (diario): recordatorio y aviso a la casa.
+- Código: `lib/cancelacion/cambio-fecha.ts` (puro, textos de legal),
+  `cambio-fecha-servidor.ts`, `cambio-fecha-actions.ts`,
+  `admin/salidas/Reprogramar.tsx`. Detalle en `.claude/rules/dinero.md`.
+
 ## El expediente en tres momentos (23 nov 2026)
 
 Convenio **v3.5 publicado el 23 nov** (Anexo B). Ya no se pide todo antes de

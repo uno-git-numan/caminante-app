@@ -38,6 +38,8 @@ import { documentoDeFuerzaMayor } from "@/lib/cancelacion/documento";
 import { clausulaDeReserva, puedeCancelarPorCupo } from "@/lib/cancelacion/cupo-minimo";
 import { avisarCancelacionPorCupo, COLS_CLAUSULA, ESTADOS_PAGADOS, paraClausula, type FilaDeSalida } from "@/lib/cancelacion/cupo-servidor";
 import { fechaConAnio, type ClausulaMinimo } from "@/lib/cancelacion/politica";
+import { cambioDeReserva, devuelvePorCambio } from "@/lib/cancelacion/cambio-fecha-servidor";
+import { MOTIVO_REGLA_CAMBIO } from "@/lib/cancelacion/cambio-fecha";
 
 export type ResultadoReembolso =
   | { ok: true; reembolsados: number; monto: number; avisos: string[] }
@@ -342,18 +344,41 @@ export async function reembolsarPersona(
   // referencia y lo decide la casa con motivo escrito (D24.1).
   let aceptada = false;
   const avisos: string[] = [];
-  try {
-    const base = await baseDeReserva(sb, resv as ReservaParaCaso);
-    if (base) {
-      if (tAviso < new Date(base.reservadaAt).getTime()) {
-        return { ok: false, error: "El aviso de cancelación no puede ser anterior a la reserva." };
-      }
-      aceptada = base.aceptada;
-      propuesta = proponerReembolso({ ...base, avisoAt: aviso, pagado: vivo, cancela: "cliente" });
+  // ── ¿La salida cambió de fecha y esta reserva no aceptó la nueva? (D33) ────
+  // Entonces no es una baja: se le devuelve el 100 % por la regla
+  // `cambio-fecha`, la pida cuando la pida. Quien sí aceptó y después cancela
+  // sigue las reglas normales, que ya cuentan hacia la fecha nueva.
+  const cambio = await cambioDeReserva(sb, reservationId, (resv.slot_id as string | null) ?? null).catch(() => null);
+  const porCambio = devuelvePorCambio(cambio);
+  if (porCambio) {
+    propuesta = { pct: 100, regla: "cambio-fecha", porque: "La fecha cambió y la persona no aceptó la nueva: se devuelve el 100 %.", importe: vivo };
+    if (!motivo.trim()) motivo = MOTIVO_REGLA_CAMBIO;
+    // La bonificación del 20 %, si le corresponde y no nació cuando eligió
+    // (alguien sin respuesta a quien la casa le devuelve). Una por reserva.
+    if (cambio.respuesta.con_bonificacion) {
+      const b = await crearBonificaciones(sb, {
+        slotId: cambio.cambio.slot_id,
+        porReserva: new Map([[reservationId, vivo]]),
+        canceladaAt: cambio.respuesta.respondio_at ?? aviso,
+        quien: auth.quien,
+      });
+      if (!b.ok) return { ok: false, error: `${b.error} No se devolvió nada.` };
+      if (b.creadas) avisos.push(`Quedó por pagar su bonificación del 20 %: $${b.total.toLocaleString("es-MX")}, por transferencia.`);
     }
-  } catch (e) {
-    // Año sin lista de días de descanso: no se propone nada y se dice.
-    avisos.push(`No se pudo calcular la propuesta: ${(e as Error).message}`);
+  } else {
+    try {
+      const base = await baseDeReserva(sb, resv as ReservaParaCaso);
+      if (base) {
+        if (tAviso < new Date(base.reservadaAt).getTime()) {
+          return { ok: false, error: "El aviso de cancelación no puede ser anterior a la reserva." };
+        }
+        aceptada = base.aceptada;
+        propuesta = proponerReembolso({ ...base, avisoAt: aviso, pagado: vivo, cancela: "cliente" });
+      }
+    } catch (e) {
+      // Año sin lista de días de descanso: no se propone nada y se dice.
+      avisos.push(`No se pudo calcular la propuesta: ${(e as Error).message}`);
+    }
   }
   const pedidoTotal = montoParcial == null ? vivo : Math.round(montoParcial * 100) / 100;
   const cambiada = propuesta != null && Math.abs(pedidoTotal - propuesta.importe) > 0.01;
@@ -366,7 +391,8 @@ export async function reembolsarPersona(
   // Sin regla que proponer, o con una política que la persona no aceptó en
   // línea (las ventanas y las 24 horas son contrato; el piso legal no): decide
   // la casa, y lo que decide queda escrito (D24.1).
-  const soloReferencia = propuesta != null && !aceptada && propuesta.regla !== "arrepentimiento-legal" && propuesta.regla !== "operacion";
+  const soloReferencia =
+    propuesta != null && !aceptada && propuesta.regla !== "arrepentimiento-legal" && propuesta.regla !== "operacion" && propuesta.regla !== "cambio-fecha";
   if ((propuesta == null || soloReferencia) && !motivo.trim()) {
     return {
       ok: false,

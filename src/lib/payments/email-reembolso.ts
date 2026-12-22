@@ -16,18 +16,20 @@ const LAGOON = "#3e4836";
 const ARENA = "#d4cec6";
 const OLIVO = "#776f67";
 
-const firstName = (full: string | null): string => {
+// El armazón se exporta: el aviso de cambio de fecha (D33) lo reusa en vez de
+// abrir un tercer cascarón de correo.
+export const firstName = (full: string | null): string => {
   if (!full) return "hola";
   const n = full.trim().split(/\s+/)[0] || "hola";
   return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
 };
 
-const esc = (s: string): string =>
+export const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const pesos = (n: number): string => "$" + Math.round(n).toLocaleString("es-MX");
 
-function shell(inner: string): string {
+export function shell(inner: string): string {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
 <body style="margin:0;padding:0;background:${CREMA};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREMA};"><tr><td align="center" style="padding:32px 16px;">
@@ -42,9 +44,9 @@ ${inner}
 </td></tr></table></body></html>`;
 }
 
-const p = (t: string) =>
+export const p = (t: string) =>
   `<tr><td style="padding:0 36px 8px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;"><p style="margin:0 0 10px;font-size:16px;line-height:1.6;color:${LAGOON};">${t}</p></td></tr>`;
-const h1 = (t: string) =>
+export const h1 = (t: string) =>
   `<tr><td style="padding:16px 36px 0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;"><h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;color:${LAGOON};font-weight:600;">${t}</h1></td></tr>`;
 
 /**
@@ -65,24 +67,39 @@ export async function emailReembolso(i: {
    * donde se le pide la cuenta; la cuenta no se guarda en el sistema.
    */
   bonificacion?: { monto: number; venceEl: string } | null;
+  /**
+   * La salida CAMBIÓ de fecha y esta reserva no aceptó la nueva (D33). No se
+   * canceló la salida ni se bajó la persona: se dice lo que pasó, con la fecha
+   * que había reservado. Aquí la bonificación depende de la causa del cambio.
+   */
+  cambioDeFecha?: { fechaAnterior: string } | null;
 }): Promise<boolean> {
   const n = firstName(i.nombre);
-  const bono = i.cancelada && i.bonificacion && i.bonificacion.monto > 0 ? i.bonificacion : null;
+  const cambio = i.cambioDeFecha ?? null;
+  const bono = (i.cancelada || cambio) && i.bonificacion && i.bonificacion.monto > 0 ? i.bonificacion : null;
   const venceBono = bono
     ? new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(`${bono.venceEl}T12:00:00Z`))
     : "";
   const viaje = `${esc(i.experiencia)}${i.salida ? ` · ${esc(i.salida)}` : ""}`;
   const titulo = i.cancelada ? `${n}, cancelamos esta salida.` : `${n}, tu reembolso va en camino.`;
-  const primera = i.cancelada
-    ? `Tuvimos que cancelar <b>${viaje}</b>. Sentimos mucho el cambio de planes — no es una decisión que tomemos a la ligera.`
-    : `Cancelamos tu lugar en <b>${viaje}</b> y te devolvimos lo que pagaste.`;
+  const primeraPlana = cambio
+    ? `La salida de ${i.experiencia} que reservaste para el ${cambio.fechaAnterior} cambió de fecha y no vas en la nueva. Cancelamos tu lugar y te devolvimos el 100 % de lo que pagaste.`
+    : i.cancelada
+      ? `Tuvimos que cancelar ${i.experiencia}${i.salida ? ` · ${i.salida}` : ""}.`
+      : `Cancelamos tu lugar en ${i.experiencia}${i.salida ? ` · ${i.salida}` : ""} y te devolvimos lo que pagaste.`;
+  const primera = cambio
+    ? `La salida de <b>${esc(i.experiencia)}</b> que reservaste para el ${esc(cambio.fechaAnterior)} cambió de fecha y no vas en la nueva. Cancelamos tu lugar y te devolvimos el <b>100 %</b> de lo que pagaste.`
+    : i.cancelada
+      ? `Tuvimos que cancelar <b>${viaje}</b>. Sentimos mucho el cambio de planes — no es una decisión que tomemos a la ligera.`
+      : `Cancelamos tu lugar en <b>${viaje}</b> y te devolvimos lo que pagaste.`;
+  const porQueElBono = cambio ? "el cambio de fecha" : "la cancelación";
 
   const html = shell(
     h1(titulo) +
       p(primera) +
       p(`Te reembolsamos <b>${pesos(i.monto)} MXN</b> por la misma tarjeta con la que pagaste. Tu banco suele tardar entre 5 y 10 días hábiles en reflejarlo; nosotros ya lo soltamos.`) +
       (bono
-        ? p(`Además, como la cancelación fue por una causa atribuible a quien opera la experiencia, te corresponde una <b>bonificación del 20 %</b> de lo que pagaste: <b>${pesos(bono.monto)} MXN</b>. Te la pagamos por transferencia a más tardar el <b>${venceBono}</b>. Respóndenos este correo con la cuenta (CLABE) y el nombre del titular a la que quieres recibirla.`)
+        ? p(`Además, como ${porQueElBono} fue por una causa atribuible a quien opera la experiencia, te corresponde una <b>bonificación del 20 %</b> de lo que pagaste: <b>${pesos(bono.monto)} MXN</b>. Te la pagamos por transferencia a más tardar el <b>${venceBono}</b>. Respóndenos este correo con la cuenta (CLABE) y el nombre del titular a la que quieres recibirla.`)
         : "") +
       p(
         i.cancelada
@@ -90,7 +107,7 @@ export async function emailReembolso(i: {
           : "Si esto fue un error o quieres volver a apartar tu lugar, respóndenos y lo resolvemos.",
       ),
   );
-  const text = `${titulo}\n\n${i.cancelada ? `Tuvimos que cancelar ${i.experiencia}${i.salida ? ` · ${i.salida}` : ""}.` : `Cancelamos tu lugar en ${i.experiencia}${i.salida ? ` · ${i.salida}` : ""} y te devolvimos lo que pagaste.`}\n\nReembolso: ${pesos(i.monto)} MXN, por la misma tarjeta. Tu banco suele tardar entre 5 y 10 días hábiles.${bono ? `\n\nAdemás te corresponde una bonificación del 20 % de lo que pagaste: ${pesos(bono.monto)} MXN, por transferencia, a más tardar el ${venceBono}. Respóndenos este correo con la cuenta (CLABE) y el nombre del titular a la que quieres recibirla.` : ""}\n\nCaminante by NUMAN · uno@numanhub.com`;
+  const text = `${titulo}\n\n${primeraPlana}\n\nReembolso: ${pesos(i.monto)} MXN, por la misma tarjeta. Tu banco suele tardar entre 5 y 10 días hábiles.${bono ? `\n\nAdemás te corresponde una bonificación del 20 % de lo que pagaste: ${pesos(bono.monto)} MXN, por transferencia, a más tardar el ${venceBono}. Respóndenos este correo con la cuenta (CLABE) y el nombre del titular a la que quieres recibirla.` : ""}\n\nCaminante by NUMAN · uno@numanhub.com`;
 
   return sendViaResend(i.to, i.cancelada ? "Cancelamos tu salida y te reembolsamos" : "Tu reembolso de Caminante", html, {
     ua: "caminante-reembolsos/1.0",

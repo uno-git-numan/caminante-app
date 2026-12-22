@@ -14,6 +14,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { fromStripeAmount } from "@/lib/payments/stripe";
 import { bonificacionDeReserva } from "@/lib/cancelacion/bonificaciones";
+import { fechaAnteriorDe, ultimoCambio } from "@/lib/cancelacion/cambio-fecha-servidor";
 import { emailReembolso } from "@/lib/payments/email-reembolso";
 import { getStripeServerClient } from "@/lib/payments/stripe";
 import { documentarDevolucion } from "@/lib/facturacion/devoluciones";
@@ -188,7 +189,7 @@ export async function cerrarReembolsoDelPanel(
   try {
     const { data: reem } = await sb
       .from("reembolsos")
-      .select("id, reservation_id, monto_mxn, origen, cancela_reserva, estado, correo_enviado_at")
+      .select("id, reservation_id, monto_mxn, origen, cancela_reserva, estado, correo_enviado_at, regla")
       .eq("payment_id", paymentId)
       .in("estado", ["solicitado", "confirmado"])
       .maybeSingle();
@@ -244,7 +245,11 @@ export async function cerrarReembolsoDelPanel(
 
     // La bonificación del 20 % (D23 §5), si la salida se canceló por causa de
     // quien opera: el correo la anuncia y pide la cuenta para transferirla.
-    const bonificacion = reem.origen === "salida" ? await bonificacionDeReserva(sb, reservationId).catch(() => null) : null;
+    // Lo mismo si la salida CAMBIÓ de fecha y esta reserva no aceptó la nueva
+    // (D33): el correo dice eso, con la fecha que había reservado.
+    const porCambio = reem.regla === "cambio-fecha";
+    const cambio = porCambio && resv.slot_id ? await ultimoCambio(sb, resv.slot_id as string).catch(() => null) : null;
+    const bonificacion = reem.origen === "salida" || porCambio ? await bonificacionDeReserva(sb, reservationId).catch(() => null) : null;
 
     const enviado = await emailReembolso({
       to: correo,
@@ -254,6 +259,7 @@ export async function cerrarReembolsoDelPanel(
       monto: Number(reem.monto_mxn || 0),
       cancelada: reem.origen === "salida",
       bonificacion,
+      cambioDeFecha: cambio ? { fechaAnterior: fechaAnteriorDe(cambio) } : null,
     });
     if (enviado) {
       await sb

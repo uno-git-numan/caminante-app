@@ -266,9 +266,49 @@ plataforma, pasó como «hecha» y no había desde dónde devolverle a quien no
 podía en la fecha nueva. El servidor nunca lo impidió; faltaba el botón. Con
 el aviso posterior a la salida la calculadora propone 0 % («avisó cuando la
 fecha ya había pasado») y la casa decide el monto con motivo escrito.
-⚠️ Lo que sigue faltando es **reprogramar**: cambiar la fecha de una salida
-dejando escrito de cuál a cuál y por qué, y deshaciendo lo que el calendario
-disparó solo (cierre, encuesta «¿cómo te fue?», tarjetas en «viajó»).
+
+**Reprogramar: el cambio de fecha de una salida con reservas pagadas** (D33 de
+legal, 22 dic 2026, migración **0095**; reglas y textos en
+`design/legal/CAMBIO-DE-FECHA-2026-12-22.md`). Quien opera PROPONE la fecha
+nueva; cada persona que pagó ELIGE entre ir o recibir el 100 %. **El silencio no
+es aceptación.**
+- **Salidas → «Reprogramar»** (sólo la casa, en salidas vivas y pasadas;
+  `admin/salidas/Reprogramar.tsx`, `lib/cancelacion/cambio-fecha-actions.ts`):
+  fecha nueva, **causa** (por quien opera · fuerza mayor con documento · cupo
+  mínimo sólo con las condiciones de D26), el motivo en una frase para el
+  cliente y, si ya se avisó por fuera, **el día real, el canal y la prueba**
+  (bucket privado `cambio-de-fecha`, `api/admin/cambio-de-fecha`). La pantalla
+  enseña el aviso antes de mandarlo.
+- **Todo en una transacción** (`reprogramar_salida` en la base): el rastro
+  (`slot_reprogramaciones`, append-only), una fila por reserva pagada con su
+  liga (`reprogramacion_respuestas`), la fecha nueva en la salida, y lo que el
+  calendario disparó solo se deshace: las encuestas sin contestar se borran y
+  las tarjetas en «viajó» vuelven a «pagado». El último cambio de una salida es
+  el que rige; un segundo cambio abre la elección otra vez para todos.
+- **El aviso** sale ese día a cada titular (`cambio-fecha-servidor.ts`,
+  `correoDeAviso`; texto de legal en `cambio-fecha.ts`, comparado por una
+  prueba), con su liga **`/caminante/cambio-de-fecha/<token>`**. Abrir la liga
+  no elige nada: cada opción es un formulario. Plazo para responder: 5 días
+  hábiles, o la víspera de la salida si está más cerca; **el derecho a la
+  devolución no caduca con el plazo**. Cada reserva guarda la huella del aviso
+  que vio. Recordatorio y aviso a la casa: cron `cambio-de-fecha` (diario).
+- **La casa registra a mano** lo que alguien contestó por fuera (día real,
+  canal y captura). **Una respuesta dada no se cambia** (trigger en la base).
+- **La devolución:** «Reembolsar o cancelar» propone el **100 % por la regla
+  `cambio-fecha`** (no `operacion`: la salida no se canceló) a toda reserva del
+  cambio vigente que no haya aceptado, sin pedir motivo. Quien aceptó y después
+  cancela sigue las reglas normales, que ya cuentan hacia la fecha nueva. El
+  sistema nunca devuelve solo.
+- **La bonificación del 20 %** depende de la causa igual que al cancelar, se
+  fija por reserva al reprogramar (`con_bonificacion`) y **nace cuando la
+  persona elige la devolución** (o cuando la casa le devuelve sin que haya
+  respondido). Quien acepta no recibe nada.
+- **«Editar cupo y fechas» ya no mueve la fecha de una salida con reservas
+  pagadas** (`updateSlot`): manda a «Reprogramar».
+- El deslinde firmado sigue valiendo y su PDF no se regenera;
+  `registrations.slot_label` conserva la fecha vieja, que es la de la firma.
+- ⚠️ Falta: abrir «Reprogramar» a la operadora (hoy lo hace la casa por ella),
+  y revisar la póliza de seguro contra la fecha nueva (D31).
 
 **Cancelar una salida pide la causa** (`experience_slots.cancelacion_causa`):
 `imputable` (causa de quien opera; **«cupo mínimo no alcanzado» cae aquí y

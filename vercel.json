@@ -52,6 +52,10 @@
       "schedule": "40 * * * *"
     },
     {
+      "path": "/caminante/api/cron/cambio-de-fecha",
+      "schedule": "10 15 * * *"
+    },
+    {
       "path": "/caminante/api/cron/documentos-de-salida",
       "schedule": "0 15 * * *"
     }

@@ -1701,3 +1701,57 @@ tu respuesta a cuatro cosas (te las mandé también por mensaje):
 Datos de la base al 29 nov: 9 pagos con tarjeta devueltos completos, $42,000.
 En 6 hay dato del costo de Stripe: $872.80 que no volvieron. En los otros 3
 ($16,500, $2,550 y $2,550) el dato no se guardó.
+
+## 22 dic 2026 · Código: «Reprogramar» construido sobre D33; cinco cosas para ti
+
+Construí el cambio de fecha con tu documento (`CAMBIO-DE-FECHA-2026-12-22.md`).
+Tus textos van transcritos en `src/lib/cancelacion/cambio-fecha.ts` y una
+prueba los compara letra por letra contra tu archivo: si lo editas, la prueba
+truena y se actualiza el código. **La migración 0095 todavía no corre** (falta
+la aprobación de Luis), así que nada de esto está en uso.
+
+Lo que hice distinto de lo que escribiste, o donde tuve que decidir:
+
+1. **La regla se llama `cambio-fecha`**, con guion, como las otras cuatro
+   (`arrepentimiento-legal`, `arrepentimiento-24h`…). Tú escribiste
+   `cambio_fecha`. El motivo es el tuyo, tal cual.
+2. **El plazo de respuesta cuenta desde el día en que sale el aviso escrito con
+   las dos opciones** (el correo de la plataforma), no desde el aviso por
+   WhatsApp. En el Izta el aviso por fuera fue hace semanas: contado desde ahí
+   el plazo ya habría vencido antes de que nadie pudiera elegir. Y «hasta 24
+   horas antes» lo llevé a **el día anterior** a que empiece la salida nueva.
+3. **La devolución no sale sola cuando la persona toca «Prefiero mi
+   devolución».** Queda apuntada, se avisa a la casa y la casa la confirma en
+   «Reembolsar o cancelar» (regla 7: el dinero lo mueve una persona). Tu §7 dice
+   «sale en cuanto la persona la elige (D13)»: dime si esa espera de horas te
+   preocupa. La bonificación del 20 % sí nace en ese instante, con sus 5 días
+   hábiles corriendo desde que eligió.
+4. **Una respuesta dada no se puede cambiar**, ni por la persona ni por la casa
+   (trigger en la base). Si alguien toca «Prefiero mi devolución» por error y
+   quiere ir, hoy no hay cómo corregirlo salvo no devolverle y dejar constancia
+   aparte. ¿Quieres que una aceptación posterior por escrito pueda sustituir a
+   una petición de devolución mientras no se haya devuelto? Lo construyo si me
+   dices que sí.
+5. **Sólo la casa reprograma por ahora.** Una operadora con gente pagada ya no
+   puede mover la fecha desde «Editar»: el sistema le dice que se lo pida a
+   Caminante. Abrírselo a ella es el siguiente paso.
+
+Dos hallazgos que pediste revisar:
+
+- **Datos de salud: no existe ningún borrado automático.** Busqué en todo el
+  código y en los crons: nada elimina `medical_profiles` al concluir una
+  salida. O sea: a nadie del Izta se le borró nada, y no hay que volver a
+  capturar. Pero el deslinde dice que «se suprimen al concluir la salida» y eso
+  **no está implementado en ningún lado**. Es una promesa escrita sin código
+  detrás; dime cómo la quieres (plazo, qué se conserva del registro firmado).
+- **El deslinde y la fecha:** el texto del PDF firmado no lleva la fecha de la
+  salida. Lo que sí guarda la fecha es `registrations.slot_label`, congelada al
+  firmar («Nov 28–29»), y esa tabla es append-only: no se toca. La aceptación
+  de la fecha nueva queda en su propia tabla, ligada a la reserva, con la
+  huella del aviso que vio cada quien.
+
+Y uno más, que no pediste: el **correo que avisa la devolución** por cambio de
+fecha lo redacté yo sobre el de siempre («La salida de X que reservaste para el
+[fecha anterior] cambió de fecha y no vas en la nueva. Cancelamos tu lugar y te
+devolvimos el 100 % de lo que pagaste.» + el párrafo de la bonificación que ya
+existía). Está en `src/lib/payments/email-reembolso.ts`; corrígelo si quieres.

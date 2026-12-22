@@ -247,6 +247,14 @@ acción del panel móvil. Al sacar las fechas del formulario de experiencia, el
 cupo de una salida ya creada se quedó sin editor en escritorio: el teléfono
 podía y la computadora no.
 
+⚠️ **Con reservas pagadas, la fecha NO se mueve desde «Editar»** (22 dic 2026,
+D33 de legal): `updateSlot` lo rechaza y manda a **«Reprogramar»**, que deja
+escrito de cuál fecha a cuál y por qué, le avisa a cada persona y le deja
+elegir entre ir en la fecha nueva o recibir el 100 %. Nació del Izta del 28–29
+nov: se movió por fuera, aquí pasó como «hecha», se cerró sola y le mandó la
+encuesta «¿cómo te fue?» a ocho personas que no habían viajado. Detalle en
+`rules/dinero.md` («Reprogramar»).
+
 ## Fechas: el fin nunca antes del inicio
 
 Una salida de volcanes tenía `ends_at` en **julio** para un viaje de agosto. Como

@@ -37,6 +37,7 @@ import { ESTADOS_PAGADOS } from "@/lib/cancelacion/cupo-servidor";
 import { cdmxDay, formatDiaMes } from "@/lib/admin/formato";
 import type { Experience } from "@/lib/experiences/types";
 import { claveDeSalida, faltaParaSalirDe } from "@/lib/operadores/para-salir";
+import { cambiosDeSalidas, type CambioDeSalida } from "@/lib/cancelacion/cambio-fecha-servidor";
 
 const TZ = "America/Mexico_City";
 
@@ -70,6 +71,11 @@ export type PersonaReembolsable = {
   reembolsoId: string | null;
   /** ¿Su reserva trae la cláusula de cupo mínimo? Si no, al cancelar por cupo se le debe la bonificación. */
   conClausula: boolean;
+  /**
+   * La salida cambió de fecha y esta reserva no ha aceptado la nueva (D33): se
+   * le devuelve el 100 % por la regla `cambio-fecha`, la pida cuando la pida.
+   */
+  porCambioDeFecha: boolean;
   /**
    * Con qué propone la calculadora (D23 §4): variante, fecha de la reserva y
    * primer día de la salida. null = falta la variante o la fecha de la salida,
@@ -171,6 +177,11 @@ export type Salida = {
   reembolsables: PersonaReembolsable[];
   /** La cláusula de cupo mínimo de esta salida (D26). La ven la casa y la operadora. */
   grupoMinimo: GrupoMinimoDeSalida;
+  /**
+   * El cambio de fecha VIGENTE de esta salida (D33) y lo que respondió cada
+   * reserva. null = nunca se reprogramó (o no es la casa quien mira).
+   */
+  cambio: CambioDeSalida | null;
   /**
    * Los documentos que le faltan a la operadora para que ESTA salida se realice
    * (convenio v3.5, Anexo B: pólizas, credencial del guía, permisos). Vacío =
@@ -347,6 +358,8 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
     feedback_token: string | null;
   }[]).filter((s) => expIds.has(s.experience_id));
   const slotIds = new Set(slots.map((s) => s.id));
+  // Los cambios de fecha (0095). Sólo la casa; vacío antes de la migración.
+  const cambios = esCasa ? await cambiosDeSalidas(sb, [...slotIds]).catch(() => new Map<string, CambioDeSalida>()) : new Map<string, CambioDeSalida>();
 
   type ResvRow = {
     id: string;
@@ -503,6 +516,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
               enCurso: reembolsoVivo.has(r.id),
               reembolsoId: reembolsoVivo.get(r.id) ?? null,
               conClausula: conCopia.has(r.id),
+              porCambioDeFecha: cambios.get(s.id)?.respuestas.some((x) => x.reservationId === r.id && x.estado !== "acepta") ?? false,
               caso: baseDelCaso({
                 politicaVariante: r.politica_variante,
                 politicaAceptadaAt: r.politica_aceptada_at,
@@ -603,6 +617,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       pendientes,
       firmadosLista,
       reembolsables,
+      cambio: cambios.get(s.id) ?? null,
       grupoMinimo: (() => {
         const c = clausPorSlot.get(s.id);
         const pagados = mias

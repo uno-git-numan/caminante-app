@@ -18,6 +18,8 @@ import { isCurrentUserAdmin } from "@/lib/auth/authorization";
 import { alcanceActual, esOperador, puedeEditarExperiencia, puedeEditarSlot } from "@/lib/auth/alcance";
 import { fetchSlotAvailability } from "@/lib/experiences/availability";
 import { candadosDe } from "@/lib/experiences/candados-venta";
+import { ESTADOS_PAGADOS } from "@/lib/cancelacion/cupo-servidor";
+import { cdmxDay } from "@/lib/admin/formato";
 
 export type AdminActionResult = { ok: true } | { ok: false; error: string };
 
@@ -153,10 +155,33 @@ export async function updateSlot(input: {
   const sb = createSupabaseAdminClient();
   const { data: slot } = await sb
     .from("experience_slots")
-    .select("id, experience_id, status, starts_at") // starts_at: para validar que el fin no sea anterior
+    .select("id, experience_id, status, starts_at, ends_at") // starts_at: para validar que el fin no sea anterior
     .eq("id", input.slotId)
     .maybeSingle();
   if (!slot) return fail("Esa salida no existe.");
+
+  // ⚠️ CON GENTE PAGADA, LA FECHA NO SE MUEVE DESDE AQUÍ (D33 de legal, 22 dic
+  // 2026). La fecha es parte de lo que se le vendió a cada quien: cambiarla es
+  // una propuesta que cada persona acepta por escrito, o se le devuelve el
+  // 100 %. Eso lo hace «Reprogramar» (cambio-fecha-actions.ts), que deja el
+  // rastro y manda el aviso; un `update` a secas movía a ocho personas de día
+  // sin que quedara escrito de cuál a cuál ni quién dijo que sí.
+  const dia = (iso: string | null | undefined) => (iso ? cdmxDay(iso) : null);
+  const mueveFecha =
+    (input.startsAt !== undefined && dia(input.startsAt) !== dia(slot.starts_at as string | null)) ||
+    (input.endsAt !== undefined && dia(input.endsAt) !== dia(slot.ends_at as string | null));
+  if (mueveFecha && slot.starts_at) {
+    const { count } = await sb
+      .from("reservations")
+      .select("id", { count: "exact", head: true })
+      .eq("slot_id", input.slotId)
+      .in("status", [...ESTADOS_PAGADOS]);
+    if ((count ?? 0) > 0) {
+      return fail(
+        `Esta salida tiene ${count} ${count === 1 ? "reserva pagada" : "reservas pagadas"}: la fecha no se cambia desde aquí. Usa «Reprogramar» en la salida (si no lo ves, pídeselo a Caminante): le avisa a cada persona y le deja elegir entre ir en la fecha nueva o recibir su devolución.`,
+      );
+    }
+  }
 
   // Ocupación actual (reservas que apartan) — para las guardas.
   const avail = await fetchSlotAvailability(slot.experience_id as string);
