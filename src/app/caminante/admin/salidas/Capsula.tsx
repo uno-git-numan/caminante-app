@@ -855,7 +855,19 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                 <a href={`/caminante/admin/roster/${s.id}`} className="btn btn-ghost">
                   Ver roster
                 </a>
+                {/* DEVOLVER TAMBIÉN DESPUÉS DE LA FECHA (Luis, 22 dic 2026). Lo que
+                    se debe no deja de deberse porque pasó el calendario: la
+                    salida del Izta del 28 nov cambió de fecha por fuera de la
+                    plataforma, pasó «hecha», y a quien no podía en la nueva no
+                    había desde dónde devolverle. El servidor siempre pudo; lo
+                    que faltaba era el botón de este lado. Sólo la casa. */}
+                {esCasa ? (
+                  <button type="button" className="btn btn-ghost" onClick={() => setReembolsando((v) => !v)}>
+                    {reembolsando ? "Cerrar reembolsos" : "Reembolsar o cancelar"}
+                  </button>
+                ) : null}
               </div>
+              {esCasa && reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
           ) : (
             <>

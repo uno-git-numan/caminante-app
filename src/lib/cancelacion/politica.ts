@@ -291,6 +291,9 @@ export function proponerReembolso(c: CasoReembolso): PropuestaReembolso | null {
   const faltan = diasNaturales(aviso, c.salidaInicio);
   const tramo = VENTANAS[c.variante].tramos.find((t) => faltan >= t.desdeDias);
   const nombre = VENTANAS[c.variante].nombre;
+  // El aviso llegó con la salida ya pasada (se devuelve también después de la
+  // fecha): «avisó -24 días antes» no se entiende. La regla es la misma.
+  if (faltan < 0) return con(0, "ventana", `Política ${nombre}: avisó cuando la fecha de la salida ya había pasado; no hay devolución.`);
   if (!tramo) return con(0, "ventana", `Política ${nombre}: avisó ${faltan} días antes de la salida; con menos de ${VENTANAS[c.variante].tramos[1].desdeDias} días no hay devolución.`);
   return con(tramo.pct, "ventana", `Política ${nombre}: avisó ${faltan} días antes de la salida (${tramo.desdeDias} días o más: ${tramo.pct} %).`);
 }

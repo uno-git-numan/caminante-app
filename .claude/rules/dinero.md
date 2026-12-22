@@ -259,6 +259,17 @@ del piso legal **no hay propuesta** y decide la casa con motivo. Días
 hábiles: lista por año del art. 74 LFT en `DESCANSOS_OBLIGATORIOS`; un año que
 no esté **no se calcula** (hoy 2026 y 2027: agregar 2028 antes de vender 2028).
 
+**También se devuelve en salidas PASADAS** (22 dic 2026): la cápsula de una
+salida ya ocurrida sólo enseñaba la encuesta, sin «Editar» ni «Reembolsar o
+cancelar». La salida del Izta del 28 nov cambió de fecha por fuera de la
+plataforma, pasó como «hecha» y no había desde dónde devolverle a quien no
+podía en la fecha nueva. El servidor nunca lo impidió; faltaba el botón. Con
+el aviso posterior a la salida la calculadora propone 0 % («avisó cuando la
+fecha ya había pasado») y la casa decide el monto con motivo escrito.
+⚠️ Lo que sigue faltando es **reprogramar**: cambiar la fecha de una salida
+dejando escrito de cuál a cuál y por qué, y deshaciendo lo que el calendario
+disparó solo (cierre, encuesta «¿cómo te fue?», tarjetas en «viajó»).
+
 **Cancelar una salida pide la causa** (`experience_slots.cancelacion_causa`):
 `imputable` (causa de quien opera; **«cupo mínimo no alcanzado» cae aquí y
 genera bonificación**, D24.3: hacerlo causa aparte exige texto nuevo de la

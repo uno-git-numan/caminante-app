@@ -152,6 +152,19 @@ describe("la calculadora del reembolso", () => {
   });
 });
 
+describe("el aviso que llega con la salida ya pasada (22 dic 2026: se devuelve también después de la fecha)", () => {
+  const base: CasoReembolso = { variante: "estandar", reservadaAt: "2026-10-27T10:00:00-06:00", salidaInicio: "2026-11-28", avisoAt: "2026-12-22T10:00:00-06:00", pagado: 6750, cancela: "cliente" };
+  it("si cancela el cliente no propone nada, y lo dice sin días negativos", () => {
+    const p = proponerReembolso(base);
+    expect(p).toMatchObject({ pct: 0, regla: "ventana", importe: 0 });
+    expect(p?.porque).toContain("ya había pasado");
+    expect(p?.porque).not.toMatch(/-\d+ días/);
+  });
+  it("si canceló la operación sigue siendo el 100 %", () => {
+    expect(proponerReembolso({ ...base, cancela: "operacion" })).toMatchObject({ pct: 100, regla: "operacion", importe: 6750 });
+  });
+});
+
 describe("la fecha límite del arrepentimiento (para el comprobante)", () => {
   it("con más de 10 días hábiles de anticipación: el fin del 5º día hábil", () => {
     expect(limiteArrepentimiento("2026-11-03T10:00:00-06:00", "2026-12-12")).toBe("2026-11-11T05:59:59.999Z"); // martes 10 nov, 23:59 CDMX
