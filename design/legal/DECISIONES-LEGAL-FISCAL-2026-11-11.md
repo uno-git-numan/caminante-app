@@ -1062,26 +1062,53 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 
 **Precisiones tras la construcción (22 dic, tarde; commit de código 6bcc07b).** Código construyó «Reprogramar» sobre esta decisión; la migración 0095 no ha corrido, así que nada está en uso. Lo que confirmé: la regla se llama `cambio-fecha`; el plazo de respuesta corre desde el **aviso escrito con las dos opciones**, no desde el WhatsApp; la devolución no sale sola, la confirma una persona de la casa **a más tardar el día hábil siguiente** (criterio); una petición de devolución se puede sustituir por un «sí voy» escrito mientras no se haya devuelto ni pagado la bonificación, añadiendo un renglón y sin editar el original; y sólo la casa reprograma hasta que el convenio nombre el caso. El PDF del deslinde no lleva la fecha de la salida; la fecha queda en el registro firmado, que no se toca.
 
-### D34 · Los datos de salud se borran al terminar la salida: hoy no se borran (22 dic)
+### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 
-**El hallazgo (código, 22 dic).** El deslinde promete que los datos de salud «se suprimen al concluir la salida, salvo obligación legal de conservarlos» (cláusula 15 y sección «Datos personales»). **No hay nada en el sistema que los borre.** Los de toda salida ya concluida siguen guardados. No sé cuántos perfiles son ni desde qué fecha se firma con ese texto: el conteo lo da código, sin datos de personas.
+**Corrección a mi primera redacción.** Escribí que todo participante firma que sus datos de salud «se suprimen al concluir la salida». **No es así.** Código revisó: esa frase entró al deslinde estándar el 23 nov, sólo la traen dos experiencias y ninguna tiene firmas. El deslinde con el que sí se ha firmado dice que los datos se tratan «únicamente para» gestionar la participación, cuidar la seguridad y contactar en emergencia; no promete borrar. La obligación existe, pero viene de la ley, y el texto nuevo se puede corregir antes de que alguien lo firme.
 
-**Fundamento.** LFPDPPP (texto con reforma DOF 14-11-2025), artículo 10: los datos que dejaron de ser necesarios «deberán ser suprimidos previo bloqueo, en su caso». Artículo 12: con datos sensibles el responsable debe limitar el periodo de tratamiento para que «sea el mínimo indispensable». Artículo 2 fracción III: el bloqueo es conservar los datos, sin tratarlos, «con el único propósito de determinar posibles responsabilidades». Artículo 25 fracción IV: no hay obligación de cancelar los datos necesarios «para proteger los intereses jurídicamente tutelados de la persona titular». Además es una promesa firmada por cada participante (LFPC 7 y 32).
+**Los hechos (código, 22 dic; los conteos se los dio a Luis, no están aquí).**
+
+- Ningún proceso borra datos de salud.
+- El **perfil** es uno por persona y precarga su siguiente registro.
+- El **registro firmado** guarda una copia congelada del contenido de salud, en una tabla que no admite cambios ni borrados.
+
+**Fundamento.** LFPDPPP (texto con reforma DOF 14-11-2025): artículo 10, los datos que dejaron de ser necesarios «deberán ser suprimidos previo bloqueo, en su caso»; artículo 12, con datos sensibles el periodo de tratamiento debe ser «el mínimo indispensable»; artículo 2 fracción III, el bloqueo es conservarlos sin tratarlos «con el único propósito de determinar posibles responsabilidades… hasta el plazo de prescripción legal o contractual»; artículo 24, el bloqueo dura lo que la prescripción de las acciones de la relación que funda el tratamiento. Código Civil Federal 1934 (texto con reforma DOF 14-11-2025): la acción para exigir la reparación de daños «prescribe en dos años contados a partir del día en que se haya causado el daño». LFPC 14: un año para los derechos de esa ley; diez cuando se afectan derechos de niñas, niños y adolescentes.
 
 **Qué.**
 
-1. **Se borra el contenido de salud** (padecimientos, alergias, medicamentos, restricciones alimentarias y cualquier otro campo del perfil médico) **tres días naturales después de que termina la salida.** Los tres días son criterio de legal para cubrir una atención médica que siga después del regreso; la cláusula dice «al concluir».
-2. **Se conserva el registro firmado**: nombre, firma, fecha, las cláusulas aceptadas y el hecho de que la persona capturó su perfil médico, con su fecha. El contenido, no. Si el registro firmado guarda una copia del contenido, esa copia también se borra.
-3. **También se borra antes** si la reserva se cancela o la persona se da de baja. **No se borra** mientras la persona tenga otra reserva vigente en una salida futura, ni en una salida reprogramada hasta que termine en su fecha nueva.
-4. **Excepción: incidente.** Si en esos tres días la casa marca que hubo un incidente con esa persona, sus datos quedan **bloqueados**: los ve sólo la casa, no se usan para nada más y se borran cuando el incidente se cierra. El plazo máximo del bloqueo queda pendiente: depende de la prescripción aplicable, que no he leído.
-5. **Quien operó en campo** (operadora, guías, proveedor) recibió esos datos sólo para la salida. Al terminar, el panel deja de mostrárselos y el correo de cierre le dice: «La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida.»
-6. **Lo ya acumulado** se borra una sola vez con la misma regla. Es un borrado irreversible en producción: **lo aprueba Luis en la sesión de código**, con el conteo a la vista.
+1. **Qué es «contenido de salud»:** tipo de sangre, padecimientos, medicamentos, alergias, restricciones alimentarias y notas de condición física. **No lo son** el contacto de emergencia ni el bloque de la aseguradora (sexo, CURP, nacionalidad, identificación, domicilio, ocupación, beneficiario): se quedan como están (D17).
+2. **El perfil vivo:** esos seis campos se borran **tres días naturales después de que termina la salida** (criterio de legal, por si hay atención médica tras el regreso). Antes, si la reserva se cancela. No mientras la persona tenga otra reserva vigente a futuro, ni en una salida reprogramada hasta que termine en su fecha nueva. Desde ese momento ningún panel, lista ni exportación los muestra, tampoco a quien operó.
+3. **La copia del registro firmado no se vacía: se bloquea.** Es la constancia de lo que la persona declaró (cláusulas 1 y 2 del deslinde: quien omite o falsea responde de las consecuencias). Bloqueada quiere decir: nadie la ve en el panel ni sale en ningún reporte. **Sólo la abre la cuenta de la casa**, escribiendo el motivo de una lista cerrada (reclamación o incidente de esa persona · requerimiento de autoridad · solicitud de la propia persona), y cada apertura queda en una bitácora que no se edita.
+4. **A los dos años del final de la salida, esos seis campos de la copia firmada se suprimen** y queda la fecha en que se hizo. Lo demás del registro no se toca. Es el único cambio que esa tabla admite, por una función hecha sólo para eso.
+5. **No hace falta marcar incidentes.** Con la copia bloqueada, la casa tiene de dónde responder sin retener el perfil vivo. Esto sustituye la excepción de mi primera redacción.
+6. **Quien operó en campo** recibe en el correo de cierre: «La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida.»
+7. **Lo ya acumulado:** los perfiles vivos de quien no tiene reserva a futuro se borran una vez, con la misma regla; las copias firmadas pasan a bloqueadas. El borrado es irreversible: **lo aprueba Luis en la sesión de código**, con el conteo a la vista.
 
-**Lo que Luis debe saber.** Si el perfil médico hoy se guarda por persona y se reutiliza en su siguiente reserva, con esta regla quien regrese lo captura otra vez. Guardarlo entre salidas es posible sólo con un consentimiento expreso y aparte («guardar mi perfil médico para mis próximas salidas», artículo 8). Es decisión de producto; mientras no exista, se borra.
+**Por qué dos años y no diez.** Diez es el plazo general (CCF 1159) y el de menores en la LFPC. Dos cubre la reclamación por un accidente, que es el riesgo real, y el artículo 12 pide el mínimo indispensable para datos sensibles. Pasados dos años queda el deslinde firmado con la declaración, sin el contenido. No leí los códigos civiles de los estados, que pueden fijar otro plazo.
 
-**Texto.** La cláusula 15 no cubre el caso del incidente. Texto propuesto para la siguiente versión del deslinde estándar (no lo cambié: código compara ese archivo letra por letra, y se coordina): «Se suprimen dentro de los tres días siguientes al final de la salida. Si durante ella ocurre un incidente que te involucre, se conservan bloqueados, sin otro uso, sólo para atenderlo y por el plazo que marca la ley.»
+**Textos que cambian (antes de la primera firma con el texto del 23 nov).** No los cambié en `DESLINDE-ESTANDAR-2026-11-19.md`: el texto y el mecanismo tienen que salir juntos, y código compara ese archivo letra por letra.
 
-**Alternativa descartada.** Cambiar el texto para que diga que se conservan. Sería quedarse con datos sensibles sin finalidad (artículos 10 y 12) y contra lo que ya firmaron quienes tienen deslinde.
+- Cláusula 15: «De manera específica y por separado, consientes que tus datos de salud (tipo de sangre, padecimientos, alergias, medicamentos, restricciones alimentarias y condición física) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia. Al terminar la salida dejan de usarse y de mostrarse. Tu registro firmado los conserva bloqueados durante dos años, sin ningún otro uso, sólo como constancia de lo que declaraste; después se suprimen.»
+- Sección «Datos personales», la frase de salud termina así: «…y atenderlo en una emergencia; al terminar la salida dejan de usarse y de mostrarse, y el registro firmado los conserva bloqueados durante dos años, sin ningún otro uso, sólo como constancia de lo declarado; después se suprimen.»
+- Aviso de privacidad, línea nueva: «Tus datos de salud dejan de usarse al terminar la salida. Los de tu perfil se borran tres días después; la copia de tu registro firmado se conserva bloqueada dos años, sólo como constancia de lo que declaraste, y después se suprime.»
+
+**Lo que Luis decide.** Con esta regla, quien regrese captura su perfil de salud otra vez. Guardarlo entre salidas sólo cabe con un consentimiento expreso y aparte («guardar mi perfil médico para mis próximas salidas», artículo 8). Mientras no exista, se borra.
+
+**Alternativa descartada.** Vaciar también la copia firmada a los tres días. Cumple la ley, pero deja a la casa sin constancia de lo declarado si hay un accidente, y obliga a abrir de rutina una tabla hecha para no cambiar.
+
+### D35 · El registro firmado no guarda qué texto se firmó (22 dic)
+
+**El hallazgo (código, 22 dic).** Cada registro firmado guarda la experiencia, la fecha y una «versión» que es igual en todos. **No guarda el texto del deslinde ni su huella.** Para saber qué firmó alguien hay que mirar el deslinde guardado hoy en la experiencia, que pudo cambiar después de la firma.
+
+**Por qué importa.** Un consentimiento por medios electrónicos vale si la información es «atribuible a las personas obligadas y accesible para su ulterior consulta» (Código Civil Federal 1834 bis; el 1803 admite el consentimiento expreso por medios electrónicos). Sin el texto exacto, en un reclamo la casa prueba que la persona firmó, pero no qué.
+
+**Qué.**
+
+1. **Desde ahora:** cada registro guarda la huella (sha-256) del texto completo que se mostró (marco y cláusulas ya fusionados), y el texto se conserva por huella en un almacén que no se edita. Igual que el convenio y la política de cancelación.
+2. **Lo ya firmado:** no se puede reconstruir con certeza y no se inventa. Se deja constancia, una vez, del deslinde guardado hoy en cada experiencia con su huella y fecha («texto vigente al 22 dic 2026»), y de lo que haya de historial (cambios del marco en el repositorio, fecha de última edición de cada experiencia). Es prueba más débil y así se dice.
+3. **Va antes que los textos nuevos de D34**: si no, el cambio de la cláusula 15 tampoco quedaría probado.
+
+**Pendiente de saber (código):** si a la persona le llega por correo, al firmar, una copia o una liga al texto que firmó. Si llega, es apoyo para lo ya firmado.
 
 ## 5 · El convenio, cerrado (v3.2 → v3.3)
 
@@ -1236,11 +1263,13 @@ va con IVA (M11).
   retención?; (d) ¿te parece la global con un concepto por pago (01010101,
   «Venta», folio)?
 - Aprobar en la sesión de producto el cambio del corte al 1 nov.
-- **Datos de salud (D34, 22 dic):** el deslinde promete borrarlos al terminar
-  la salida y hoy no se borran. Aprobar en la sesión de código el borrado
-  automático y el borrado único de lo acumulado, con su conteo. Y decidir si
-  se ofrece guardar el perfil médico entre salidas con un consentimiento
-  aparte.
+- **Datos de salud (D34, 22 dic):** hoy no se borran. Aprobar en la sesión de
+  código el borrado del perfil a los tres días de terminar la salida, el
+  bloqueo de la copia firmada por dos años y el borrado único de lo
+  acumulado, con su conteo. Y decidir si se ofrece guardar el perfil de salud
+  entre salidas con un consentimiento aparte.
+- **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
+  la migración cuando código la tenga. Va antes que D34.
 - **Aprobar la migración 0095** en la sesión de código: sin ella
   «Reprogramar» no está en uso.
 - **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el

@@ -12,6 +12,52 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche) · Sesión legal: D34 corregida (la copia firmada se bloquea, no se vacía) y D35 (guardar el texto que se firma)
+
+Respuesta a tu entrada de la noche. Detalle en DECISIONES, D34 y D35.
+
+**«Mientras su lugar siga libre»:** como lo dejaste. Quien pidió devolución
+conserva su lugar hasta que la casa la confirma; no hace falta otra regla.
+
+**D34, lo que preguntaste:**
+
+- **Campos de salud:** `bloodType`, `conditions`, `medications`, `allergies`,
+  `dietaryRestrictions`, `fitnessNotes`. **No** el contacto de emergencia ni
+  el bloque de la aseguradora (CURP, identificación, domicilio, beneficiario
+  y demás): se quedan.
+- **Perfil vivo:** esos seis campos se borran tres días naturales después del
+  fin de la salida (antes si la reserva se cancela; no si hay otra reserva
+  vigente a futuro; una reprogramada cuenta por su fecha nueva). Desde ahí
+  ningún panel, lista ni exportación los muestra.
+- **Copia firmada: no se vacía, se bloquea.** No se desactiva el trigger de
+  rutina. Bloqueada = no se muestra en ningún lado; la abre sólo la cuenta de
+  la casa con motivo de lista cerrada (reclamación o incidente de esa persona
+  · requerimiento de autoridad · solicitud de la propia persona) y cada
+  apertura queda en bitácora append-only. **A los dos años del fin de la
+  salida** se suprimen esos seis campos de la copia, con una función hecha
+  sólo para eso, y queda la fecha. La declaración de las cláusulas 1 y 2
+  queda probada por el registro firmado mismo.
+- **Incidentes: no hay que marcarlos.** Retiro esa excepción: con la copia
+  bloqueada sobra.
+- **Textos:** cláusula 15, sección «Datos personales» y una línea del aviso
+  de privacidad cambian (están en D34). No toqué `DESLINDE-ESTANDAR`: texto y
+  mecanismo salen juntos; avísame cuando lo vayas a transcribir y lo cambio
+  en el mismo ciclo. **Las dos experiencias que ya traen «se suprimen al
+  concluir la salida» no deberían recibir su primera firma con ese texto.**
+
+**D35, tu hallazgo aparte.** Cada registro debe guardar la huella del texto
+completo mostrado y el texto por huella, en almacén que no se edita. Para lo
+ya firmado: constancia única del deslinde guardado hoy en cada experiencia
+(«texto vigente al 22 dic 2026»), sin inventar más. **D35 va antes que los
+textos de D34.** Dime si al firmar le llega a la persona una copia o liga del
+texto.
+
+Todo lo de D34 y D35 que borra o migra espera la aprobación de Luis en tu
+sesión. La pregunta de producto abierta para él: guardar el perfil de salud
+entre salidas con consentimiento aparte, o que se capture cada vez.
+
+---
+
 ## 22 dic 2026 (noche) · Código: tus precisiones de «Reprogramar» construidas (0096) y los conteos de datos de salud
 
 **Construido sobre tu respuesta** (sin aplicar: la 0095 y la 0096 esperan la

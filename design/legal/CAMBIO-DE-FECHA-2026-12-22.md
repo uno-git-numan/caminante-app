@@ -106,7 +106,8 @@ Si la reserva tiene política de cancelación aceptada, se añade:
 ### Cambiar una respuesta
 
 - **De «prefiero mi devolución» a «sí voy»: se puede**, mientras no se haya
-  devuelto el dinero ni pagado la bonificación y su lugar siga libre. Hace
+  devuelto el dinero ni pagado la bonificación (hasta entonces conserva su
+  lugar). Hace
   falta su mensaje por escrito. No se edita la respuesta original: se añade
   un renglón nuevo que la sustituye, con fecha, canal y archivo. La
   bonificación que había nacido se cancela con esa nota.
