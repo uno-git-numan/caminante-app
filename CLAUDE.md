@@ -300,6 +300,35 @@ entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
   `cambio-fecha-servidor.ts`, `cambio-fecha-actions.ts`,
   `admin/salidas/Reprogramar.tsx`. Detalle en `.claude/rules/dinero.md`.
 
+## El texto que se firma (D35, 22 dic 2026)
+
+Cada firma guardaba la experiencia, la fecha y una «versión» igual en casi
+todas, pero **no el texto del deslinde**: para saber qué firmó alguien había
+que mirar el deslinde de hoy, que pudo cambiar después.
+
+- **Un solo armador**: `lib/legal/deslinde-texto.ts` (`textoDelDeslinde`, puro).
+  El MISMO objeto dibuja `/caminante/deslinde/<slug>`, se serializa, se hashea
+  (sha-256) y se guarda. Lleva la frase de la casilla y la de la firma
+  (`deslinde-frases.ts`, que leen las dos pantallas) y ningún dato del
+  participante. ⚠️ El orden de las llaves es parte de la huella: un campo
+  nuevo es una forma nueva (`v: 2`), no un retoque.
+- **Al firmar** (`submitRegistration`): la pantalla manda la huella de lo que
+  enseñó; el servidor arma el texto vigente y compara ANTES de escribir. Si
+  cambió, no hay firma: mensaje de legal, la pantalla vuelve a traer el
+  deslinde y la casilla se desmarca. La huella que se guarda es la del
+  servidor.
+- **Migración 0098** (`deslinde_textos` por huella, append-only, con un CHECK
+  que comprueba que la huella sea la del texto; `registrations.deslinde_huella`;
+  `deslinde_constancias`). `lib/legal/deslinde-firmado.ts` es el lado servidor.
+  Sin la 0098 la firma entra como antes, sin huella.
+- **Cada firma abre su texto**: `?texto=<huella>` (Mi espacio → «Ver
+  documento»). Las firmas anteriores a D35 abren `?constancia=<huella>`: el
+  deslinde que la experiencia tenía el día de la constancia, y lo dice.
+  `registrarConstancias` las escribe una sola vez (82 firmas en 10
+  experiencias al 22 dic).
+- Pendiente de legal: cuatro experiencias enlazan un PDF fijo
+  (`/legal/deslinde-<slug>.pdf`) y de ése sólo se guarda la dirección.
+
 ## El expediente en tres momentos (23 nov 2026)
 
 Convenio **v3.5 publicado el 23 nov** (Anexo B). Ya no se pide todo antes de

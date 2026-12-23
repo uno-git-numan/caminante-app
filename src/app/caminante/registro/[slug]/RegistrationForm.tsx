@@ -10,6 +10,8 @@ import { OPCIONES_ESTADO } from "@/lib/geo/estados";
 // para no perder datos prellenados del expediente.
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
 import { submitRegistration } from "@/lib/registration/actions";
 import { trackPixel } from "@/lib/meta/pixel";
 import type {
@@ -256,6 +258,7 @@ export default function RegistrationForm({
   waiverClauses,
   conSeguro,
   waiverDocUrl,
+  deslindeHuella,
   hasSession,
   sessionEmail,
   prefill,
@@ -271,6 +274,8 @@ export default function RegistrationForm({
   waiverClauses: Clausula[];
   conSeguro: boolean;
   waiverDocUrl: string;
+  /** La huella del texto que esta pantalla enseña (D35): viaja con la firma y el servidor la compara. */
+  deslindeHuella: string | null;
   hasSession: boolean;
   sessionEmail: string;
   prefill: RegistrationPrefill | null;
@@ -307,6 +312,7 @@ export default function RegistrationForm({
     slotLabel: string;
     stripeLink: string | null;
   } | null>(null);
+  const router = useRouter();
 
   const today = useMemo(
     () =>
@@ -347,6 +353,7 @@ export default function RegistrationForm({
       minors: derivedMinors,
       participants: cleanParticipants,
       reservationId,
+      deslindeHuella,
       waiverAccepted,
       privacyConsent,
       imageConsent,
@@ -370,6 +377,13 @@ export default function RegistrationForm({
       window.scrollTo({ top: 0 });
     } else {
       setError(res.error);
+      // El deslinde cambió mientras leía (D35): se vuelve a traer del servidor
+      // —cláusulas y huella nuevas— y la casilla se desmarca, para que lea y
+      // acepte la versión vigente. Lo que ya capturó no se pierde.
+      if (res.textoCambio) {
+        setWaiverAccepted(false);
+        router.refresh();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
@@ -790,7 +804,7 @@ export default function RegistrationForm({
             ) : null}
             <label className="check">
               <input type="checkbox" checked={waiverAccepted} onChange={(e) => setWaiverAccepted(e.target.checked)} />
-              <span>He leído y acepto íntegramente la Carta de Responsabilidad Compartida y Deslinde de Responsabilidad.</span>
+              <span>{FRASE_ACEPTACION}</span>
             </label>
             <label className="check">
               <input type="checkbox" checked={privacyConsent} onChange={(e) => setPrivacyConsent(e.target.checked)} />
@@ -821,7 +835,7 @@ export default function RegistrationForm({
             <div className="field sign">
               <label htmlFor="firma">Escribe tu nombre completo como firma</label>
               <input id="firma" type="text" placeholder="Tu nombre completo" value={signatureName} onChange={(e) => setSignatureName(e.target.value)} />
-              <p className="signdate">Fecha: {today}. Tu nombre tecleado junto con la fecha constituye tu aceptación electrónica del documento.</p>
+              <p className="signdate">Fecha: {today}. {FRASE_FIRMA}</p>
             </div>
             <button type="submit" className="btn btn-orange btn-full" disabled={submitting}>
               {submitting ? "Enviando…" : "Firmar y confirmar registro"}

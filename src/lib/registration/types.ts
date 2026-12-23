@@ -88,6 +88,11 @@ export type RegistrationInput = {
   // si el deslinde se firma sobre una reserva YA pagada (self-serve), su id
   reservationId?: string;
   // legal
+  /**
+   * La huella del texto del deslinde que la pantalla enseñó (D35). El servidor
+   * la compara con la del texto vigente; no es la que se guarda.
+   */
+  deslindeHuella?: string | null;
   waiverAccepted: boolean;
   privacyConsent: boolean;
   imageConsent: boolean;
@@ -104,7 +109,12 @@ export type RegistrationResult =
       slotLabel: string;
       stripeLink: string | null;
     }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** El deslinde cambió mientras la persona leía: la pantalla lo vuelve a cargar y pide aceptar otra vez. */
+      textoCambio?: true;
+    };
 
 export type SlotOption = {
   id: string;

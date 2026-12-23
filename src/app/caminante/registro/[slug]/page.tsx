@@ -13,6 +13,8 @@ import WhiteLabelStyles, { wlApp, wlDoc } from "../../ui/wl/WhiteLabelStyles";
 import RegistrationForm from "./RegistrationForm";
 import DeslindeMovil from "./DeslindeMovil";
 import { leerClausulas } from "@/lib/legal/clausulas";
+import { quienOrganizaDe, vigenteDe } from "@/lib/legal/deslinde-firmado";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -126,6 +128,14 @@ export default async function RegistroPage({
   const waiverDocUrl =
     experience.registration?.waiverDocUrl?.trim() || `/caminante/deslinde/${slug}`;
 
+  // LA HUELLA DE LO QUE ESTA PANTALLA ENSEÑA (D35 de legal). El mismo armador
+  // que dibuja el documento da el texto de este instante; su huella viaja con
+  // la firma y el servidor la compara con la del texto vigente al firmar.
+  const sbAdmin = createSupabaseAdminClient();
+  const { data: duena } = await sbAdmin.from("experiences").select("operator_id").eq("id", ctx.experienceId).maybeSingle();
+  const { organiza } = await quienOrganizaDe(sbAdmin, (duena as { operator_id: string | null } | null)?.operator_id ?? null);
+  const deslindeHuella = vigenteDe(experience, organiza)?.huella ?? null;
+
   // Se renderizan los DOS marcados y el CSS decide cuál se ve (corte en 700px,
   // PUB_SWAP_CSS). Ver design/publico-movil/PATRON.md.
   return (
@@ -147,6 +157,7 @@ export default async function RegistroPage({
           waiverClauses={waiverClauses}
           conSeguro={conSeguro}
           waiverDocUrl={waiverDocUrl}
+          deslindeHuella={deslindeHuella}
           hasSession={!!user}
           sessionEmail={user?.email || ""}
           prefill={prefill}
@@ -164,6 +175,7 @@ export default async function RegistroPage({
           waiverClauses={waiverClauses}
           conSeguro={conSeguro}
           waiverDocUrl={waiverDocUrl}
+          deslindeHuella={deslindeHuella}
           hasSession={!!user}
           sessionEmail={user?.email || ""}
           prefill={prefill}

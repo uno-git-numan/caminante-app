@@ -6,6 +6,7 @@
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { ensureContactLink } from "@/lib/crm/contacts";
+import { ligaDeFirma } from "@/lib/legal/deslinde-texto";
 import type { User } from "@supabase/supabase-js";
 
 const SITE = "https://caminante.numanhub.com";
@@ -180,7 +181,7 @@ export async function fetchMiEspacio(user: User): Promise<MiEspacio> {
     sb
       .from("registrations")
       .select(
-        "id, reservation_id, waiver_version, waiver_doc_url, signed_at, participants, identity_snapshot, experiences ( slug, data )",
+        "id, reservation_id, experience_id, waiver_version, waiver_doc_url, signed_at, participants, identity_snapshot, experiences ( slug, data )",
       )
       .eq("contact_id", contact.id)
       .order("signed_at", { ascending: false }),
@@ -224,6 +225,7 @@ export async function fetchMiEspacio(user: User): Promise<MiEspacio> {
     reservation_id: string;
     waiver_version: string;
     waiver_doc_url: string | null;
+    experience_id: string | null;
     signed_at: string;
     participants: { full_name?: string }[] | null;
     identity_snapshot: { slot_label?: string } | null;
@@ -368,6 +370,21 @@ export async function fetchMiEspacio(user: User): Promise<MiEspacio> {
   }
 
   // ── Firmas (historial, todas — también las de reservas ya pasadas) ─────
+  // «Ver documento» abre el texto de ESA firma (D35). Las firmas anteriores no
+  // lo guardaron: abren la constancia de su experiencia, que dice de qué día es.
+  //
+  // ⚠️ Consultas APARTE y tolerantes: si la 0098 no está aplicada, la columna y
+  // la tabla no existen, y pedirlas dentro de la consulta de firmas la tumbaría
+  // entera (Mi espacio sin una sola firma y sin un solo error).
+  const { data: huellasRaw } = regs.length
+    ? await sb.from("registrations").select("id, deslinde_huella").eq("contact_id", contact.id)
+    : { data: [] };
+  const huellas = new Map(((huellasRaw ?? []) as { id: string; deslinde_huella: string | null }[]).map((h) => [h.id, h.deslinde_huella]));
+  const sinTexto = [...new Set(regs.filter((r) => !huellas.get(r.id) && r.experience_id).map((r) => r.experience_id as string))];
+  const { data: consRaw } = sinTexto.length
+    ? await sb.from("deslinde_constancias").select("experience_id, huella").in("experience_id", sinTexto)
+    : { data: [] };
+  const constancias = new Map(((consRaw ?? []) as { experience_id: string; huella: string }[]).map((c) => [c.experience_id, c.huella]));
   base.firmas = regs.map((r) => {
     const e = Array.isArray(r.experiences) ? r.experiences[0] : r.experiences;
     return {
@@ -377,7 +394,12 @@ export async function fetchMiEspacio(user: User): Promise<MiEspacio> {
         .join(" · "),
       version: r.waiver_version,
       fecha: fmtFecha(r.signed_at),
-      docUrl: r.waiver_doc_url,
+      docUrl: ligaDeFirma({
+        slug: e?.slug ?? null,
+        huella: huellas.get(r.id) ?? null,
+        constancia: r.experience_id ? constancias.get(r.experience_id) ?? null : null,
+        guardada: r.waiver_doc_url,
+      }),
     };
   });
 

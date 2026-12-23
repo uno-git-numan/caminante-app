@@ -386,3 +386,28 @@ de patrón se estampan por índice — no se le piden a la IA.
   emisión, idCIF, señales de manipulación) + **validador público del SAT** con
   `idCIF_RFC`. Se avisa si tiene más de 90 días (decisión de producto, por
   confirmar). Guarda en `operator_documents.analisis` (**0077**).
+
+## El texto que se firma (D35, 22 dic 2026)
+
+**El documento del deslinde y lo que se guarda con la firma salen del MISMO
+objeto** (`lib/legal/deslinde-texto.ts` → `textoDelDeslinde`). No se dibuja un
+renglón del documento que no esté en ese objeto, ni se agrega al objeto algo
+que el documento no enseñe: si salieran de dos lugares, un día dirían cosas
+distintas y la prueba sería del texto que nadie leyó.
+
+- La pantalla de registro manda `deslindeHuella`; `submitRegistration` compara
+  contra el texto vigente **antes de cualquier escritura** y, si cambió,
+  devuelve `textoCambio` con el mensaje de legal. El texto se guarda
+  (`deslinde_textos`, 0098) antes que la firma, que apunta a él.
+- La huella que vale es la del servidor sobre la cadena guardada
+  (`serializarTexto`); la base la vuelve a comprobar. El orden de las llaves
+  es parte de la huella: cambiar la forma es `v: 2`.
+- Las frases de la casilla y de la firma viven en `deslinde-frases.ts`. Las
+  dos pantallas las leen de ahí; una prueba lo vigila.
+- Cuál cláusula es opcional se guarda con el texto; el documento no lo marca
+  (la pantalla sí). Cambiarlo es decisión de legal.
+- Editar las cláusulas de una experiencia ya no altera lo que firmaron los
+  anteriores: cada firma nueva conserva su texto. Las anteriores a D35 sólo
+  tienen la constancia de su experiencia (`deslinde_constancias`).
+- `registrations` sigue siendo append-only: a las firmas viejas no se les
+  escribe huella.

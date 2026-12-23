@@ -7,8 +7,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Experience } from "@/lib/experiences/types";
-import { buildDeslinde, ENTIDAD } from "@/lib/legal/deslinde-doc";
-import { renglonesDeQuienOrganiza, type QuienOrganiza } from "@/lib/legal/deslinde-doc";
+import { buildDeslinde } from "@/lib/legal/deslinde-doc";
+import { constanciaDe, quienOrganizaDe, textoPorHuella, vigenteDe } from "@/lib/legal/deslinde-firmado";
+import { limpiarHuella, type TextoDeslinde } from "@/lib/legal/deslinde-texto";
 import { fetchOperatorTheme } from "@/lib/operators/branding";
 import WhiteLabelStyles, { wlDoc } from "../../ui/wl/WhiteLabelStyles";
 
@@ -40,25 +41,18 @@ async function getExp(slug: string): Promise<Experience | null> {
  */
 async function temaDe(slug: string) {
   const sb = createSupabaseAdminClient();
-  const { data } = await sb.from("experiences").select("operator_id").eq("slug", slug).maybeSingle();
-  const opId = (data as { operator_id: string | null } | null)?.operator_id ?? null;
-  if (!opId) return { tema: null, esLaCasa: true, organiza: { tipo: "casa" } as QuienOrganiza };
-  const [tema, { data: fila }] = await Promise.all([
-    fetchOperatorTheme(opId),
-    sb.from("operators").select("es_la_casa, name, razon_social, rfc, convenio_firmado_at").eq("id", opId).maybeSingle(),
-  ]);
-  const op = fila as { es_la_casa: boolean | null; name: string | null; razon_social: string | null; rfc: string | null; convenio_firmado_at: string | null } | null;
-  const esLaCasa = op?.es_la_casa === true;
-  // Quién responde frente al participante (D22): con convenio firmado vende la
-  // operadora a nombre propio; sin convenio vende NUMAN y ella opera en campo.
-  const organiza: QuienOrganiza =
-    esLaCasa || !op
-      ? { tipo: "casa" }
-      : op.convenio_firmado_at
-        ? { tipo: "operadora", nombre: op.razon_social?.trim() || op.name?.trim() || "La operadora", rfc: op.rfc?.trim() || null }
-        : { tipo: "sin-convenio", nombre: op.name?.trim() || "La operadora" };
-  return { tema, esLaCasa, organiza };
+  const { data } = await sb.from("experiences").select("id, operator_id").eq("slug", slug).maybeSingle();
+  const fila = data as { id: string; operator_id: string | null } | null;
+  const opId = fila?.operator_id ?? null;
+  // Quién responde frente al participante (D22) sale de un solo lugar: es
+  // parte del texto que se firma (`quienOrganizaDe`).
+  const [tema, quien] = await Promise.all([opId ? fetchOperatorTheme(opId) : Promise.resolve(null), quienOrganizaDe(sb, opId)]);
+  return { tema, esLaCasa: quien.esLaCasa, organiza: quien.organiza, experienceId: fila?.id ?? null };
 }
+
+/** «22 de diciembre de 2026», en CDMX. */
+const fechaLarga = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -105,6 +99,10 @@ const CSS = `
 /* --- secciones --- */
 .dsld .shead{font-family:"Geist",system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--olive);margin:30px 0 0;padding-bottom:8px;border-bottom:1px solid #e0d9cd;}
 .dsld p.body{font-size:14.5px;line-height:1.72;text-align:justify;margin:14px 0 0;}
+/* --- la nota de un texto guardado (D35): cuál es y de cuándo --- */
+.dsld .guardado{background:#fff;border:1px solid #e6e0d7;border-left:3px solid var(--olive);border-radius:10px;padding:12px 16px;margin:18px 0 0;font-family:"Geist",system-ui,sans-serif;font-size:12.5px;line-height:1.55;color:var(--ink);}
+.dsld .guardado b{display:block;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--olive);margin-bottom:3px;}
+.dsld .guardado code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--gray);word-break:break-all;}
 .dsld .foot{margin-top:38px;padding-top:14px;border-top:1px solid #e0d9cd;font-size:11.5px;color:var(--gray);text-align:center;font-family:"Geist",system-ui,sans-serif;letter-spacing:.02em;}
 @media print{
   .dsld{background:#fff;max-width:none;padding:0;}
@@ -116,10 +114,53 @@ const CSS = `
 }
 `;
 
-export default async function DeslindePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function DeslindePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ texto?: string; constancia?: string }>;
+}) {
   const { slug } = await params;
-  const [doc, quien] = await Promise.all([getExp(slug).then(buildDeslinde), temaDe(slug)]);
-  if (!doc) notFound();
+  const q = await searchParams;
+  const [exp, quien] = await Promise.all([getExp(slug), temaDe(slug)]);
+
+  // TRES FORMAS DE LLEGAR (D35 de legal):
+  //   · sin nada        → el deslinde de HOY, el que se va a firmar;
+  //   · ?texto=<huella> → el texto que UNA firma guardó, tal como era ese día;
+  //   · ?constancia=…   → para firmas anteriores a D35: el texto que la
+  //                       experiencia tenía guardado el día de la constancia.
+  // Un texto guardado sólo se enseña bajo SU experiencia.
+  const pedida = limpiarHuella(q.texto) ?? limpiarHuella(q.constancia);
+  const esConstancia = !limpiarHuella(q.texto) && !!limpiarHuella(q.constancia);
+  let t: TextoDeslinde | null = null;
+  let nota: { titulo: string; detalle: string; huella: string } | null = null;
+  if (q.texto || q.constancia) {
+    const sb = createSupabaseAdminClient();
+    const guardado = pedida ? await textoPorHuella(sb, pedida) : null;
+    if (!guardado || !quien.experienceId) notFound();
+    if (esConstancia) {
+      const c = await constanciaDe(sb, quien.experienceId);
+      if (!c || c.huella !== guardado.huella) notFound();
+      nota = {
+        titulo: `Texto vigente al ${fechaLarga(c.tomadaAt)}`,
+        detalle: "Tu firma es anterior a esa fecha. Éste es el deslinde que la experiencia tenía guardado ese día.",
+        huella: guardado.huella,
+      };
+    } else {
+      if (guardado.experienceId !== quien.experienceId) {
+        // El mismo texto pudo guardarse primero desde otra experiencia: vale
+        // sólo si alguna firma de ÉSTA apunta a él.
+        const { count } = await sb.from("registrations").select("id", { count: "exact", head: true }).eq("experience_id", quien.experienceId).eq("deslinde_huella", guardado.huella);
+        if (!count) notFound();
+      }
+      nota = { titulo: "Texto firmado", detalle: `Es el texto que se guardó con la firma. Guardado por primera vez el ${fechaLarga(guardado.guardadoAt)}.`, huella: guardado.huella };
+    }
+    t = guardado.texto;
+  } else {
+    t = vigenteDe(exp, quien.organiza)?.texto ?? null;
+  }
+  if (!t) notFound();
   // La casa no se viste de sí misma: su marca ES la de este documento.
   const tema = quien.esLaCasa ? null : quien.tema;
   const logo = tema?.branding?.logoDarkUrl || tema?.branding?.logoUrl || null;
@@ -130,7 +171,7 @@ export default async function DeslindePage({ params }: { params: Promise<{ slug:
       <WhiteLabelStyles theme={tema} />
       <div className="bar">
         {/* Regla app-first: camino de vuelta visible (nunca depender del back del navegador) */}
-        <a href={`/caminante/experiencias/${slug}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#637154", textDecoration: "none", fontFamily: '"Geist",system-ui,sans-serif', marginRight: 4 }}>← Volver</a>
+        <a href={nota ? "/caminante/perfil" : `/caminante/experiencias/${slug}`} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#637154", textDecoration: "none", fontFamily: '"Geist",system-ui,sans-serif', marginRight: 4 }}>← {nota ? "Mi espacio" : "Volver"}</a>
         <button className="dl" id="dl-pdf" type="button">⬇ Descargar PDF</button>
       </div>
 
@@ -157,51 +198,56 @@ export default async function DeslindePage({ params }: { params: Promise<{ slug:
           )}
         </div>
         <div className="hmeta">
-          Carta de responsabilidad<br />y deslinde · {doc.version}
+          Carta de responsabilidad<br />y deslinde · {t.version}
         </div>
       </header>
 
-      <h1>{doc.titulo}</h1>
-      <div className="subtitle">{doc.experiencia}{doc.ubicacion ? ` · ${doc.ubicacion}` : ""}</div>
+      {nota ? (
+        <div className="guardado">
+          <b>{nota.titulo}</b>
+          {nota.detalle}
+          <br />
+          <code>Huella sha-256: {nota.huella}</code>
+        </div>
+      ) : null}
 
+      <h1>{t.titulo}</h1>
+      <div className="subtitle">{t.experiencia}{t.ubicacion ? ` · ${t.ubicacion}` : ""}</div>
+
+      {/* Todo lo que sigue sale del MISMO objeto que se guarda con la firma
+          (`textoDelDeslinde`): lo que se lee aquí y lo que se hashea no pueden
+          decir cosas distintas. */}
       <div className="infobox">
-        {doc.marco === 2 ? (
-          // El marco corregido (D28): el encabezado nombra a quien de verdad vende.
-          <>
-            <div><b>Organiza:</b> {renglonesDeQuienOrganiza(quien.organiza).organiza}</div>
-            {renglonesDeQuienOrganiza(quien.organiza).operaEnCampo ? <div><b>Opera en campo:</b> {renglonesDeQuienOrganiza(quien.organiza).operaEnCampo}</div> : null}
-            {doc.ubicacion ? <div><b>Ubicación:</b> {doc.ubicacion}</div> : null}
-            {quien.organiza.tipo === "operadora" ? (
-              <div><b>Plataforma:</b> Caminante, de {ENTIDAD.razonSocial} · RFC {ENTIDAD.rfc} · {ENTIDAD.domicilio}</div>
-            ) : (
-              <div><b>RFC · Domicilio:</b> {ENTIDAD.rfc} · {ENTIDAD.domicilio}</div>
-            )}
-          </>
-        ) : (
-          <>
-            <div><b>Organiza:</b> {ENTIDAD.razonSocial}, operando bajo la marca {ENTIDAD.marca} (en adelante “el Organizador”).</div>
-            {doc.ubicacion ? <div><b>Ubicación:</b> {doc.ubicacion}</div> : null}
-            <div><b>RFC · Domicilio · RNT:</b> {ENTIDAD.rfc} · {ENTIDAD.domicilio} · RNT: {ENTIDAD.rnt}</div>
-          </>
-        )}
-        <div><b>Contacto:</b> {ENTIDAD.contacto} · WhatsApp {ENTIDAD.whatsapp}</div>
-        <div><b>Versión del documento:</b> {doc.version}</div>
+        {t.encabezado.map((e, i) => (
+          <div key={i}><b>{e.etiqueta}:</b> {e.texto}</div>
+        ))}
       </div>
 
-      <div className="shead">Declaraciones y compromisos del participante</div>
-      <p className="body">Al aceptar esta carta, el participante declara bajo protesta de decir verdad y se compromete a lo siguiente:</p>
-      {doc.clausulas.map((c, i) => <p className="body" key={i}>{i + 1}. {c}</p>)}
+      <div className="shead">{t.declaraciones.titulo}</div>
+      <p className="body">{t.declaraciones.intro}</p>
+      {t.declaraciones.clausulas.map((c, i) => (
+        // Cuál es opcional queda guardado con el texto (`opcional`); el
+        // documento no lo marca: nunca lo marcó, y decidir que lo haga es de legal.
+        <p className="body" key={i}>{i + 1}. {c.texto}</p>
+      ))}
 
-      {doc.secciones.map((s, i) => (
+      {t.secciones.map((sec, i) => (
         <section key={i}>
-          <div className="shead">{s.titulo}</div>
-          {s.paras.map((p, j) => <p className="body" key={j}>{p}</p>)}
+          <div className="shead">{sec.titulo}</div>
+          {sec.paras.map((p, j) => <p className="body" key={j}>{p}</p>)}
         </section>
       ))}
 
-      <div className="foot">
-        Caminante · Nature + Movement by Numan · {ENTIDAD.contacto} · Documento legal — {ENTIDAD.razonSocial}
-      </div>
+      {nota ? (
+        <section>
+          <div className="shead">Aceptación</div>
+          <p className="body">{t.aceptacion.casilla}</p>
+          <p className="body">{t.aceptacion.firma}</p>
+          {t.documentoPropio ? <p className="body">Documento enlazado desde el registro: {t.documentoPropio}</p> : null}
+        </section>
+      ) : null}
+
+      <div className="foot">{t.pie}</div>
 
       <script dangerouslySetInnerHTML={{ __html: `document.getElementById('dl-pdf')?.addEventListener('click',function(){window.print();});` }} />
     </div>

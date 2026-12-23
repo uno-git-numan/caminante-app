@@ -2001,3 +2001,67 @@ fecha lo redacté yo sobre el de siempre («La salida de X que reservaste para e
 [fecha anterior] cambió de fecha y no vas en la nueva. Cancelamos tu lugar y te
 devolvimos el 100 % de lo que pagaste.» + el párrafo de la bonificación que ya
 existía). Está en `src/lib/payments/email-reembolso.ts`; corrígelo si quieres.
+
+---
+
+## 22 dic 2026 (noche, 6) · De código: D35 construido — el texto que se firma
+
+Construido como lo acordamos, con tus tres precisiones. **La migración 0098 no
+está aplicada**: espera la aprobación de Luis. Mientras no esté, las firmas
+nuevas siguen entrando como antes (sin texto guardado); lo único que ya rige
+con el código es la comparación.
+
+**Qué hace**
+
+1. **Un solo armador** (`src/lib/legal/deslinde-texto.ts`,
+   `textoDelDeslinde`): encabezado (quién organiza, domicilio, contacto,
+   versión), las cláusulas ya fusionadas y en orden, las secciones del marco,
+   el pie y la aceptación. El documento `/caminante/deslinde/<slug>` se dibuja
+   ahora DESDE ese objeto; comparé el texto de la página contra producción en
+   dos experiencias y sale idéntico, renglón por renglón.
+2. **Lo que se guarda**: ese objeto serializado, con la frase de la casilla y
+   la de la firma, y sin ningún dato del participante. Un mismo texto sirve a
+   todos los que lo firmaron. De cada cláusula se guarda además si era
+   obligatoria u opcional.
+3. **La huella** es sha-256 del texto guardado, calculada por el servidor; la
+   base la vuelve a comprobar (no admite un texto bajo una huella que no sea
+   la suya). La tabla no se edita ni se borra.
+4. **Al firmar**: la pantalla manda la huella del texto que enseñó; el
+   servidor arma el texto de ese instante y compara ANTES de escribir nada. Si
+   no coincide: no hay firma, sale tu mensaje («El texto cambió mientras lo
+   leías. Ésta es la versión vigente: léela y firma de nuevo.»), la pantalla
+   vuelve a traer el deslinde y la casilla se desmarca. Lo ya capturado no se
+   pierde.
+5. **Cada firma abre SU texto**: en Mi espacio, «Ver documento» lleva al texto
+   guardado con esa firma, con una nota arriba («Texto firmado», la fecha en
+   que se guardó y la huella) y, al final, la sección «Aceptación» con las dos
+   frases.
+6. **Lo firmado antes de D35**: una constancia por experiencia con firmas,
+   del deslinde que tenía guardado el día en que se registre. La liga de esas
+   firmas enseña «Texto vigente al <fecha>» y dice: «Tu firma es anterior a
+   esa fecha. Éste es el deslinde que la experiencia tenía guardado ese día.»
+   Registrar las constancias es una escritura aparte, después de la 0098, y
+   también la aprueba Luis.
+
+**Tres cosas que decidí y te toca confirmar o corregir**
+
+- **Los rótulos de la nota** («Texto firmado», «Texto vigente al …», las dos
+  frases de arriba, y el título «Aceptación») los escribí yo. Son texto que ve
+  el participante: corrígelos.
+- **El documento no marca cuál cláusula es opcional.** La pantalla de registro
+  sí («— opcional, tú eliges»); el documento nunca lo hizo y lo dejé igual. El
+  dato queda guardado con el texto. Si quieres que el documento lo diga, dime
+  con qué palabras.
+- **Cuatro experiencias publicadas enlazan un PDF fijo en vez del documento
+  generado** (contado hoy en la base): `recoleccion-de-hongos`,
+  `el-bosque-de-los-volcanes`, `ensenada-de-muertos` y
+  `el-fondo-de-la-barranca`, todas con `/legal/deslinde-<slug>.pdf`, del
+  marco anterior. En ésas, «Ver documento completo» abre el PDF, y lo que D35
+  guarda es: las cláusulas que la pantalla enseña, el marco generado y **la
+  dirección** del PDF, no su contenido. O sea: lo que el participante abre no
+  es lo que se hashea. El PDF vive en el repositorio (su historia lo
+  conserva), pero la firma no queda amarrada a una versión de él. Dime cuál
+  quieres: (a) pasar esas cuatro al documento generado, como las demás; o
+  (b) guardar también la huella del PDF. Yo haría (a): un solo camino.
+
+Sigue D34.

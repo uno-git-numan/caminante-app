@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { findOrCreateContact, normalizePhoneMX, type ContactRow } from "@/lib/crm/contacts";
 import { fetchSlotAvailability } from "@/lib/experiences/availability";
 import { notifyNuevaReserva } from "@/lib/notifications/notify-admin";
+import { guardarTexto, quienOrganizaDe, vigenteDe } from "@/lib/legal/deslinde-firmado";
+import { MENSAJE_TEXTO_CAMBIO, limpiarHuella } from "@/lib/legal/deslinde-texto";
 import type { Experience } from "@/lib/experiences/types";
 import type {
   MedicalProfileData,
@@ -46,7 +48,7 @@ export async function submitRegistration(
   const reader = await createSupabaseServerClient();
   const { data: expRow } = await reader
     .from("experiences")
-    .select("id, data")
+    .select("id, data, operator_id")
     .eq("slug", input.slug)
     .eq("status", "published")
     .maybeSingle();
@@ -59,6 +61,18 @@ export async function submitRegistration(
 
   const sb = createSupabaseAdminClient();
   const numPeople = 1 + minors.length;
+
+  // 2.5 · EL TEXTO QUE SE FIRMA (D35 de legal, 0098). El servidor arma el
+  //       deslinde de ESTE instante con el mismo armador que dibuja el
+  //       documento y lo compara con la huella de lo que la pantalla enseñó. Si
+  //       el deslinde cambió mientras la persona leía, no se firma: se le pide
+  //       leer la versión vigente. Va antes de cualquier escritura. La huella
+  //       que se guarda es la del servidor; la de la pantalla sólo compara.
+  const { organiza } = await quienOrganizaDe(sb, (expRow as { operator_id?: string | null }).operator_id ?? null);
+  const vigente = vigenteDe(experience, organiza);
+  if (vigente && limpiarHuella(input.deslindeHuella) !== vigente.huella) {
+    return { ok: false, error: MENSAJE_TEXTO_CAMBIO, textoCambio: true };
+  }
 
   // 3 · Reserva + salida. Dos caminos:
   //   (a) reservationId de una reserva YA pagada (self-serve web): atamos el
@@ -329,6 +343,19 @@ export async function submitRegistration(
 
   // 7 · Snapshot legal congelado (append-only). Si ya firmó esta versión, el
   //     unique lo detiene → tratamos como éxito idempotente (doble click).
+  // El texto se guarda ANTES que la firma: la firma apunta a él. Si la 0098 no
+  // está aplicada, la firma sigue como antes (sin huella); cualquier otro
+  // fallo detiene la firma: una firma nueva sin su texto es justo lo que D35
+  // vino a impedir.
+  let deslindeHuella: string | null = null;
+  if (vigente) {
+    const g = await guardarTexto(sb, vigente, experienceId);
+    if (g.ok) deslindeHuella = vigente.huella;
+    else if (!g.sinTabla) {
+      console.error("submitRegistration · no se guardó el texto del deslinde:", g.error);
+      return { ok: false, error: "No pudimos guardar tu firma. Inténtalo de nuevo en un momento." };
+    }
+  }
   const signedAt = new Date().toISOString();
   const identitySnapshot = {
     full_name: fullName,
@@ -344,6 +371,7 @@ export async function submitRegistration(
     experience_id: experienceId,
     waiver_version: waiverVersion,
     waiver_doc_url: waiverDocUrl || null,
+    ...(deslindeHuella ? { deslinde_huella: deslindeHuella } : {}),
     signature_name: signatureName,
     signed_at: signedAt,
     waiver_accepted: true,

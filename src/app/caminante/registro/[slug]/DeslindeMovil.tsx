@@ -42,6 +42,8 @@ import { OPCIONES_ESTADO } from "@/lib/geo/estados";
 // (`registrations` es APPEND-ONLY por trigger).
 
 import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
 import Link from "next/link";
 import { NavCream } from "@/app/caminante/ui/pub/atoms";
 import { submitRegistration } from "@/lib/registration/actions";
@@ -169,6 +171,7 @@ export default function DeslindeMovil({
   waiverClauses,
   conSeguro,
   waiverDocUrl,
+  deslindeHuella,
   hasSession,
   sessionEmail,
   prefill,
@@ -182,6 +185,8 @@ export default function DeslindeMovil({
   waiverClauses: Clausula[];
   conSeguro: boolean;
   waiverDocUrl: string;
+  /** La huella del texto que esta pantalla enseña (D35): viaja con la firma y el servidor la compara. */
+  deslindeHuella: string | null;
   hasSession: boolean;
   sessionEmail: string;
   prefill: RegistrationPrefill | null;
@@ -211,6 +216,7 @@ export default function DeslindeMovil({
     slotLabel: string;
   } | null>(null);
   const arriba = useRef<HTMLSpanElement>(null);
+  const router = useRouter();
 
   const hoy = useMemo(
     () => new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }),
@@ -256,6 +262,7 @@ export default function DeslindeMovil({
       minors: derivedMinors,
       participants: cleanParticipants,
       reservationId,
+      deslindeHuella,
       waiverAccepted,
       privacyConsent,
       imageConsent,
@@ -278,6 +285,12 @@ export default function DeslindeMovil({
       alTope();
     } else {
       setError(res.error);
+      // El deslinde cambió mientras leía (D35): se vuelve a traer del servidor
+      // y la casilla se desmarca. Lo que ya capturó no se pierde.
+      if (res.textoCambio) {
+        setWaiverAccepted(false);
+        router.refresh();
+      }
       alTope();
     }
   }
@@ -800,8 +813,7 @@ export default function DeslindeMovil({
           ) : null}
 
           <Casilla checked={waiverAccepted} onChange={setWaiverAccepted}>
-            He leído y acepto íntegramente la Carta de Responsabilidad Compartida y Deslinde de
-            Responsabilidad.
+            {FRASE_ACEPTACION}
           </Casilla>
           <Casilla checked={privacyConsent} onChange={setPrivacyConsent} nota="Obligatorio">
             He leído y acepto el Aviso de Privacidad. Declaro que la información médica y personal
@@ -829,8 +841,7 @@ export default function DeslindeMovil({
               onChange={(e) => setSignatureName(e.target.value)}
             />
             <span className="hint">
-              Fecha: {hoy}. Tu nombre tecleado junto con la fecha constituye tu aceptación
-              electrónica del documento.
+              Fecha: {hoy}. {FRASE_FIRMA}
             </span>
           </div>
           <button type="submit" className="pub-cta pub-cta-orange" style={{ marginTop: 8 }} disabled={submitting}>
