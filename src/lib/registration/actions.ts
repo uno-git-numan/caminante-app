@@ -7,7 +7,7 @@ import { findOrCreateContact, normalizePhoneMX, type ContactRow } from "@/lib/cr
 import { fetchSlotAvailability } from "@/lib/experiences/availability";
 import { notifyNuevaReserva } from "@/lib/notifications/notify-admin";
 import { guardarTexto, quienOrganizaDe, vigenteDe } from "@/lib/legal/deslinde-firmado";
-import { MENSAJE_TEXTO_CAMBIO, limpiarHuella } from "@/lib/legal/deslinde-texto";
+import { MENSAJE_TEXTO_CAMBIO, documentoSinRegistro, limpiarHuella } from "@/lib/legal/deslinde-texto";
 import type { Experience } from "@/lib/experiences/types";
 import type {
   MedicalProfileData,
@@ -69,6 +69,12 @@ export async function submitRegistration(
   //       leer la versión vigente. Va antes de cualquier escritura. La huella
   //       que se guarda es la del servidor; la de la pantalla sólo compara.
   const { organiza } = await quienOrganizaDe(sb, (expRow as { operator_id?: string | null }).operator_id ?? null);
+  // Un documento enlazado que no está registrado no se puede firmar: no habría
+  // de qué guardar la huella (condición 3 de legal para los PDF fijos).
+  if (documentoSinRegistro(experience)) {
+    console.error("submitRegistration · documento enlazado sin registrar:", input.slug);
+    return { ok: false, error: "El documento de esta experiencia no está disponible para firmar. Escríbenos y lo resolvemos." };
+  }
   const vigente = vigenteDe(experience, organiza);
   if (vigente && limpiarHuella(input.deslindeHuella) !== vigente.huella) {
     return { ok: false, error: MENSAJE_TEXTO_CAMBIO, textoCambio: true };

@@ -147,7 +147,7 @@ export async function registrarConstancias(
       out.experiencias.push({ slug, firmasSinTexto: n, estado: "sin-deslinde", huella: null });
       continue;
     }
-    const documentoUrl = v.texto.documentoPropio;
+    const documentoUrl = v.texto.documento?.url ?? null;
     let documentoHuella: string | null = null;
     if (documentoUrl) {
       const bytes = await o.bytesDe(documentoUrl).catch(() => null);
@@ -156,6 +156,12 @@ export async function registrarConstancias(
         continue;
       }
       documentoHuella = huellaDeBytes(bytes);
+      // Lo que el sitio sirve tiene que ser lo registrado: si no, el archivo
+      // cambió en su lugar y la constancia mentiría.
+      if (documentoHuella !== v.texto.documento?.huella) {
+        out.experiencias.push({ slug, firmasSinTexto: n, estado: "error", huella: v.huella, documentoUrl, documentoHuella, detalle: "El documento que se sirve no es el registrado (documentos-enlazados.ts)." });
+        continue;
+      }
     }
     if (!o.aplicar) {
       out.experiencias.push({ slug, firmasSinTexto: n, estado: "por-registrar", huella: v.huella, documentoUrl, documentoHuella });

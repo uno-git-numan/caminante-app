@@ -21,6 +21,7 @@ import { leerClausulas } from "@/lib/legal/clausulas";
 import { buildDeslinde, ENTIDAD, renglonesDeQuienOrganiza, type QuienOrganiza } from "@/lib/legal/deslinde-doc";
 import type { Experience } from "@/lib/experiences/types";
 import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
+import { huellaRegistrada } from "@/lib/legal/documentos-enlazados";
 
 export { FRASE_ACEPTACION, FRASE_FIRMA, MARCA_OPCIONAL, MENSAJE_TEXTO_CAMBIO } from "@/lib/legal/deslinde-frases";
 
@@ -42,14 +43,36 @@ export type TextoDeslinde = {
   declaraciones: { titulo: string; intro: string; clausulas: { texto: string; opcional: boolean }[] };
   secciones: { titulo: string; paras: string[] }[];
   pie: string;
-  /** Si la experiencia enlaza un documento propio en vez del generado, su dirección. */
-  documentoPropio: string | null;
+  /**
+   * Si la experiencia enlaza un documento fijo en vez del generado: su
+   * dirección y la huella sha-256 del archivo. Entonces el documento completo
+   * que se enseñó FUE ESE ARCHIVO: `encabezado` y `secciones` van vacíos y
+   * `pie` en blanco, porque la persona no vio el marco generado (legal, D35).
+   */
+  documento: { url: string; huella: string } | null;
   aceptacion: { casilla: string; firma: string };
 };
 
+/** La dirección del documento fijo que la experiencia enlaza, si no usa el generado. */
+export function documentoEnlazado(exp: Experience | null | undefined): string | null {
+  const u = exp?.registration?.waiverDocUrl?.trim() || "";
+  // El documento generado vive en nuestra propia dirección y no es «enlazado».
+  return u && !u.startsWith("/caminante/deslinde/") ? u : null;
+}
+
+/**
+ * ¿La experiencia enlaza un documento que no está registrado? Con uno así no
+ * se puede firmar: no habría de qué guardar la huella (condición 3 de legal).
+ */
+export function documentoSinRegistro(exp: Experience | null | undefined): boolean {
+  const u = documentoEnlazado(exp);
+  return !!u && !huellaRegistrada(u);
+}
+
 /**
  * El texto completo de una experiencia, o null si no hay deslinde que firmar
- * (registro apagado o sin cláusulas).
+ * (registro apagado o sin cláusulas) o si enlaza un documento sin registrar
+ * (`documentoSinRegistro`, que quien firma comprueba aparte).
  *
  * ⚠️ El ORDEN de las llaves es parte de la huella: se serializa tal cual sale
  * de aquí. Agregar un campo es una forma nueva (`v: 2`), no un retoque.
@@ -58,6 +81,10 @@ export function textoDelDeslinde(exp: Experience | null | undefined, quien: Quie
   const doc = buildDeslinde(exp);
   if (!doc || !exp) return null;
   const clausulas = leerClausulas(exp.registration?.waiverClauses);
+  const enlazado = documentoEnlazado(exp);
+  const huellaDelArchivo = enlazado ? huellaRegistrada(enlazado) : null;
+  if (enlazado && !huellaDelArchivo) return null;
+  const documento = enlazado && huellaDelArchivo ? { url: enlazado, huella: huellaDelArchivo } : null;
   const r = renglonesDeQuienOrganiza(quien);
 
   const encabezado: TextoDeslinde["encabezado"] = [];
@@ -79,23 +106,21 @@ export function textoDelDeslinde(exp: Experience | null | undefined, quien: Quie
   encabezado.push({ etiqueta: "Contacto", texto: `${ENTIDAD.contacto} · WhatsApp ${ENTIDAD.whatsapp}` });
   encabezado.push({ etiqueta: "Versión del documento", texto: doc.version });
 
-  const propio = exp.registration?.waiverDocUrl?.trim() || "";
   return {
     v: 1,
     titulo: doc.titulo,
     experiencia: doc.experiencia,
     ubicacion: doc.ubicacion,
     version: doc.version,
-    encabezado,
+    encabezado: documento ? [] : encabezado,
     declaraciones: {
       titulo: DECLARACIONES.titulo,
       intro: DECLARACIONES.intro,
       clausulas: clausulas.map((c) => ({ texto: c.texto, opcional: !c.obligatoria })),
     },
-    secciones: doc.secciones.map((s) => ({ titulo: s.titulo, paras: [...s.paras] })),
-    pie: `Caminante · Nature + Movement by Numan · ${ENTIDAD.contacto} · Documento legal — ${ENTIDAD.razonSocial}`,
-    // El documento generado vive en nuestra propia dirección y no es «propio».
-    documentoPropio: propio && !propio.startsWith("/caminante/deslinde/") ? propio : null,
+    secciones: documento ? [] : doc.secciones.map((s) => ({ titulo: s.titulo, paras: [...s.paras] })),
+    pie: documento ? "" : `Caminante · Nature + Movement by Numan · ${ENTIDAD.contacto} · Documento legal — ${ENTIDAD.razonSocial}`,
+    documento,
     aceptacion: { casilla: FRASE_ACEPTACION, firma: FRASE_FIRMA },
   };
 }
@@ -123,7 +148,7 @@ export function leerTextoGuardado(crudo: string | null | undefined): TextoDeslin
   if (!d.clausulas.every((c) => c && esCadena(c.texto) && typeof c.opcional === "boolean")) return null;
   if (!Array.isArray(o.secciones) || !o.secciones.every((s) => s && esCadena(s.titulo) && Array.isArray(s.paras) && s.paras.every(esCadena))) return null;
   if (!o.aceptacion || !esCadena(o.aceptacion.casilla) || !esCadena(o.aceptacion.firma)) return null;
-  if (o.documentoPropio !== null && !esCadena(o.documentoPropio)) return null;
+  if (o.documento !== null && !(o.documento && esCadena(o.documento.url) && esCadena(o.documento.huella) && ES_HUELLA.test(o.documento.huella))) return null;
   return o as TextoDeslinde;
 }
 

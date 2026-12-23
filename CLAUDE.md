@@ -330,10 +330,18 @@ que mirar el deslinde de hoy, que pudo cambiar después.
 - **La constancia se registra una vez** (82 firmas en 10 experiencias al 22
   dic): `GET /caminante/api/admin/deslinde-constancias` cuenta, `POST`
   escribe; sólo la casa, sin pantalla.
-- **Cuatro experiencias enlazaban un PDF fijo** (`/legal/deslinde-<slug>.pdf`,
-  marco anterior): su constancia guarda la dirección y la huella de ese
-  archivo, y pasan al documento generado junto con la 0098 (decisión de
-  legal; la escritura la aprueba Luis). Los PDF no se borran: son lo que
+- **Tres experiencias publicadas conservan un PDF fijo como deslinde**
+  (`recoleccion-de-hongos`, `ensenada-de-muertos`,
+  `el-bosque-de-los-volcanes`; `/legal/deslinde-<slug>.pdf`): el PDF trae
+  mucho más que sus cláusulas cortas, así que NO se pasan al generado hasta
+  que legal lleve ese contenido a las cláusulas (D28 §4). En ésas la firma
+  guarda las cláusulas de la pantalla y **la dirección y la huella del
+  archivo**, no el marco generado. La tabla es
+  `lib/legal/documentos-enlazados.ts`; ⚠️ **un PDF de deslinde no se cambia
+  en su lugar** (invariante 28 compara los bytes en cada build): uno distinto
+  lleva otro nombre. Un documento enlazado que no esté en la tabla no se
+  puede firmar. `el-fondo-de-la-barranca` sí pasa al generado (su PDF es el
+  mismo texto), con la aprobación de Luis. Los PDF no se borran: son lo que
   firmó quien firmó antes.
 
 ## El expediente en tres momentos (23 nov 2026)

@@ -3,7 +3,7 @@
 // Lo que se afirma: el texto sale de un solo armador, su huella cambia con
 // cualquier palabra y sólo con eso, no lleva datos de quien firma, y lo que se
 // guarda se puede volver a leer tal cual.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Experience } from "@/lib/experiences/types";
@@ -12,6 +12,7 @@ import { MARCA_OPCIONAL, NOTA_CONSTANCIA, NOTA_FIRMADO, TITULO_ACEPTACION, elecc
 import {
   ES_HUELLA,
   ES_UUID,
+  documentoSinRegistro,
   FRASE_ACEPTACION,
   FRASE_FIRMA,
   MENSAJE_TEXTO_CAMBIO,
@@ -22,6 +23,7 @@ import {
   textoDelDeslinde,
 } from "@/lib/legal/deslinde-texto";
 import { clausulasEstandar } from "@/lib/legal/clausulas-estandar";
+import { DOCUMENTOS_ENLAZADOS, huellaRegistrada } from "@/lib/legal/documentos-enlazados";
 
 const leer = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 
@@ -68,12 +70,54 @@ describe("el armador único", () => {
 
   it("no lleva ningún dato de quien firma: el mismo texto sirve a todos", () => {
     const llaves = Object.keys(textoDelDeslinde(exp(), { tipo: "casa" })!);
-    expect(llaves).toEqual(["v", "titulo", "experiencia", "ubicacion", "version", "encabezado", "declaraciones", "secciones", "pie", "documentoPropio", "aceptacion"]);
+    expect(llaves).toEqual(["v", "titulo", "experiencia", "ubicacion", "version", "encabezado", "declaraciones", "secciones", "pie", "documento", "aceptacion"]);
   });
 
-  it("el documento generado no cuenta como «documento propio»; uno externo sí queda escrito", () => {
-    expect(textoDelDeslinde(exp({ waiverDocUrl: "/caminante/deslinde/prueba" }), { tipo: "casa" })!.documentoPropio).toBeNull();
-    expect(textoDelDeslinde(exp({ waiverDocUrl: "https://ejemplo.mx/carta.pdf" }), { tipo: "casa" })!.documentoPropio).toBe("https://ejemplo.mx/carta.pdf");
+  it("el documento generado no cuenta como documento enlazado", () => {
+    expect(textoDelDeslinde(exp({ waiverDocUrl: "/caminante/deslinde/prueba" }), { tipo: "casa" })!.documento).toBeNull();
+    expect(documentoSinRegistro(exp({ waiverDocUrl: "/caminante/deslinde/prueba" }))).toBe(false);
+  });
+});
+
+describe("una experiencia que enlaza un PDF fijo (opción 1 de legal)", () => {
+  const url = "https://caminante.numanhub.com/legal/deslinde-ensenada-de-muertos.pdf";
+  const conPdf = () => vigenteDe(exp({ waiverDocUrl: url }), { tipo: "casa" })!;
+  it("la firma guarda las cláusulas de la pantalla y el archivo con su huella, y NO el marco generado", () => {
+    const t = conPdf().texto;
+    expect(t.documento).toEqual({ url, huella: DOCUMENTOS_ENLAZADOS["/legal/deslinde-ensenada-de-muertos.pdf"] });
+    expect(t.encabezado).toEqual([]);
+    expect(t.secciones).toEqual([]);
+    expect(t.pie).toBe("");
+    expect(t.declaraciones.clausulas.length).toBeGreaterThan(0);
+    expect(leerTextoGuardado(conPdf().plano)).toEqual(t);
+  });
+  it("la huella del archivo es parte de la huella del texto: otro archivo, otra firma", () => {
+    const otra = vigenteDe(exp({ waiverDocUrl: "https://caminante.numanhub.com/legal/deslinde-recoleccion-de-hongos.pdf" }), { tipo: "casa" })!;
+    expect(otra.huella).not.toBe(conPdf().huella);
+    expect(conPdf().huella).not.toBe(vigenteDe(exp(), { tipo: "casa" })!.huella);
+  });
+  it("la tabla dice lo que hay en disco, byte por byte, y no falta ningún PDF", () => {
+    for (const [ruta, huella] of Object.entries(DOCUMENTOS_ENLAZADOS)) {
+      expect(huellaDeBytes(readFileSync(join(process.cwd(), "public", ruta))), ruta).toBe(huella);
+    }
+    const enDisco = readdirSync(join(process.cwd(), "public/legal")).filter((n) => /^deslinde-.*\.pdf$/.test(n)).map((n) => `/legal/${n}`).sort();
+    expect(Object.keys(DOCUMENTOS_ENLAZADOS).sort()).toEqual(enDisco);
+  });
+  it("un documento sin registrar no se puede firmar: no hay texto y la acción lo rechaza antes de escribir", () => {
+    for (const malo of ["https://ejemplo.mx/carta.pdf", "https://caminante.numanhub.com/legal/otro.pdf", "http://caminante.numanhub.com/legal/deslinde-ensenada-de-muertos.pdf", "//ejemplo.mx/legal/deslinde-ensenada-de-muertos.pdf"]) {
+      expect(huellaRegistrada(malo), malo).toBeNull();
+      expect(documentoSinRegistro(exp({ waiverDocUrl: malo })), malo).toBe(true);
+      expect(textoDelDeslinde(exp({ waiverDocUrl: malo }), { tipo: "casa" }), malo).toBeNull();
+    }
+    expect(huellaRegistrada("/legal/deslinde-ensenada-de-muertos.pdf?x=1")).toBe(DOCUMENTOS_ENLAZADOS["/legal/deslinde-ensenada-de-muertos.pdf"]);
+    const a = leer("src/lib/registration/actions.ts");
+    expect(a.indexOf("if (documentoSinRegistro(experience))")).toBeGreaterThan(0);
+    expect(a.indexOf("if (documentoSinRegistro(experience))")).toBeLessThan(a.search(/\.(insert|update|upsert)\(/));
+  });
+  it("la página del deslinde de hoy manda al archivo, y la de una firma lo nombra con su huella", () => {
+    const p = leer("src/app/caminante/deslinde/[slug]/page.tsx");
+    expect(p).toContain("if (t?.documento) redirect(t.documento.url);");
+    expect(p).toContain("{DOCUMENTO_COMPLETO}");
   });
 });
 

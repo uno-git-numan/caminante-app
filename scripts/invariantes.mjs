@@ -19,6 +19,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (rel) => (existsSync(join(raiz, rel)) ? readFileSync(join(raiz, rel), "utf8") : null);
@@ -877,6 +878,46 @@ const REGLAS = [
         return "El CSV del roster ya no comprueba `veSalud()`: es la puerta de atrás de la pantalla más sensible del panel.";
       }
       return null;
+    },
+  },
+
+  // ── 28 · Un deslinde en PDF no se cambia en su lugar ───────────────────────
+  {
+    nombre: "Los PDF de deslinde son los registrados, byte por byte",
+    comprueba() {
+      // Tres experiencias publicadas enlazan un PDF fijo como deslinde, y cada
+      // firma guarda la huella sha-256 de ese archivo (D35 de legal, 22 dic
+      // 2026). Si alguien reemplaza el PDF bajo el mismo nombre, las firmas
+      // anteriores apuntarían a un archivo que ya no existe y las nuevas
+      // guardarían una huella que no es la de lo que se abre. Un PDF distinto
+      // lleva OTRO NOMBRE y su renglón en la tabla.
+      const tabla = join(raiz, "src/lib/legal/documentos-enlazados.ts");
+      if (!existsSync(tabla)) return `No encontré ${tabla}. Si se movió, este guardián tiene que apuntar a su nueva casa.`;
+      const t = readFileSync(tabla, "utf8");
+      const registrados = new Map([...t.matchAll(/"(\/legal\/[^"]+)":\s*"([0-9a-f]{64})"/g)].map((m) => [m[1], m[2]]));
+      if (registrados.size === 0) return "No pude leer ningún documento de src/lib/legal/documentos-enlazados.ts.";
+      const malos = [];
+      for (const [ruta, huella] of registrados) {
+        const f = join(raiz, "public", ruta);
+        if (!existsSync(f)) { malos.push(`${ruta}: el archivo no existe (no se borra: es lo que firmó quien firmó antes)`); continue; }
+        const real = createHash("sha256").update(readFileSync(f)).digest("hex");
+        if (real !== huella) malos.push(`${ruta}: sus bytes cambiaron (registrada ${huella.slice(0, 12)}…, real ${real.slice(0, 12)}…)`);
+      }
+      const dir = join(raiz, "public/legal");
+      if (existsSync(dir)) {
+        for (const n of readdirSync(dir)) {
+          if (/^deslinde-.*\.pdf$/.test(n) && !registrados.has(`/legal/${n}`)) malos.push(`/legal/${n}: está en public/legal y no en la tabla`);
+        }
+      }
+      if (malos.length === 0) return null;
+      return [
+        "Los PDF de deslinde no coinciden con src/lib/legal/documentos-enlazados.ts:",
+        "",
+        ...malos.map((m) => `  · ${m}`),
+        "",
+        "Un PDF de deslinde no se cambia en su lugar. Si el documento cambió, súbelo",
+        "con otro nombre, agrégalo a la tabla con su sha-256 y apunta la experiencia a él.",
+      ].join("\n");
     },
   },
 

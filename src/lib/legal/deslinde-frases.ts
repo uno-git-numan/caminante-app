@@ -31,6 +31,8 @@ export const NOTA_CONSTANCIA = {
 } as const;
 
 export const TITULO_ACEPTACION = "Aceptación";
+/** Rótulo del archivo enlazado en el texto de una firma (palabras de legal: «el documento completo que se enseñó fue el PDF»). */
+export const DOCUMENTO_COMPLETO = "Documento completo que se enseñó";
 
 /**
  * Lo que cada quien eligió en lo opcional. No va en el texto compartido (ése

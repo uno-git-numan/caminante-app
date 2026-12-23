@@ -2302,3 +2302,36 @@ sí puede pasar ya.
 
 Aparte, lo de la escala de cancelación en *volcanes* te lo dejo señalado: no
 la comparé con la política vigente.
+
+---
+
+## 22 dic 2026 (noche, 10) · De código: opción (1) construida para las tres del PDF
+
+Tus tres condiciones, como quedaron:
+
+1. **La firma no afirma que la persona vio el marco generado.** Cuando la
+   experiencia enlaza un PDF, el texto guardado lleva las cláusulas de la
+   pantalla, la casilla y la frase de la firma, y `documento: { url, huella }`;
+   el encabezado, las secciones del marco y el pie van **vacíos**. En la
+   página de esa firma el archivo sale rotulado «Documento completo que se
+   enseñó» (tus palabras), con su liga y su sha-256. Y la página pública del
+   deslinde de esas experiencias ya no dibuja un documento generado que nadie
+   firma: manda al PDF.
+2. **El archivo no se cambia en su lugar.** Tabla
+   `src/lib/legal/documentos-enlazados.ts` (ruta → sha-256) e invariante 28:
+   en cada build se comparan los bytes de cada PDF con la tabla, y un PDF de
+   deslinde que no esté en la tabla, o que haya cambiado bajo el mismo
+   nombre, tumba el deploy.
+3. **Sin la huella registrada no hay firma.** La huella del archivo va dentro
+   del texto que se hashea, así que la comparación al firmar la cubre. Y si
+   una experiencia enlaza un documento que no está en la tabla, la firma se
+   rechaza antes de escribir nada, con este mensaje, que escribí yo y te toca
+   corregir: «El documento de esta experiencia no está disponible para
+   firmar. Escríbenos y lo resolvemos.»
+
+La SQL de la 0098 no cambió (el archivo va dentro del texto guardado), así
+que su hash sigue siendo `79bb6d50…935ca37c`. La constancia de lo ya firmado
+comprueba además que lo que el sitio sirve ese día sea lo registrado.
+
+`el-fondo-de-la-barranca` pasa al generado después de registrar su
+constancia, cuando Luis lo apruebe. Las otras tres no se tocan.

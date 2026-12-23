@@ -10,7 +10,7 @@ import type { Experience } from "@/lib/experiences/types";
 import { buildDeslinde } from "@/lib/legal/deslinde-doc";
 import { constanciaDe, quienOrganizaDe, textoPorHuella, vigenteDe } from "@/lib/legal/deslinde-firmado";
 import { ES_UUID, type TextoDeslinde } from "@/lib/legal/deslinde-texto";
-import { MARCA_OPCIONAL, NOTA_CONSTANCIA, NOTA_FIRMADO, TITULO_ACEPTACION, eleccionesDe } from "@/lib/legal/deslinde-frases";
+import { DOCUMENTO_COMPLETO, MARCA_OPCIONAL, NOTA_CONSTANCIA, NOTA_FIRMADO, TITULO_ACEPTACION, eleccionesDe } from "@/lib/legal/deslinde-frases";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isCurrentUserAdmin } from "@/lib/auth/authorization";
 import { fetchOperatorTheme } from "@/lib/operators/branding";
@@ -175,6 +175,9 @@ export default async function DeslindePage({
     }
   } else {
     t = vigenteDe(exp, quien.organiza)?.texto ?? null;
+    // Una experiencia que enlaza un documento fijo no tiene documento
+    // generado que enseñar: su deslinde completo ES ese archivo.
+    if (t?.documento) redirect(t.documento.url);
   }
   if (!t) notFound();
   // La casa no se viste de sí misma: su marca ES la de este documento.
@@ -242,11 +245,23 @@ export default async function DeslindePage({
       {/* Todo lo que sigue sale del MISMO objeto que se guarda con la firma
           (`textoDelDeslinde`): lo que se lee aquí y lo que se hashea no pueden
           decir cosas distintas. */}
-      <div className="infobox">
-        {t.encabezado.map((e, i) => (
-          <div key={i}><b>{e.etiqueta}:</b> {e.texto}</div>
-        ))}
-      </div>
+      {t.encabezado.length ? (
+        <div className="infobox">
+          {t.encabezado.map((e, i) => (
+            <div key={i}><b>{e.etiqueta}:</b> {e.texto}</div>
+          ))}
+        </div>
+      ) : null}
+
+      {t.documento ? (
+        // La firma guardó las cláusulas de la pantalla y el archivo enlazado:
+        // el documento completo que se enseñó fue ese archivo, no el marco
+        // generado (condición de legal, D35).
+        <div className="infobox">
+          <div><b>{DOCUMENTO_COMPLETO}:</b> <a href={t.documento.url} target="_blank" rel="noopener noreferrer">{t.documento.url}</a></div>
+          <div><b>sha-256:</b> {t.documento.huella}</div>
+        </div>
+      ) : null}
 
       <div className="shead">{t.declaraciones.titulo}</div>
       <p className="body">{t.declaraciones.intro}</p>
@@ -272,7 +287,7 @@ export default async function DeslindePage({
         </section>
       ) : null}
 
-      <div className="foot">{t.pie}</div>
+      {t.pie ? <div className="foot">{t.pie}</div> : null}
 
       <script dangerouslySetInnerHTML={{ __html: `document.getElementById('dl-pdf')?.addEventListener('click',function(){window.print();});` }} />
     </div>
