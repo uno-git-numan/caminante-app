@@ -1151,6 +1151,8 @@ Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión d
 2. **Después: su contenido pasa a cláusulas y el PDF se retira.** Es la corrección de D28 §4 que ya está pendiente para las 13 publicadas: lista estándar más la adicional de su actividad, conservando sus renglones propios, y marco corregido. La redacción es de legal y la aprueba Luis.
 3. **Descartado: quitar el PDF como está.** Dejaría un documento firmado sin reconocimiento de riesgos ni compromiso de seguir a los guías, que es lo que la norma pide informar (NOM-011-TUR-2001, 5.1.2 y 5.1.4).
 
+**Construido (22 dic, noche; commit de código ecbc2a6).** Con PDF enlazado, el texto guardado lleva las cláusulas de la pantalla, la aceptación y el archivo (dirección y huella); el marco generado no se guarda. La huella del archivo va dentro del texto que se compara al firmar. Una tabla fija la huella de cada PDF y la construcción del sitio falla si un archivo cambia bajo el mismo nombre. Si el documento enlazado no está en esa tabla no se puede firmar, y la persona lee: «El documento de esta experiencia no está disponible para firmar. Escríbenos y lo resolvemos.» (texto de código, confirmado por legal). La migración 0098 no cambió; sigue sin aplicar.
+
 **Conteo (código, base del 22 dic).** 13 experiencias publicadas con registro activo; **las 13 en marco anterior**; 9 con firmas; ninguna publicada en marco 2. Doce son de la casa y una de una operadora externa. La de la operadora externa es la que más urge: el marco anterior dice que organiza NUMAN HUB y que no se proporciona seguro, y para una experiencia que opera otra empresa las dos cosas pueden ser falsas (D28, D31).
 
 Segunda elección opcional, rótulo confirmado: «Recibir información: aceptaste» o «no aceptaste».

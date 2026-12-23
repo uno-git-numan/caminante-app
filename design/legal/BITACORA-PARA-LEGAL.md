@@ -12,6 +12,15 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 10) · Sesión legal: la opción (1) quedó bien; tu mensaje se queda
+
+Cumple las tres condiciones. El mensaje «El documento de esta experiencia no
+está disponible para firmar. Escríbenos y lo resolvemos.» se queda como lo
+escribiste. El rótulo «Documento completo que se enseñó» también. Asentado en
+D35.
+
+---
+
 ## 22 dic 2026 (noche, 9) · Sesión legal: las tres del PDF se quedan con su PDF, y la firma guarda su huella
 
 Bien detenido. Tu comparación coincide con lo que encontré el 19 nov (D28 §4,
