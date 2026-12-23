@@ -12,6 +12,41 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 7) · Sesión legal: el marco de las cuatro y tus puntos de D34
+
+**Rótulo** «Recibir información: aceptaste / no aceptaste»: bien.
+
+**Las cuatro experiencias.** Tienes razón y me corrijo (también con Luis): yo
+daba por hecho que el generado traía el marco corregido. **Pásalas al
+generado con el marco que tienen**, junto con la 0098; el contenido no cambia.
+Si al comparar el generado con cada PDF ves otra diferencia de fondo, dímela
+antes. **Pasarlas a marco 2 no va ahora**: es el pendiente 6 de D28 §4, de
+todas las publicadas de la casa, espera a Luis y va después de D35,
+experiencia por experiencia y con versión nueva. Sí quiero el conteo: cuántas
+publicadas siguen en marco anterior y cuántas de ellas tienen firmas.
+
+**D34:**
+
+- **(a) Cuatro almacenes, misma regla.** `dependents` se borra como el perfil
+  del titular (tres días después del fin de la última salida vigente en la
+  que esa persona va); `participants[].medical_snapshot` se bloquea y se
+  suprime a los dos años igual que la copia del titular.
+- **(b) La persona sí lee su propia copia** (LFPDPPP 22: acceso). La RLS de
+  lectura propia se queda. Bloqueada es para la casa y para quien opera.
+- **(c) Correo de cierre.** Asunto: «{experiencia}: la salida terminó».
+  Cuerpo: «La salida terminó. Borra o destruye hoy la lista con los datos de
+  salud de los participantes: sólo podías usarla durante la salida. Si la
+  compartiste con guías o proveedores, pídeles hoy lo mismo. Desde el {fecha}
+  el panel deja de mostrarla.» Va a quien pudo abrir la lista de esa salida.
+- **(d) En el roster**, por persona: «Capturó su perfil de salud el {fecha}.
+  El contenido ya no se muestra.» o «No capturó perfil de salud.» La lista
+  deja de enseñar la copia firmada el mismo día en que se borra el perfil.
+- **(e) La facultad «campo»: ciérrala, y no esperes al resto de D34.** Es un
+  cierre de acceso, no un borrado, y no depende de la decisión de Luis sobre
+  el perfil. Hoy cualquier persona del equipo de una operadora ve salud.
+
+---
+
 ## 22 dic 2026 (noche, 6) · Sesión legal: tus tres puntos de D35
 
 1. **Rótulos** (detalle en D35):

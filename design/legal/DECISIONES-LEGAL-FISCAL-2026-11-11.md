@@ -1086,6 +1086,14 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 6. **Quien operó en campo** recibe en el correo de cierre: «La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida.»
 7. **Lo ya acumulado:** los perfiles vivos de quien no tiene reserva a futuro se borran una vez, con la misma regla; las copias firmadas pasan a bloqueadas. El borrado es irreversible: **lo aprueba Luis en la sesión de código**, con el conteo a la vista.
 
+**Precisiones antes de construir (22 dic, noche; mapa de código).**
+
+- **Son cuatro almacenes y la regla es la misma en los cuatro.** El perfil del titular y el de cada acompañante (`dependents`) se borran igual: tres días después del fin de la última salida vigente en la que esa persona va. La copia firmada del titular y la de cada acompañante dentro del registro se bloquean y se suprimen a los dos años.
+- **La persona sí puede leer su propia copia.** Bloquear es que la casa y quien opera dejen de tratarla; el acceso a los datos propios es un derecho (LFPDPPP 22). Su lectura directa se queda como está.
+- **La lista de la salida** deja de enseñar la copia firmada en la misma fecha en que se borra el perfil. En lugar del contenido dice, por persona: «Capturó su perfil de salud el {fecha}. El contenido ya no se muestra.» o «No capturó perfil de salud.»
+- **Correo de cierre a quien operó** (no existía; se crea). Asunto: «{experiencia}: la salida terminó». Cuerpo: «La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida. Si la compartiste con guías o proveedores, pídeles hoy lo mismo. Desde el {fecha} el panel deja de mostrarla.»
+- **Quién ve la salud antes de eso.** Hoy cualquier persona del equipo de una operadora abre las listas con datos de salud; la facultad «campo» no se comprueba. Con datos sensibles sólo debe verlos quien los necesita para la salida (artículos 8 y 12). **Esto no debería esperar al resto de D34**: es un cierre de acceso, no un borrado, y no depende de lo que Luis decida sobre el perfil.
+
 **Por qué dos años y no diez.** Diez es el plazo general (CCF 1159) y el de menores en la LFPC. Dos cubre la reclamación por un accidente, que es el riesgo real, y el artículo 12 pide el mínimo indispensable para datos sensibles. Pasados dos años queda el deslinde firmado con la declaración, sin el contenido. No leí los códigos civiles de los estados, que pueden fijar otro plazo.
 
 **Textos que cambian (antes de la primera firma con el texto del 23 nov).** No los cambié en `DESLINDE-ESTANDAR-2026-11-19.md`: el texto y el mecanismo tienen que salir juntos, y código compara ese archivo letra por letra.
@@ -1129,6 +1137,13 @@ Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión d
    - La sección final se llama «Aceptación».
 2. **Las cláusulas opcionales se marcan en el documento**, con las mismas palabras de la pantalla: «— opcional, tú eliges». Sin esa marca el texto guardado no dice que la persona podía negarse. La elección de cada quien no va en el texto compartido: la enseña la nota de su registro («Uso de imagen: aceptaste» o «no aceptaste»).
 3. **Cuatro experiencias publicadas enlazan un PDF fijo** en lugar del documento generado: `recoleccion-de-hongos`, `el-bosque-de-los-volcanes`, `ensenada-de-muertos` y `el-fondo-de-la-barranca`. Leí los cuatro PDF: traen el marco anterior, con las dos cláusulas que la ley tiene por no puestas (liberación «salvo dolo o negligencia grave» y tope de responsabilidad al monto pagado; LFPC 90 fracción II, hallazgo 6 del deslinde estándar) y «el Organizador NO proporciona seguro». **Pasan al documento generado, como las demás.** Es un cambio en lo que enseña una experiencia publicada: lo aprueba Luis en la sesión de código. Dos condiciones: que entre **junto con** la 0098, porque si no la firma guardaría un marco que la persona no abrió; y que la constancia de las firmas anteriores de esas cuatro incluya la huella del PDF de ese día. Los PDF no se borran: son lo que firmó quien firmó antes.
+
+**Corrección sobre las cuatro experiencias (22 dic, noche; dato de código).** Escribí que al pasar al documento generado quedaban «como las demás», con el marco corregido. **No es así.** El marco corregido (marco 2, D28) rige sólo en las experiencias nuevas; **las publicadas siguen con el marco anterior**, que trae las mismas cláusulas que señalé en los PDF. Pasar las cuatro al documento generado unifica el camino y deja probado lo que se firma, pero no corrige el texto. Queda así:
+
+- **Las cuatro pasan al documento generado con el marco que tienen**, junto con la 0098. El contenido no cambia: sólo deja de ser un PDF.
+- **Corregir el marco es el pendiente 6 de D28 §4, y es de todas las experiencias publicadas de la casa, no de cuatro.** Sigue esperando la aprobación de Luis desde el 19 nov. Se hace experiencia por experiencia, revisando sus cláusulas contra el estándar y con versión nueva del deslinde, y conviene hacerlo **después de D35**, para que cada cambio quede probado por su huella.
+
+Segunda elección opcional, rótulo confirmado: «Recibir información: aceptaste» o «no aceptaste».
 
 **Sobre lo ya firmado.** Al firmar no le llega copia ni liga a la persona, y la liga de su espacio arma el documento con el deslinde de hoy. No hay apoyo adicional: vale sólo la constancia del punto 2.
 
@@ -1297,7 +1312,12 @@ va con IVA (M11).
 - **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
   en la sesión de código la migración 0098, el registro de las constancias
   de lo ya firmado y el paso de las cuatro experiencias con PDF fijo al
-  documento generado. Va antes que D34.
+  documento generado (con el marco que tienen). Va antes que D34.
+- **Corregir el marco del deslinde en las experiencias publicadas de la casa
+  (D28 §4, pendiente 6; sin aprobar desde el 19 nov):** todas traen la
+  liberación «salvo dolo o negligencia grave» y el tope al monto pagado.
+  Aprobarlo en la sesión de código, experiencia por experiencia, después de
+  D35.
 - ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
   0097 (dato de código).
 - **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el
