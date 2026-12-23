@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
-import { isCurrentUserAdmin } from "@/lib/auth/authorization";
 import { alcanceActual } from "@/lib/auth/alcance";
+import { alcanceDevuelve } from "@/lib/auth/devoluciones";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_CAMBIO, rutaDePruebaValida } from "@/lib/cancelacion/cambio-fecha";
 
@@ -14,7 +14,7 @@ import { BUCKET_CAMBIO, rutaDePruebaValida } from "@/lib/cancelacion/cambio-fech
 // Se guarda la RUTA y se ve con una URL firmada de vida corta. No salen a
 // ninguna herramienta externa: traen nombres y teléfonos de clientes.
 //
-// Sólo la casa (mismo criterio que las devoluciones).
+// Mismo criterio que las devoluciones.
 
 export const runtime = "nodejs";
 
@@ -32,9 +32,10 @@ const EXT: Record<string, string> = {
 };
 const FIRMA_SEGUNDOS = 300;
 
+// Quien puede devolver y reprogramar (`lib/auth/devoluciones.ts`): la casa, o
+// el equipo de una operadora de la casa con la facultad `devoluciones`.
 async function esLaCasa(): Promise<boolean> {
-  if (!(await isCurrentUserAdmin())) return false;
-  return (await alcanceActual())?.tipo === "casa";
+  return alcanceDevuelve(await alcanceActual());
 }
 
 // POST /caminante/api/admin/cambio-de-fecha → { path }

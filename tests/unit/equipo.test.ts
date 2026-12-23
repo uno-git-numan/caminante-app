@@ -9,7 +9,7 @@ import { rutaDeEquipoNuman, rutaDeEquipoOperadora, rutaDeOperador } from "@/lib/
 import { elegirSombrero, sombrerosDe } from "@/lib/equipo/sombreros";
 
 describe("facultades", () => {
-  it("limpia lo que llega de un formulario: sólo las cuatro, sin repetir, sin inventos", () => {
+  it("limpia lo que llega de un formulario: sólo las del catálogo, sin repetir, sin inventos", () => {
     expect(facultadesDe(["armar", "dinero", "armar", "campo", 3])).toEqual(["armar", "campo"]);
     expect(facultadesDe(undefined)).toEqual([]);
   });

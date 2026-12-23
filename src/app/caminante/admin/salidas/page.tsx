@@ -205,7 +205,7 @@ export default async function SalidasPage({
         ) : null}
 
         {d.proximas.map((s) => (
-          <Capsula key={s.id} s={s} sitio={SITIO} esCasa={d.esCasa} />
+          <Capsula key={s.id} s={s} sitio={SITIO} devuelve={d.devuelve} />
         ))}
 
         {/* Publicadas que nadie ha comprado. Se colapsan: tampoco son un
@@ -251,7 +251,7 @@ export default async function SalidasPage({
         {d.pasadas.length === 0 ? (
           <div className="empty">Todavía no ha viajado ningún grupo.</div>
         ) : (
-          d.pasadas.map((s) => <Capsula key={s.id} s={s} sitio={SITIO} esCasa={d.esCasa} />)
+          d.pasadas.map((s) => <Capsula key={s.id} s={s} sitio={SITIO} devuelve={d.devuelve} />)
         )}
       </section>
     </AdminShell>

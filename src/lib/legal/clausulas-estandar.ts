@@ -65,7 +65,7 @@ export const MENORES = {
 /** Cláusulas 14 a 16. */
 export const DE_LA_14_A_LA_16: string[] = [
   "Tus datos personales los trata NUMAN HUB, S.A. de C.V. conforme a su Aviso de Privacidad, para gestionar tu participación, cuidar tu seguridad y contactar a quien señalaste en caso de emergencia. Puedes ejercer tus derechos en caminante@numanhub.com.",
-  "De manera específica y por separado, consientes que tus datos de salud (padecimientos, alergias, medicamentos y restricciones alimentarias) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia. Se suprimen al concluir la salida, salvo obligación legal de conservarlos.",
+  "De manera específica y por separado, consientes que tus datos de salud (padecimientos, alergias, medicamentos y restricciones alimentarias) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia.",
   "Leíste y aceptas íntegramente esta Carta de Responsabilidad Compartida y Deslinde. Marcar la casilla y escribir tu nombre completo en el registro es tu firma y tiene plenos efectos legales como tu consentimiento.",
 ];
 

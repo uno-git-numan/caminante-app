@@ -191,9 +191,23 @@ tenga fila de operador.
 **Qué es el equipo.** Empleados con sueldo, de numan (`staff.numan`) y/o de una
 o varias operadoras (`staff_operadoras`; Caminante y Kéntro son un solo equipo:
 Druidas). `facultades` las prende y apaga la casa: `onboarding` (numan) ·
-`clientes` · `armar` · `campo` (operadora). **Lo que nunca:** reembolsos,
-`commission_pct`, Connect/CSD/facturas, dispensas, suspender/baja, dar accesos
-— todo eso sigue exigiendo `isCurrentUserAdmin()`, y esta tabla no lo abre.
+`clientes` · `armar` · `campo` (operadora) · **`devoluciones`** (0097, 22 dic
+2026). **Lo que nunca:** `commission_pct`, Connect/CSD/facturas, dispensas,
+suspender/baja, dar accesos, pagar bonificaciones y liquidaciones — todo eso
+sigue exigiendo `isCurrentUserAdmin()`, y esta tabla no lo abre.
+
+**`devoluciones` es la excepción medida a «el equipo nunca toca dinero»**
+(Luis, 22 dic 2026, por las devoluciones del Izta: «quiero que Catalina pueda
+ejecutar estas acciones»). Abre reprogramar una salida cobrada y devolver
+(«Reembolsar o cancelar»), y nada más. Una sola puerta,
+`lib/auth/devoluciones.ts`: la casa siempre; o un alcance de operadora **con
+`equipo`**, con la facultad, y **sólo si la operadora es de la casa**
+(`operators.propia`), sobre las salidas de esa operadora (`devuelveEnSalida`).
+Ni el equipo de numan (alcance `equipo`), ni la dueña de una externa, ni su
+equipo. Sólo la casa la prende (`FACULTADES_SOLO_CASA`; no está en
+`FACULTADES_DE_OPERADORA`). Cada acto del equipo le llega por correo a la casa
+(`notify-equipo.ts`). El invariante 26 vigila las cuatro condiciones y que
+reembolsos y cambio de fecha no decidan por su cuenta.
 
 **Cómo entra al panel (`lib/auth/alcance.ts`).** Dos formas, y la forma es lo
 que evita tocar el resto del panel:

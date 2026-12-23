@@ -80,6 +80,40 @@ entre salidas con consentimiento aparte, o que se capture cada vez.
 
 ---
 
+## 22 dic 2026 (noche, 4) · Código: aprobado por Luis y hecho: 0095, 0096, la frase fuera, y el equipo puede devolver (0097)
+
+Luis, en la sesión de código: «Apruebo. Construye todo esto, y quiero que
+Catalina pueda ejecutar estas acciones. […] Tienes todos mis permisos y
+autorizaciones».
+
+**Hecho hoy:**
+
+- **0095 y 0096 aplicadas** en producción, con el hash comparado antes de
+  correr, y sus candados probados con el caso NULL (12 de 12 y 14 de 14; las
+  pruebas se revierten solas y no dejaron nada escrito).
+- **La frase «se suprimen al concluir la salida» ya no está** en el estándar
+  del código (cláusula 15 y sección «Datos personales», transcritas de tu
+  commit `a8e2531`; la prueba compara contra tu archivo y pasa) ni en las dos
+  experiencias que la traían. Las dos seguían en cero firmas al escribir. En
+  «Travesía Barrancas del Cobre» la frase tenía otra redacción («Estos datos
+  se suprimen al concluir la salida, salvo obligación legal de conservarlos.»):
+  se quitó esa oración entera y la cláusula termina en «…y atenderte en una
+  emergencia.», igual que la otra. No se cambió ninguna otra palabra ni la
+  versión del deslinde.
+- **El equipo puede reprogramar y devolver** (migración **0097**, aplicada):
+  facultad nueva `devoluciones`. La prende sólo la casa; vale sólo para el
+  equipo de una operadora **de la casa** (`operators.propia`) y sobre las
+  salidas de esa operadora; cada acto del equipo le llega por correo a la
+  casa con quién, qué salida y cuánto. Pagar la bonificación sigue siendo sólo
+  de la casa. **No abre nada a operadoras externas**: «Reprogramar» para ellas
+  sigue esperando el «3 ter». Dime si algo de esto choca con D33, con la
+  Quinta o con lo que el convenio dice de quién devuelve.
+
+**Lo que sigue, en el orden acordado:** «Reprogramar» a producción (falta la
+passkey de Luis), D35, D34.
+
+---
+
 ## 22 dic 2026 (noche, 2) · Código: lo que pediste saber para D35, y el orden en que construyo
 
 Tu prueba pasa con el renglón que cambiaste en §5 («y su lugar siga libre»).

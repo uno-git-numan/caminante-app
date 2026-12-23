@@ -25,7 +25,7 @@ import { useRouter } from "next/navigation";
 import { agregarAlEquipo, cambiarFacultades, darDeBaja } from "@/lib/equipo/actions";
 import { transferir } from "@/lib/equipo/atribucion-actions";
 import { lineaDeHoy, OBJETO, type Objeto } from "@/lib/equipo/atribucion-reglas";
-import { FACULTAD, FACULTADES, type Facultad } from "@/lib/equipo/facultades";
+import { FACULTAD, FACULTADES, FACULTADES_DE_OPERADORA, type Facultad } from "@/lib/equipo/facultades";
 import type { CosaEnCartera, MiembroEnPantalla } from "@/lib/equipo/lista";
 import type { Rendimiento as DatosRendimiento } from "@/lib/equipo/rendimiento";
 import Rendimiento from "./Rendimiento";
@@ -79,7 +79,7 @@ const paraDe = (m: MiembroEnPantalla, scope: "casa" | "op"): string[] =>
   scope === "op" ? [] : [...(m.numan ? ["numan"] : []), ...m.operadoras.map((o) => o.nombre)];
 const esOp = (m: MiembroEnPantalla) => m.operadoras.length > 0;
 const facOK = (k: Facultad, m: { numan: boolean; operadoras: unknown[] }, scope: "casa" | "op") =>
-  scope === "op" ? k !== "onboarding" : FACULTAD[k].de === "numan" ? m.numan : m.operadoras.length > 0;
+  scope === "op" ? FACULTADES_DE_OPERADORA.includes(k) : FACULTAD[k].de === "numan" ? m.numan : m.operadoras.length > 0;
 /** PCheck del sistema de diseño, con su markup. */
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -161,7 +161,7 @@ function Persona({ m, todos, scope, operadora }: { m: MiembroEnPantalla; todos: 
   const [abierto, setAbierto] = useState(!plegable);
   const [fac, setFac] = useState<Facultad[]>(m.facultades);
   const [pendiente, arranca] = useTransition();
-  const facs = FACULTADES.filter((k) => scope === "casa" || k !== "onboarding");
+  const facs = FACULTADES.filter((k) => scope === "casa" || FACULTADES_DE_OPERADORA.includes(k));
   const prendidas = facs.filter((k) => fac.includes(k) && facOK(k, m, scope));
   const first = m.nombre.split(" ")[0];
   const para = paraDe(m, scope);
@@ -272,7 +272,7 @@ function Alta({ modo, todos, onClose }: { modo: ModoEquipo; todos: MiembroEnPant
   const errN = !f.nombre.trim() ? "Falta el nombre." : null;
   const errP = scope === "casa" && !f.para.length ? "Elige para quién trabaja." : null;
   const paraTmp = { numan: scope === "casa" && f.para.includes("numan"), operadoras: scope === "casa" ? f.para.filter((x) => x !== "numan") : [modo.casa ? "" : modo.operatorId] };
-  const facs = FACULTADES.filter((k) => scope === "casa" || k !== "onboarding");
+  const facs = FACULTADES.filter((k) => scope === "casa" || FACULTADES_DE_OPERADORA.includes(k));
   const opciones = modo.casa ? modo.operadoras : [];
   const listo = !err && !errN && !errP;
   const guardar = () => {

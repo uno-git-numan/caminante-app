@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
-import { isCurrentUserAdmin } from "@/lib/auth/authorization";
+import { alcanceActual } from "@/lib/auth/alcance";
+import { alcanceDevuelve } from "@/lib/auth/devoluciones";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_FUERZA_MAYOR, rutaDeDocumentoValida } from "@/lib/cancelacion/documento";
 
@@ -14,7 +15,8 @@ import { BUCKET_FUERZA_MAYOR, rutaDeDocumentoValida } from "@/lib/cancelacion/do
 // ⚠️ La emergencia médica del guía NO pasa por aquí: se acredita con la
 // declaración de la operadora. Un parte médico es dato de salud y no se guarda.
 //
-// Sólo la casa: cancelar una salida y devolver es de quien recibió el dinero.
+// Quien puede devolver (`lib/auth/devoluciones.ts`): la casa, o el equipo de
+// una operadora de la casa con la facultad `devoluciones`.
 
 export const runtime = "nodejs";
 
@@ -24,7 +26,7 @@ const FIRMA_SEGUNDOS = 300;
 
 // POST /caminante/api/admin/fuerza-mayor → { path }
 export async function POST(request: Request) {
-  if (!(await isCurrentUserAdmin())) {
+  if (!(await alcanceDevuelve(await alcanceActual()))) {
     return NextResponse.json({ error: "No autorizado." }, { status: 403 });
   }
   const form = await request.formData();
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
 
 // GET /caminante/api/admin/fuerza-mayor?path=… → 302 a una URL firmada
 export async function GET(request: Request) {
-  if (!(await isCurrentUserAdmin())) {
+  if (!(await alcanceDevuelve(await alcanceActual()))) {
     return NextResponse.json({ error: "No autorizado." }, { status: 403 });
   }
   const path = new URL(request.url).searchParams.get("path") || "";

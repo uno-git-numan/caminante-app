@@ -15,9 +15,8 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { alcanceActual, esOperador } from "@/lib/auth/alcance";
+import { avisarALaCasaSiEquipo, devuelveEnSalida, FUERA_DE_SU_ALCANCE, quienDevuelve } from "@/lib/auth/devoluciones";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { esFuerzaMayor, ymdCdmx } from "@/lib/cancelacion/politica";
 import { pideDocumento } from "@/lib/cancelacion/documento";
 import { clausulaDeReserva, puedeCancelarPorCupo } from "@/lib/cancelacion/cupo-minimo";
@@ -55,15 +54,17 @@ import { fechaLimiteInicial } from "@/lib/grupo/salida-privada";
 
 type Ok<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
-async function soloLaCasa(): Promise<{ ok: true; quien: string | null } | { ok: false; error: string }> {
-  const alcance = await alcanceActual();
-  if (!alcance) return { ok: false, error: "No autorizado. Inicia sesión." };
-  if (esOperador(alcance) || alcance.tipo !== "casa") {
-    return { ok: false, error: "El cambio de fecha de una salida con reservas pagadas lo registra Caminante." };
-  }
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
-  return { ok: true, quien: data.user?.id ?? null };
+// Quién puede: la casa, o el equipo de una operadora de la casa con la
+// facultad `devoluciones`, sobre las salidas de esa operadora
+// (`lib/auth/devoluciones.ts`, la misma puerta que los reembolsos).
+
+/** La salida a la que pertenece una fila de respuesta: por ahí se decide el alcance. */
+async function slotDeRespuesta(sb: ReturnType<typeof createSupabaseAdminClient>, respuestaId: string): Promise<string | null> {
+  const { data: r } = await sb.from("reprogramacion_respuestas").select("reprogramacion_id").eq("id", respuestaId).maybeSingle();
+  const cambioId = (r as { reprogramacion_id?: string | null } | null)?.reprogramacion_id;
+  if (!cambioId) return null;
+  const { data: c } = await sb.from("slot_reprogramaciones").select("slot_id").eq("id", cambioId).maybeSingle();
+  return ((c as { slot_id?: string | null } | null)?.slot_id as string | null) ?? null;
 }
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -88,8 +89,9 @@ export type EntradaReprogramar = {
 export async function reprogramarSalida(
   i: EntradaReprogramar,
 ): Promise<Ok<{ reservas: number; enviados: number; sinCorreo: number; fallidos: number; responderHasta: string }>> {
-  const auth = await soloLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return auth;
+  if (!(await devuelveEnSalida(auth, i.slotId))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   const sb = createSupabaseAdminClient();
 
   const { data: s } = await sb.from("experience_slots").select(COLS_CLAUSULA).eq("id", i.slotId).maybeSingle();
@@ -249,6 +251,12 @@ export async function reprogramarSalida(
   const cambio = await ultimoCambio(sb, slot.id);
   const envio = cambio ? await mandarAvisos(sb, cambio) : { enviados: 0, sinCorreo: 0, fallidos: reservas.length };
 
+  await avisarALaCasaSiEquipo(
+    auth,
+    slot.id,
+    "reprogramacion",
+    `Fecha nueva: ${i.inicio}${i.fin && i.fin !== i.inicio ? ` a ${i.fin}` : ""}. Causa: ${i.causa.tipo}. ${reservas.length} reserva${reservas.length === 1 ? "" : "s"} pagada${reservas.length === 1 ? "" : "s"} con aviso.`,
+  );
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reservas: reservas.length, ...envio, responderHasta };
 }
@@ -271,7 +279,7 @@ export async function registrarRespuestaAMano(i: {
   canal: CanalAMano;
   prueba: string | null;
 }): Promise<Ok<{ bonificacion: boolean }>> {
-  const auth = await soloLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return auth;
   // Lo registrado a mano lleva el nombre de quien lo registró (lo exige también la base).
   if (!auth.quien) return { ok: false, error: "No se pudo identificar tu sesión: vuelve a entrar y regístralo otra vez." };
@@ -283,6 +291,7 @@ export async function registrarRespuestaAMano(i: {
     return { ok: false, error: "Sube la captura o el correo donde la persona lo dice: la aceptación es por escrito." };
   }
   const sb = createSupabaseAdminClient();
+  if (!(await devuelveEnSalida(auth, await slotDeRespuesta(sb, i.respuestaId)))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   const fila = await filaDeRespuesta(sb, i.respuestaId);
   if (!fila) return { ok: false, error: "No se encontró esa reserva en el cambio de fecha." };
   const r = await registrarEleccion(sb, {
@@ -315,7 +324,7 @@ export async function sustituirPorAceptacion(i: {
   prueba: string | null;
   nota: string;
 }): Promise<Ok> {
-  const auth = await soloLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return auth;
   if (!auth.quien) return { ok: false, error: "No se pudo identificar tu sesión: vuelve a entrar y regístralo otra vez." };
   if (!esCanalEscrito(i.canal)) return { ok: false, error: "Hace falta su mensaje por escrito: elige por dónde lo mandó." };
@@ -324,6 +333,7 @@ export async function sustituirPorAceptacion(i: {
   if (!i.prueba || !rutaDePruebaValida(i.prueba)) return { ok: false, error: "Sube la captura o el correo donde dice que sí va: sin su mensaje por escrito no se sustituye." };
 
   const sb = createSupabaseAdminClient();
+  if (!(await devuelveEnSalida(auth, await slotDeRespuesta(sb, i.respuestaId)))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   const { data: id, error } = await sb.rpc("sustituir_devolucion_por_aceptacion", {
     p_respuesta: i.respuestaId,
     p_recibida_at: i.el === hoy ? new Date().toISOString() : mediodia(i.el),
@@ -348,9 +358,10 @@ export async function sustituirPorAceptacion(i: {
 
 /** Vuelve a mandarle el aviso a una persona que no ha respondido. */
 export async function reenviarAvisoDeCambio(respuestaId: string): Promise<Ok> {
-  const auth = await soloLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return auth;
   const sb = createSupabaseAdminClient();
+  if (!(await devuelveEnSalida(auth, await slotDeRespuesta(sb, respuestaId)))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   const fila = await filaDeRespuesta(sb, respuestaId);
   if (!fila) return { ok: false, error: "No se encontró esa reserva en el cambio de fecha." };
   if (fila.respuesta) return { ok: false, error: "Esa persona ya respondió." };

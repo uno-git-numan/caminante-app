@@ -10,8 +10,8 @@
 
 import { sendText, sendTemplate, whatsappConfigured } from "@/lib/whatsapp/client";
 
-const ADMIN_EMAIL = "uno@numanhub.com";
-const FROM = "Caminante <caminante@numanhub.com>";
+export const ADMIN_EMAIL = "uno@numanhub.com";
+export const FROM = "Caminante <caminante@numanhub.com>";
 const ADMIN_WHATSAPP_DEFAULT = "+525512020565";
 const PANEL = "https://caminante.numanhub.com/caminante/admin/pagos";
 

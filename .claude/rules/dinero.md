@@ -272,7 +272,7 @@ legal, 22 dic 2026, migración **0095**; reglas y textos en
 `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`). Quien opera PROPONE la fecha
 nueva; cada persona que pagó ELIGE entre ir o recibir el 100 %. **El silencio no
 es aceptación.**
-- **Salidas → «Reprogramar»** (sólo la casa, en salidas vivas y pasadas;
+- **Salidas → «Reprogramar»** (quien puede devolver, en salidas vivas y pasadas;
   `admin/salidas/Reprogramar.tsx`, `lib/cancelacion/cambio-fecha-actions.ts`):
   fecha nueva, **causa** (por quien opera · fuerza mayor con documento · cupo
   mínimo sólo con las condiciones de D26), el motivo en una frase para el
@@ -390,6 +390,14 @@ devolver dinero desde el panel y nada falló. Ahora sale de `alcanceActual()`
 (invariante #26), y la guarda de los reembolsos rechaza todo lo que no sea la
 casa (antes dejaba pasar al equipo de numan). **Una pantalla de dinero se
 verifica ENTRANDO a ella en producción, no leyendo el código.**
+
+**Quién devuelve y reprograma desde el 22 dic 2026** (0097,
+`lib/auth/devoluciones.ts`): la casa, o el equipo de una operadora de la casa
+con la facultad `devoluciones`, sobre las salidas de esa operadora. Reembolsos
+y cambio de fecha empiezan cada acción con `quienDevuelve()` y comprueban
+`devuelveEnSalida(auth, …)`; Salidas abre los cobros vivos y los botones con
+`devuelve` (no con `esCasa`). Cuando lo hace el equipo, la casa recibe un
+correo con quién, qué salida y cuánto. Detalle en `rules/auth-sesion.md`.
 
 **Antes de pagar, a quién reclamar** (LFPC 76 Bis III; D24 y D25): reservar y
 la página de pago enseñan «Reclamaciones y aclaraciones»: el contacto de

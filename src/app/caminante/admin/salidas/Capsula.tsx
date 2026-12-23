@@ -565,7 +565,12 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
   );
 }
 
-export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio: string; esCasa?: boolean }) {
+/**
+ * `devuelve`: quien mira puede devolver dinero y reprogramar. La casa, o el
+ * equipo de una operadora de la casa con la facultad `devoluciones`
+ * (`lib/auth/devoluciones.ts`). El servidor lo vuelve a comprobar en cada acto.
+ */
+export default function Capsula({ s, sitio, devuelve = false }: { s: Salida; sitio: string; devuelve?: boolean }) {
   const [abierta, setAbierta] = useState(false);
   const [editando, setEditando] = useState(false);
   const [cobrando, setCobrando] = useState(false);
@@ -863,23 +868,23 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                     salida del Izta del 28 nov cambió de fecha por fuera de la
                     plataforma, pasó «hecha», y a quien no podía en la nueva no
                     había desde dónde devolverle. El servidor siempre pudo; lo
-                    que faltaba era el botón de este lado. Sólo la casa. */}
-                {esCasa ? (
+                    que faltaba era el botón de este lado. Sólo quien puede devolver. */}
+                {devuelve ? (
                   <button type="button" className="btn btn-ghost" onClick={() => setReembolsando((v) => !v)}>
                     {reembolsando ? "Cerrar reembolsos" : "Reembolsar o cancelar"}
                   </button>
                 ) : null}
                 {/* Y si la salida NO ocurrió ese día porque cambió de fecha, se
                     dice aquí: «Reprogramar» (D33 de legal). */}
-                {esCasa ? (
+                {devuelve ? (
                   <button type="button" className="btn btn-ghost" onClick={() => setReprogramando((v) => !v)}>
                     {reprogramando ? "Cerrar reprogramar" : "Reprogramar"}
                   </button>
                 ) : null}
               </div>
-              {esCasa && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
-              {esCasa ? <CambioDeFecha s={s} /> : null}
-              {esCasa && reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
+              {devuelve && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {devuelve ? <CambioDeFecha s={s} /> : null}
+              {devuelve && reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
           ) : (
             <>
@@ -984,7 +989,7 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                 {/* Dinero. Solo aparece para la casa: `reembolsables` llega
                     vacío para un operador (la devolución sale de la cuenta de
                     NUMAN HUB, no de la suya). */}
-                {esCasa ? (
+                {devuelve ? (
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -995,7 +1000,7 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
                 ) : null}
                 {/* Con gente pagada la fecha no se mueve desde «Editar»: se
                     reprograma, que deja el rastro y le pregunta a cada quien. */}
-                {esCasa ? (
+                {devuelve ? (
                   <button type="button" className="btn btn-ghost" onClick={() => setReprogramando((v) => !v)}>
                     {reprogramando ? "Cerrar reprogramar" : "Reprogramar"}
                   </button>
@@ -1010,8 +1015,8 @@ export default function Capsula({ s, sitio, esCasa = false }: { s: Salida; sitio
               {cobrando ? <LinkEspecial slotId={s.id} precioLista={s.precioLista} gente={s.grupo?.gente} onListo={() => setCobrando(false)} /> : null}
               {conCodigo ? <CodigosDeSalida slotId={s.id} codigos={s.codigos} titulo={s.experiencia} fechaLarga={s.fechaLarga} liga={s.ligaVenta} abierta={s.estado === "open"} precioLista={s.precioLista} onListo={() => setConCodigo(false)} /> : null}
               {conMinimo ? <GrupoMinimo s={s} /> : null}
-              {esCasa && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
-              {esCasa ? <CambioDeFecha s={s} /> : null}
+              {devuelve && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {devuelve ? <CambioDeFecha s={s} /> : null}
               {reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
           )}

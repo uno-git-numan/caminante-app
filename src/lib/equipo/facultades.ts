@@ -1,10 +1,11 @@
 // LAS FACULTADES DEL EQUIPO — puro, sin servidor, para pantallas y pruebas.
 //
-// Cuatro, y Luis las prende y apaga por persona (25 sep 2026). Son PERMISOS
+// Cinco, y Luis las prende y apaga por persona (25 sep 2026; la quinta,
+// `devoluciones`, el 22 dic 2026). Son PERMISOS
 // de hacer; lo que se VE lo decide el alcance (numan, o la operadora del
 // sombrero). Una persona sin facultades entra y mira; no toca.
 
-export const FACULTADES = ["onboarding", "clientes", "armar", "campo"] as const;
+export const FACULTADES = ["onboarding", "clientes", "armar", "campo", "devoluciones"] as const;
 export type Facultad = (typeof FACULTADES)[number];
 
 export const FACULTAD: Record<Facultad, { nombre: string; que: string; de: "numan" | "operadora" }> = {
@@ -28,6 +29,13 @@ export const FACULTAD: Record<Facultad, { nombre: string; que: string; de: "numa
     que: "Los rosters completos, con los datos médicos de quien viaja. Sólo quien opera la salida.",
     de: "operadora",
   },
+  // Sólo la da la casa y sólo vale en las operadoras de la casa: el dinero que
+  // se devuelve sale de su cuenta (`lib/auth/devoluciones.ts`, 0097).
+  devoluciones: {
+    nombre: "Reprogramar y devolver",
+    que: "Cambia la fecha de una salida cobrada y devuelve dinero a quien pagó. Cada acto le llega por correo a la casa.",
+    de: "operadora",
+  },
 };
 
 export function esFacultad(x: unknown): x is Facultad {
@@ -42,10 +50,14 @@ export function facultadesDe(lista: unknown): Facultad[] {
 
 /**
  * Lo que una OPERADORA puede darle a su propio equipo: nunca `onboarding`,
- * que es de la plataforma, y nunca `numan`. Lo demás sí.
+ * que es de la plataforma, nunca `numan`, y nunca `devoluciones`, que mueve
+ * dinero de la casa y sólo la casa la da.
  */
 export const FACULTADES_DE_OPERADORA: Facultad[] = ["clientes", "armar", "campo"];
 
 export function tieneFacultad(e: { facultades: readonly string[] } | null | undefined, f: Facultad): boolean {
   return !!e && e.facultades.includes(f);
 }
+
+/** Las que sólo prende la casa, aunque sean de quien trabaja con una operadora. */
+export const FACULTADES_SOLO_CASA: Facultad[] = ["onboarding", "devoluciones"];

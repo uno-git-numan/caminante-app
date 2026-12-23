@@ -19,9 +19,8 @@
 // dinero es de quien lo recibió.
 
 import { revalidatePath } from "next/cache";
-import { alcanceActual, esOperador } from "@/lib/auth/alcance";
+import { avisarALaCasaSiEquipo, devuelveEnSalida, FUERA_DE_SU_ALCANCE, quienDevuelve } from "@/lib/auth/devoluciones";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getStripeServerClient, toStripeAmount } from "@/lib/payments/stripe";
 import { cerrarDesdeStripe, marcarCerradoSinCargo } from "@/lib/payments/refunds";
 import { admisionDevuelta } from "@/lib/operadores/admision";
@@ -246,20 +245,6 @@ async function devolver(
   }
 }
 
-async function quienEsLaCasa(): Promise<{ ok: true; quien: string | null } | { ok: false; error: string }> {
-  const alcance = await alcanceActual();
-  if (!alcance) return { ok: false, error: "No autorizado. Inicia sesión." };
-  // Sólo la casa. Ni una operadora ni el equipo (0070: «lo que nunca:
-  // reembolsos»). Antes sólo se rechazaba al operador, y el equipo de numan
-  // (alcance `equipo`) pasaba esta guarda llamando la acción directo.
-  if (esOperador(alcance) || alcance.tipo !== "casa") {
-    return { ok: false, error: "Los reembolsos los hace Caminante: el dinero sale de su cuenta." };
-  }
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getUser();
-  return { ok: true, quien: data.user?.id ?? null };
-}
-
 type ReservaParaCaso = {
   id: string;
   slot_id: string | null;
@@ -315,7 +300,7 @@ export async function reembolsarPersona(
    */
   avisoAt?: string,
 ): Promise<ResultadoReembolso> {
-  const auth = await quienEsLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return { ok: false, error: auth.error };
 
   const sb = createSupabaseAdminClient();
@@ -325,6 +310,7 @@ export async function reembolsarPersona(
     .eq("id", reservationId)
     .maybeSingle();
   if (!resv) return { ok: false, error: "No se encontró esa reserva." };
+  if (!(await devuelveEnSalida(auth, resv.slot_id as string | null))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   if (resv.status === "cancelled") return { ok: false, error: "Esa reserva ya está cancelada." };
 
   const pagos = await pagosDe(sb, [reservationId]);
@@ -427,6 +413,13 @@ export async function reembolsarPersona(
     if (r.monto > 0) { monto += r.monto; n += 1; }
   }
 
+  await avisarALaCasaSiEquipo(
+    auth,
+    resv.slot_id as string | null,
+    "devolucion",
+    `Una reserva${propuesta ? ` · regla «${propuesta.regla}» (${propuesta.pct} %)` : ""}. Motivo: ${motivo.trim() || "sin motivo escrito"}.`,
+    monto,
+  );
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reembolsados: n, monto, avisos };
 }
@@ -449,8 +442,9 @@ export async function cancelarSalidaYReembolsar(
    */
   causa: CausaCancelacion,
 ): Promise<ResultadoReembolso> {
-  const auth = await quienEsLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return { ok: false, error: auth.error };
+  if (!(await devuelveEnSalida(auth, slotId))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
   if (causa?.tipo !== "imputable" && causa?.tipo !== "cupo-minimo" && !(causa?.tipo === "fuerza-mayor" && esFuerzaMayor(causa.clase))) {
     return { ok: false, error: "Di por qué se cancela la salida: por causa de quien opera, por fuerza mayor o porque no se juntó el grupo mínimo." };
   }
@@ -598,6 +592,7 @@ export async function cancelarSalidaYReembolsar(
     await sb.from("reservations").update({ status: "cancelled" }).in("id", sinPago);
   }
 
+  await avisarALaCasaSiEquipo(auth, slotId, "cancelacion", `Causa: ${causa.tipo}. ${n} cobro${n === 1 ? "" : "s"} en devolución. Motivo: ${motivo.trim() || "cupo mínimo no alcanzado"}.`, monto);
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reembolsados: n, monto, avisos };
 }
@@ -615,16 +610,20 @@ export async function cancelarSalidaYReembolsar(
 export async function verificarReembolso(
   reembolsoId: string,
 ): Promise<{ ok: true; estado: string; mensaje: string } | { ok: false; error: string }> {
-  const auth = await quienEsLaCasa();
+  const auth = await quienDevuelve();
   if (!auth.ok) return { ok: false, error: auth.error };
 
   const sb = createSupabaseAdminClient();
   const { data: r } = await sb
     .from("reembolsos")
-    .select("id, payment_id, stripe_refund_id, estado")
+    .select("id, payment_id, reservation_id, stripe_refund_id, estado")
     .eq("id", reembolsoId)
     .maybeSingle();
   if (!r) return { ok: false, error: "No se encontró ese reembolso." };
+  if (!auth.casa) {
+    const { data: de } = await sb.from("reservations").select("slot_id").eq("id", r.reservation_id as string).maybeSingle();
+    if (!(await devuelveEnSalida(auth, (de as { slot_id?: string | null } | null)?.slot_id))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
+  }
   if (!r.stripe_refund_id) {
     return { ok: false, error: "Ese reembolso nunca llegó a crearse en Stripe. Vuelve a pedirlo." };
   }

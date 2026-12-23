@@ -31,6 +31,7 @@ import { HOLDING_STATUSES } from "@/lib/experiences/availability";
 import { codigosPorSalida, type CodigoDescuento } from "@/lib/descuentos/codigos";
 import { experienceTitle, operadoraQueMiro } from "@/lib/admin/queries";
 import { alcanceActual } from "@/lib/auth/alcance";
+import { alcanceDevuelve } from "@/lib/auth/devoluciones";
 import { baseDelCaso, type BaseDelCaso } from "@/lib/cancelacion/politica";
 import { clausulaDeSalida, pisoDeConfirmacion, puedeCancelarPorCupo } from "@/lib/cancelacion/cupo-minimo";
 import { ESTADOS_PAGADOS } from "@/lib/cancelacion/cupo-servidor";
@@ -247,8 +248,14 @@ export type LineaDeSalidas = {
   repartoFirmas: { experiencia: string; faltan: number }[];
   sinEncuesta: { experiencia: string; label: string }[];
   respuestasPorLeer: { respuestas: number; invitadas: number; publicables: number; repiten: number };
-  /** La casa ve y mueve dinero; un operador no. Decide si salen los reembolsos. */
+  /** ¿Es la casa? Identidad, no vista (invariante #26). */
   esCasa: boolean;
+  /**
+   * ¿Puede devolver y reprogramar? La casa, o el equipo de una operadora de la
+   * casa con la facultad `devoluciones`. Decide si salen los cobros vivos, los
+   * reembolsos y el cambio de fecha.
+   */
+  devuelve: boolean;
 };
 
 /** Días calendario entre hoy y una fecha, en CDMX. Negativo = ya pasó. */
@@ -311,6 +318,11 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
   // acota lo que ves, nunca lo que puedes (lib/auth/sombrero.ts): las listas se
   // siguen recortando por `operatorId`; el dinero se decide por el alcance.
   const esCasa = (await alcanceActual())?.tipo === "casa";
+  // Y QUIÉN DEVUELVE (22 dic 2026): la casa, o el equipo de una operadora de la
+  // casa con la facultad `devoluciones` (`lib/auth/devoluciones.ts`). Es lo que
+  // abre los cobros vivos, «Reembolsar o cancelar» y «Reprogramar». Las listas
+  // ya vienen recortadas a la operadora del sombrero: ve el dinero de lo suyo.
+  const devuelve = esCasa || (await alcanceDevuelve(await alcanceActual()));
   // La cláusula de cupo mínimo (0093). Consulta aparte y tolerante: si las
   // columnas no existen todavía, Salidas se dibuja igual y sin el bloque.
   const { data: clausRaw, error: errClaus } = await sb
@@ -324,7 +336,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
     : await sb.from("reservations").select("id").not("clausula_minimo", "is", null);
   const conCopia = new Set(((copiasRaw ?? []) as { id: string }[]).map((r) => r.id));
 
-  const [{ data: paysRaw }, { data: reemsRaw }] = esCasa
+  const [{ data: paysRaw }, { data: reemsRaw }] = devuelve
     ? await Promise.all([
         sb.from("payments").select("reservation_id, amount_mxn, status, method, paid_at"),
         sb.from("reembolsos").select("id, payment_id, reservation_id, estado"),
@@ -359,7 +371,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
   }[]).filter((s) => expIds.has(s.experience_id));
   const slotIds = new Set(slots.map((s) => s.id));
   // Los cambios de fecha (0095). Sólo la casa; vacío antes de la migración.
-  const cambios = esCasa ? await cambiosDeSalidas(sb, [...slotIds]).catch(() => new Map<string, CambioDeSalida>()) : new Map<string, CambioDeSalida>();
+  const cambios = devuelve ? await cambiosDeSalidas(sb, [...slotIds]).catch(() => new Map<string, CambioDeSalida>()) : new Map<string, CambioDeSalida>();
 
   type ResvRow = {
     id: string;
@@ -501,7 +513,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
           telefono: c?.phone ?? null,
         };
       });
-    const reembolsables: PersonaReembolsable[] = esCasa
+    const reembolsables: PersonaReembolsable[] = devuelve
       ? mias
           .map((r) => {
             const cobro = cobradoPorResv.get(r.id);
@@ -737,6 +749,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       repiten: pasadas.reduce((n, s) => n + s.repiten, 0),
     },
     esCasa,
+    devuelve,
   };
 }
 

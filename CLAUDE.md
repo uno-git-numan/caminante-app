@@ -270,7 +270,7 @@ Aquí pasó como «hecha», se cerró sola, le mandó «¿cómo te fue?» a ocho
 que no habían viajado, y no dejaba ni mover la fecha ni devolver. Desde
 entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
 
-- **Salidas → «Reprogramar»** (sólo la casa): fecha nueva, causa, motivo para
+- **Salidas → «Reprogramar»** (quien puede devolver, ver abajo): fecha nueva, causa, motivo para
   el cliente y, si ya se avisó por fuera, el día real, el canal y la prueba.
   Le llega un correo a cada persona que pagó con su liga
   `/caminante/cambio-de-fecha/<token>`: **va en la fecha nueva o recibe el
@@ -284,6 +284,15 @@ entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
   normal. La casa confirma cada devolución **a más tardar el día hábil
   siguiente**; el cron lista las que faltan.
 - **«Editar cupo y fechas» ya no mueve la fecha si hay reservas pagadas.**
+- **Quién reprograma y devuelve** (Luis, 22 dic: «quiero que Catalina pueda
+  ejecutar estas acciones»; migración **0097**): la casa, o el **equipo de una
+  operadora de la casa con la facultad «Reprogramar y devolver»**
+  (`devoluciones`), sobre las salidas de esa operadora. La prende sólo la casa
+  en Equipo; una operadora externa y su equipo no la tienen (el dinero sale de
+  la cuenta de la casa). Una sola puerta: `lib/auth/devoluciones.ts`
+  (`quienDevuelve`, `devuelveEnSalida`; invariante 26). Cada acto del equipo
+  le llega por correo a la casa (`notify-equipo.ts`). Pagar la bonificación y
+  las liquidaciones siguen siendo sólo de la casa.
 - Migración **0095** (`slot_reprogramaciones`, `reprogramacion_respuestas`, la
   función `reprogramar_salida`, bucket privado `cambio-de-fecha`). Cron
   `cambio-de-fecha` (diario): recordatorio y aviso a la casa.

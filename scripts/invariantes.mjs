@@ -874,15 +874,50 @@ const REGLAS = [
           "ella sin un solo error (pasó del 24 sep al 17 nov 2026).",
         ].join("\n");
       }
-      const r = sinComentarios(readFileSync(reembolsos, "utf8"));
-      if (!/alcance\.tipo\s*!==\s*"casa"/.test(r)) {
+      // QUIÉN DEVUELVE vive en un solo lugar desde el 22 dic 2026
+      // (`lib/auth/devoluciones.ts`): la casa, o el equipo de una operadora de
+      // la casa con la facultad `devoluciones` (0097; Luis: «quiero que
+      // Catalina pueda ejecutar estas acciones»). Hasta ese día la regla era
+      // «sólo la casa» y se comprobaba aquí mismo, en reembolsos.ts.
+      const puerta = join(raiz, "src/lib/auth/devoluciones.ts");
+      const cambio = join(raiz, "src/lib/cancelacion/cambio-fecha-actions.ts");
+      for (const f of [puerta, cambio]) {
+        if (!existsSync(f)) return `No encontré ${f}. Si se movió, este guardián tiene que apuntar a su nueva casa.`;
+      }
+      const p = sinComentarios(readFileSync(puerta, "utf8"));
+      const abre =
+        /alcance\.tipo\s*===\s*"casa"/.test(p) &&
+        /!\s*esOperador\(alcance\)\s*\|\|\s*!\s*alcance\.equipo/.test(p) &&
+        /tieneFacultad\(alcance\.equipo,\s*"devoluciones"\)/.test(p) &&
+        /\.propia\s*===\s*true/.test(p);
+      if (!abre || /operadoraQueMiro|COOKIE_SOMBRERO/.test(p)) {
         return [
-          "src/lib/payments/reembolsos.ts ya no exige que quien devuelve sea la casa.",
+          "src/lib/auth/devoluciones.ts ya no decide quién devuelve con las cuatro",
+          "condiciones: la casa (`alcance.tipo === \"casa\"`), o un alcance de",
+          "operadora CON `equipo`, con la facultad `devoluciones`, y sólo si la",
+          "operadora es de la casa (`propia === true`).",
           "",
-          "Rechazar sólo al operador deja pasar al equipo de numan (alcance",
-          "`equipo`), y los reembolsos son de lo que el equipo nunca puede (0070).",
-          "La guarda tiene que rechazar todo alcance que no sea `casa`.",
+          "Sin la primera, la casa deja de poder devolver. Sin las otras, devuelve",
+          "quien no debe: el equipo de numan (alcance `equipo`), la dueña de una",
+          "operadora externa, o su equipo. El dinero que se devuelve sale de la",
+          "cuenta de la casa.",
         ].join("\n");
+      }
+      for (const [f, nombre] of [[reembolsos, "src/lib/payments/reembolsos.ts"], [cambio, "src/lib/cancelacion/cambio-fecha-actions.ts"]]) {
+        const t = sinComentarios(readFileSync(f, "utf8"));
+        const actos = (t.match(/await quienDevuelve\(\)/g) ?? []).length;
+        const alcances = (t.match(/devuelveEnSalida\(auth/g) ?? []).length;
+        if (!actos || actos !== alcances || /alcanceActual\(|isCurrentUserAdmin\(/.test(t)) {
+          return [
+            `${nombre} ya no pasa cada acto por la puerta única de las devoluciones.`,
+            "",
+            "Cada acción empieza con `quienDevuelve()` (quién es y si puede) y",
+            "comprueba `devuelveEnSalida(auth, …)` (que la salida sea de las suyas):",
+            "el id viaja desde el navegador. Y ninguna decide por su cuenta con",
+            "`alcanceActual()` o `isCurrentUserAdmin()`: con dos reglas, una se",
+            "queda atrás.",
+          ].join("\n");
+        }
       }
       return null;
     },
