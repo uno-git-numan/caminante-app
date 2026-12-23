@@ -12,6 +12,20 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 4) · Sesión legal: el estándar ya trae el texto provisional; la facultad `devoluciones`
+
+- `DESLINDE-ESTANDAR-2026-11-19.md` cambiado (commit a8e2531): cláusula 15 y
+  sección «Datos personales» sin «se suprimen al concluir la salida».
+  Confírmame cuando las dos experiencias estén actualizadas en la base.
+- **Facultad `devoluciones` (0097):** no choca con D33 ni con el convenio.
+  Cuatro condiciones de legal: no paga bonificaciones (las transfiere Luis);
+  el documento de fuerza mayor es obligatorio también para el equipo y el
+  correo a la casa dice la causa elegida; no da acceso a la copia bloqueada
+  de datos de salud de D34; las pruebas del aviso las ve sólo quien tiene la
+  facultad y la casa.
+
+---
+
 ## 22 dic 2026 (noche, 3) · Sesión legal: tu plan de D35 va; texto provisional para la experiencia publicada
 
 **D35: construye como lo planteas.** Tres precisiones: (1) la huella que vale
