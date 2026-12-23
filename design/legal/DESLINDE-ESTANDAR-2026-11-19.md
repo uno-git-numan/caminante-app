@@ -6,6 +6,12 @@ archivo trae cuatro cosas: (1) la lista estándar, (2) las adicionales por
 actividad, (3) el marco del documento corregido y (4) lo que hay que corregir
 en lo ya publicado, que **no se toca sin que Luis lo apruebe**.
 
+**22 dic 2026 · Texto provisional (D34).** La cláusula 15 y la sección
+«Datos personales» ya no dicen que los datos de salud «se suprimen al
+concluir la salida»: el sistema todavía no los borra. Luis lo aprobó el 22
+dic en la sesión de código. El texto definitivo está en D34 y entra cuando
+el mecanismo esté construido.
+
 Los textos entre comillas angulares se transcriben tal cual. Voz: segunda
 persona. «El Organizador» es quien opera y vende la experiencia; el documento
 lo nombra en su encabezado (§3).
@@ -57,7 +63,7 @@ Todas son `obligatoria: true`, `origen: "casa"`, salvo las dos opcionales.
 | 12 | «Tratándose de daños patrimoniales, como pérdida, robo o deterioro de pertenencias, gastos de viaje o conexiones perdidas, la responsabilidad del Organizador y de Caminante se limita al monto que pagaste por esta experiencia. Este límite no aplica a daños a tu persona.» | |
 | 13 | Una de las dos variantes de abajo | Ver «Menores» |
 | 14 | «Tus datos personales los trata NUMAN HUB, S.A. de C.V. conforme a su Aviso de Privacidad, para gestionar tu participación, cuidar tu seguridad y contactar a quien señalaste en caso de emergencia. Puedes ejercer tus derechos en caminante@numanhub.com.» | LFPDPPP 2025, art. 15 |
-| 15 | «De manera específica y por separado, consientes que tus datos de salud (padecimientos, alergias, medicamentos y restricciones alimentarias) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia. Se suprimen al concluir la salida, salvo obligación legal de conservarlos.» | Dato sensible: consentimiento expreso (LFPDPPP 2025, art. 8) |
+| 15 | «De manera específica y por separado, consientes que tus datos de salud (padecimientos, alergias, medicamentos y restricciones alimentarias) se traten y se compartan con el Organizador y sus guías, con la única finalidad de cuidar tu seguridad durante la experiencia y atenderte en una emergencia.» | Dato sensible: consentimiento expreso (LFPDPPP 2025, art. 8) |
 | 16 | «Leíste y aceptas íntegramente esta Carta de Responsabilidad Compartida y Deslinde. Marcar la casilla y escribir tu nombre completo en el registro es tu firma y tiene plenos efectos legales como tu consentimiento.» | |
 
 **Opcionales** (`obligatoria: false`; el participante elige):
@@ -281,8 +287,7 @@ cambiando «Caminante y Numan» por «el Organizador, Caminante y Numan».
 > personales sensibles: el participante consiente de manera expresa que se
 > traten y se compartan con el Organizador y sus guías, con la única
 > finalidad de cuidar su seguridad durante la experiencia y atenderlo en una
-> emergencia, y se suprimen al concluir la salida, salvo obligación legal de
-> conservarlos. Los demás datos no se comparten con terceros, salvo los
+> emergencia. Los demás datos no se comparten con terceros, salvo los
 > estrictamente necesarios para operar la salida (transporte, alimentación,
 > hospedaje y aseguradora) o por requerimiento legal. Derechos de acceso,
 > rectificación, cancelación y oposición: caminante@numanhub.com.
