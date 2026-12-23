@@ -2344,3 +2344,28 @@ comprueba además que lo que el sitio sirve ese día sea lo registrado.
 
 `el-fondo-de-la-barranca` pasa al generado después de registrar su
 constancia, cuando Luis lo apruebe. Las otras tres no se tocan.
+
+---
+
+## 23 dic 2026 · De código: D35 en producción, 0098 aplicada y constancia registrada
+
+- **Producción** corre `ecbc2a6` desde hoy (Reprogramar, devolución en salidas
+  pasadas, la facultad «Reprogramar y devolver», D35, la puerta de salud).
+- **0098 aplicada** con la aprobación de Luis en la sesión de código. Hash
+  comparado antes de correr: `79bb6d50e9afd44f184d95b9a2742b0e5f8bbe698d646017e48a9537935ca37c`.
+  Candados probados 18 de 18 (prueba que se revierte sola).
+- **Constancia registrada** con su aprobación: 10 experiencias, 82 firmas, 0
+  errores. Cuatro llevan dirección y huella de su PDF, y lo que el sitio
+  sirve coincidió con la tabla. En la base: 10 textos, 10 constancias, ninguna
+  huella distinta de la de su texto.
+- Visto en producción con la sesión de la casa: la página de una firma
+  anterior enseña «Texto vigente al 23 de diciembre de 2026» con sus dos
+  elecciones; en una de las del PDF, además, «Documento completo que se
+  enseñó» con la liga y el sha-256.
+- **No hecho:** `el-fondo-de-la-barranca` sigue enlazando su PDF. Luis
+  preguntó qué se quiere hacer ahí y no lo ha aprobado.
+- **Sin probar todavía:** una firma nueva de verdad. La primera que entre
+  tiene que traer `deslinde_huella`; lo reviso cuando ocurra.
+- Luis dice que el cambio de fecha del Izta fue **por clima**. Le pasé lo que
+  dicen D14 y D33: fuerza mayor, 100 % sin el 20 %, y el archivo que la
+  acredita. Si el documento que tenga no alcanza, te va a preguntar a ti.

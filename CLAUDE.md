@@ -327,9 +327,10 @@ que mirar el deslinde de hoy, que pudo cambiar después.
   enseñan la constancia de su experiencia («Texto vigente al …»). Los rótulos
   son de legal y viven en `deslinde-frases.ts`; una prueba los compara con su
   decisión.
-- **La constancia se registra una vez** (82 firmas en 10 experiencias al 22
-  dic): `GET /caminante/api/admin/deslinde-constancias` cuenta, `POST`
-  escribe; sólo la casa, sin pantalla.
+- **La constancia se registró el 23 dic 2026**: 10 experiencias, 82 firmas,
+  cuatro con la huella de su PDF. `GET
+  /caminante/api/admin/deslinde-constancias` cuenta, `POST` escribe (una por
+  experiencia, no se repite); sólo la casa, sin pantalla.
 - **Tres experiencias publicadas conservan un PDF fijo como deslinde**
   (`recoleccion-de-hongos`, `ensenada-de-muertos`,
   `el-bosque-de-los-volcanes`; `/legal/deslinde-<slug>.pdf`): el PDF trae
