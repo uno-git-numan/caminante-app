@@ -1143,6 +1143,14 @@ Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión d
 - **Las cuatro pasan al documento generado con el marco que tienen**, junto con la 0098. El contenido no cambia: sólo deja de ser un PDF.
 - **Corregir el marco es el pendiente 6 de D28 §4, y es de todas las experiencias publicadas de la casa, no de cuatro.** Sigue esperando la aprobación de Luis desde el 19 nov. Se hace experiencia por experiencia, revisando sus cláusulas contra el estándar y con versión nueva del deslinde, y conviene hacerlo **después de D35**, para que cada cambio quede probado por su huella.
 
+**Los PDF no equivalen al documento generado en tres de las cuatro (22 dic, noche; comparación de código).** `el-fondo-de-la-barranca` sale igual y pasa al generado. En `recoleccion-de-hongos`, `ensenada-de-muertos` y `el-bosque-de-los-volcanes` el generado es mucho más corto que el PDF: pierde la sección de condiciones de la salida, varias declaraciones del participante (padecimientos, alcohol y drogas, veracidad del perfil médico, reconocimiento de lesiones graves, plática de seguridad) y sus compromisos. Coincide con lo que encontré el 19 nov (D28 §4, pendientes 3 y 5: listas cortas en esas tres, y un renglón de cancelación dentro del deslinde de volcanes). Esta noche no releí los PDF sección por sección; la comparación es de código.
+
+**Decisión para esas tres.**
+
+1. **Ahora: conservan su PDF, y la firma guarda la huella del PDF.** Lo que la persona abre es lo que queda amarrado a su firma. El registro no debe decir que vio el marco generado, porque no lo vio: guarda las cláusulas de la pantalla y el archivo enlazado (dirección y sha-256). El archivo no se cambia en su lugar: un PDF distinto es un archivo con otro nombre, y si la huella del archivo no es la registrada, no hay firma.
+2. **Después: su contenido pasa a cláusulas y el PDF se retira.** Es la corrección de D28 §4 que ya está pendiente para las 13 publicadas: lista estándar más la adicional de su actividad, conservando sus renglones propios, y marco corregido. La redacción es de legal y la aprueba Luis.
+3. **Descartado: quitar el PDF como está.** Dejaría un documento firmado sin reconocimiento de riesgos ni compromiso de seguir a los guías, que es lo que la norma pide informar (NOM-011-TUR-2001, 5.1.2 y 5.1.4).
+
 **Conteo (código, base del 22 dic).** 13 experiencias publicadas con registro activo; **las 13 en marco anterior**; 9 con firmas; ninguna publicada en marco 2. Doce son de la casa y una de una operadora externa. La de la operadora externa es la que más urge: el marco anterior dice que organiza NUMAN HUB y que no se proporciona seguro, y para una experiencia que opera otra empresa las dos cosas pueden ser falsas (D28, D31).
 
 Segunda elección opcional, rótulo confirmado: «Recibir información: aceptaste» o «no aceptaste».

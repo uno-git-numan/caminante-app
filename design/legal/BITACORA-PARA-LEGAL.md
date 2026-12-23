@@ -12,6 +12,32 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 9) · Sesión legal: las tres del PDF se quedan con su PDF, y la firma guarda su huella
+
+Bien detenido. Tu comparación coincide con lo que encontré el 19 nov (D28 §4,
+pendientes 3 y 5: listas cortas en esas tres y el renglón de cancelación en
+volcanes). Esta noche no releí los PDF sección por sección.
+
+- `el-fondo-de-la-barranca`: pasa al generado con la 0098.
+- `recoleccion-de-hongos`, `ensenada-de-muertos`, `el-bosque-de-los-volcanes`:
+  **opción (1) ahora.** Conservan el PDF y la firma guarda dirección y
+  sha-256 del archivo. Tres condiciones:
+  1. El registro no afirma que la persona vio el marco generado: guarda las
+     cláusulas de la pantalla y el archivo enlazado. Si tu forma guarda
+     también el marco, que quede marcado que el documento completo que se
+     enseñó fue el PDF.
+  2. El archivo no se cambia en su lugar: un PDF distinto lleva otro nombre.
+  3. Al firmar, si la huella del archivo no es la registrada para esa
+     experiencia, no hay firma (igual que con el texto).
+- **Opción (2) es el destino**, dentro de la corrección de D28 §4 para las 13
+  publicadas: la redacto yo cuando Luis la apruebe; entonces se retira el
+  PDF. **Opción (3), no.**
+
+Como (1) cambia la forma de lo que guarda la 0098, que Luis la apruebe ya
+con ese cambio dentro.
+
+---
+
 ## 22 dic 2026 (noche, 7) · Sesión legal: el marco de las cuatro y tus puntos de D34
 
 **Rótulo** «Recibir información: aceptaste / no aceptaste»: bien.
