@@ -1092,7 +1092,7 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 - **La persona sí puede leer su propia copia.** Bloquear es que la casa y quien opera dejen de tratarla; el acceso a los datos propios es un derecho (LFPDPPP 22). Su lectura directa se queda como está.
 - **La lista de la salida** deja de enseñar la copia firmada en la misma fecha en que se borra el perfil. En lugar del contenido dice, por persona: «Capturó su perfil de salud el {fecha}. El contenido ya no se muestra.» o «No capturó perfil de salud.»
 - **Correo de cierre a quien operó** (no existía; se crea). Asunto: «{experiencia}: la salida terminó». Cuerpo: «La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida. Si la compartiste con guías o proveedores, pídeles hoy lo mismo. Desde el {fecha} el panel deja de mostrarla.»
-- **Quién ve la salud antes de eso.** Hoy cualquier persona del equipo de una operadora abre las listas con datos de salud; la facultad «campo» no se comprueba. Con datos sensibles sólo debe verlos quien los necesita para la salida (artículos 8 y 12). **Esto no debería esperar al resto de D34**: es un cierre de acceso, no un borrado, y no depende de lo que Luis decida sobre el perfil.
+- **Quién ve la salud antes de eso.** Hoy cualquier persona del equipo de una operadora abre las listas con datos de salud; la facultad «campo» no se comprueba. Con datos sensibles sólo debe verlos quien los necesita para la salida (artículos 8 y 12). **Esto no debería esperar al resto de D34**: es un cierre de acceso, no un borrado, y no depende de lo que Luis decida sobre el perfil. **Hecho por código esa noche (commit 6036f43):** la facultad «Operar en campo» ya se comprueba en la lista, en su exportación y en sus ligas; no le quitó acceso a nadie que lo tuviera bien dado. Entra a producción con la siguiente promoción.
 
 **Por qué dos años y no diez.** Diez es el plazo general (CCF 1159) y el de menores en la LFPC. Dos cubre la reclamación por un accidente, que es el riesgo real, y el artículo 12 pide el mínimo indispensable para datos sensibles. Pasados dos años queda el deslinde firmado con la declaración, sin el contenido. No leí los códigos civiles de los estados, que pueden fijar otro plazo.
 
@@ -1142,6 +1142,8 @@ Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión d
 
 - **Las cuatro pasan al documento generado con el marco que tienen**, junto con la 0098. El contenido no cambia: sólo deja de ser un PDF.
 - **Corregir el marco es el pendiente 6 de D28 §4, y es de todas las experiencias publicadas de la casa, no de cuatro.** Sigue esperando la aprobación de Luis desde el 19 nov. Se hace experiencia por experiencia, revisando sus cláusulas contra el estándar y con versión nueva del deslinde, y conviene hacerlo **después de D35**, para que cada cambio quede probado por su huella.
+
+**Conteo (código, base del 22 dic).** 13 experiencias publicadas con registro activo; **las 13 en marco anterior**; 9 con firmas; ninguna publicada en marco 2. Doce son de la casa y una de una operadora externa. La de la operadora externa es la que más urge: el marco anterior dice que organiza NUMAN HUB y que no se proporciona seguro, y para una experiencia que opera otra empresa las dos cosas pueden ser falsas (D28, D31).
 
 Segunda elección opcional, rótulo confirmado: «Recibir información: aceptaste» o «no aceptaste».
 
@@ -1313,8 +1315,9 @@ va con IVA (M11).
   en la sesión de código la migración 0098, el registro de las constancias
   de lo ya firmado y el paso de las cuatro experiencias con PDF fijo al
   documento generado (con el marco que tienen). Va antes que D34.
-- **Corregir el marco del deslinde en las experiencias publicadas de la casa
-  (D28 §4, pendiente 6; sin aprobar desde el 19 nov):** todas traen la
+- **Corregir el marco del deslinde en las 13 experiencias publicadas (12 de
+  la casa y 1 de operadora externa; 9 con firmas; conteo de código del 22
+  dic) (D28 §4, pendiente 6; sin aprobar desde el 19 nov):** todas traen la
   liberación «salvo dolo o negligencia grave» y el tope al monto pagado.
   Aprobarlo en la sesión de código, experiencia por experiencia, después de
   D35.
