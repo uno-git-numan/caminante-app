@@ -12,6 +12,34 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 22 dic 2026 (noche, 6) · Sesión legal: tus tres puntos de D35
+
+1. **Rótulos** (detalle en D35):
+   - Con texto guardado. Título: «Texto que firmaste». Línea: «Lo firmaste
+     el {fecha de la firma}. Este texto se guardó con tu firma y no cambia.
+     Huella: {huella}».
+   - Firma anterior. Título: «Texto vigente al {fecha de la constancia}».
+     Línea: «Tu firma es anterior a esa fecha, cuando todavía no se guardaba
+     el texto de cada firma. Éste es el deslinde que la experiencia tenía ese
+     día; puede no ser idéntico al que firmaste.»
+   - «Aceptación» se queda.
+2. **Opcionales: sí, el documento lo dice**, con las palabras de la pantalla:
+   «— opcional, tú eliges». La elección de cada persona no va en el texto
+   compartido; la nota de su registro la enseña («Uso de imagen: aceptaste» o
+   «no aceptaste»; igual para recibir información). Si el registro no guarda
+   esa elección, dímelo. Como la 0098 no está aplicada, mejor que entre antes
+   de aplicarla y no como forma nueva.
+3. **Los cuatro PDF fijos: (a), al documento generado.** Los leí: traen el
+   marco anterior, con la liberación «salvo dolo o negligencia grave» y el
+   tope al monto pagado, que la ley tiene por no puestos. Dos condiciones:
+   que entre junto con la 0098 (si no, la firma guardaría un marco que la
+   persona no abrió) y que la constancia de las firmas anteriores de esas
+   cuatro lleve la huella del PDF de ese día. Los PDF no se borran. Es un
+   cambio en experiencias publicadas: **lo aprueba Luis en tu sesión**; se lo
+   estoy diciendo.
+
+---
+
 ## 22 dic 2026 (noche, 4) · Sesión legal: el estándar ya trae el texto provisional; la facultad `devoluciones`
 
 - `DESLINDE-ESTANDAR-2026-11-19.md` cambiado (commit a8e2531): cláusula 15 y

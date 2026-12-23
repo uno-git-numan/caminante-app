@@ -1121,6 +1121,15 @@ Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión d
 
 **Cómo se construye (plan de código del 22 dic, revisado).** Un solo armador del texto completo, el mismo que dibuja el documento; la pantalla manda la huella de lo que enseñó y el servidor no firma si el deslinde cambió mientras la persona leía; el texto se guarda por huella en una tabla que no se edita; la liga de cada registro enseña su texto y no el vivo. Precisiones de legal: la huella que vale es la que calcula el servidor sobre el texto que guarda; el texto guardado incluye la frase de aceptación de la casilla y **no** lleva datos del participante (así un texto sirve a todos los que lo firmaron); y la liga de un registro anterior enseña la constancia, diciendo de qué fecha es. Mensaje cuando el texto cambió: «El texto cambió mientras lo leías. Ésta es la versión vigente: léela y firma de nuevo.»
 
+**Construido (22 dic, noche; commit de código 4951d6a).** La migración 0098 no está aplicada: espera la aprobación de Luis en la sesión de código. Las constancias de lo ya firmado (82 firmas en 10 experiencias, conteo de código de ese día) se registran después, también con su aprobación. Tres cosas que código dejó a legal:
+
+1. **Lo que lee la persona al abrir su texto.**
+   - Firma con texto guardado. Título: «Texto que firmaste». Línea: «Lo firmaste el {fecha de la firma}. Este texto se guardó con tu firma y no cambia. Huella: {huella}».
+   - Firma anterior. Título: «Texto vigente al {fecha de la constancia}». Línea: «Tu firma es anterior a esa fecha, cuando todavía no se guardaba el texto de cada firma. Éste es el deslinde que la experiencia tenía ese día; puede no ser idéntico al que firmaste.»
+   - La sección final se llama «Aceptación».
+2. **Las cláusulas opcionales se marcan en el documento**, con las mismas palabras de la pantalla: «— opcional, tú eliges». Sin esa marca el texto guardado no dice que la persona podía negarse. La elección de cada quien no va en el texto compartido: la enseña la nota de su registro («Uso de imagen: aceptaste» o «no aceptaste»).
+3. **Cuatro experiencias publicadas enlazan un PDF fijo** en lugar del documento generado: `recoleccion-de-hongos`, `el-bosque-de-los-volcanes`, `ensenada-de-muertos` y `el-fondo-de-la-barranca`. Leí los cuatro PDF: traen el marco anterior, con las dos cláusulas que la ley tiene por no puestas (liberación «salvo dolo o negligencia grave» y tope de responsabilidad al monto pagado; LFPC 90 fracción II, hallazgo 6 del deslinde estándar) y «el Organizador NO proporciona seguro». **Pasan al documento generado, como las demás.** Es un cambio en lo que enseña una experiencia publicada: lo aprueba Luis en la sesión de código. Dos condiciones: que entre **junto con** la 0098, porque si no la firma guardaría un marco que la persona no abrió; y que la constancia de las firmas anteriores de esas cuatro incluya la huella del PDF de ese día. Los PDF no se borran: son lo que firmó quien firmó antes.
+
 **Sobre lo ya firmado.** Al firmar no le llega copia ni liga a la persona, y la liga de su espacio arma el documento con el deslinde de hoy. No hay apoyo adicional: vale sólo la constancia del punto 2.
 
 **Orden acordado.** Primero «Reprogramar» en producción (0095 y 0096), después D35, después D34.
@@ -1286,7 +1295,9 @@ va con IVA (M11).
 - ~~Quitar del deslinde la frase «se suprimen al concluir la salida» (D34,
   texto provisional).~~ Hecho el 22 dic: estándar y las dos experiencias.
 - **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
-  la migración cuando código la tenga. Va antes que D34.
+  en la sesión de código la migración 0098, el registro de las constancias
+  de lo ya firmado y el paso de las cuatro experiencias con PDF fijo al
+  documento generado. Va antes que D34.
 - ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
   0097 (dato de código).
 - **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el
