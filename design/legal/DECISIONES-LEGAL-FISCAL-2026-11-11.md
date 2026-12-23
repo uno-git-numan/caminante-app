@@ -1062,7 +1062,7 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 
 **Precisiones tras la construcción (22 dic, tarde; commit de código 6bcc07b).** Código construyó «Reprogramar» sobre esta decisión; la migración 0095 no ha corrido, así que nada está en uso. Lo que confirmé: la regla se llama `cambio-fecha`; el plazo de respuesta corre desde el **aviso escrito con las dos opciones**, no desde el WhatsApp; la devolución no sale sola, la confirma una persona de la casa **a más tardar el día hábil siguiente** (criterio); una petición de devolución se puede sustituir por un «sí voy» escrito mientras no se haya devuelto ni pagado la bonificación, añadiendo un renglón y sin editar el original; y sólo la casa reprograma hasta que el convenio nombre el caso. El PDF del deslinde no lleva la fecha de la salida; la fecha queda en el registro firmado, que no se toca.
 
-**Estado y quién puede hacerlo (22 dic, noche; datos de código).** Las migraciones 0095 y 0096 ya están aplicadas, con la aprobación de Luis en la sesión de código. Luis pidió además que una persona del equipo pueda reprogramar y devolver: es la facultad `devoluciones` (migración 0097), que sólo prende la casa, sólo vale para el equipo de una operadora de la casa y sobre sus salidas, y avisa a la casa por correo de cada acto. No choca con esta decisión ni con el convenio. Lo que legal pidió conservar: la bonificación la sigue transfiriendo Luis; el documento de fuerza mayor es obligatorio también para el equipo; y la facultad no da acceso a los datos de salud bloqueados de D34.
+**Estado y quién puede hacerlo (22 dic, noche; datos de código).** Las migraciones 0095 y 0096 ya están aplicadas, con la aprobación de Luis en la sesión de código. Luis pidió además que una persona del equipo pueda reprogramar y devolver: es la facultad `devoluciones` (migración 0097), que sólo prende la casa, sólo vale para el equipo de una operadora de la casa y sobre sus salidas, y avisa a la casa por correo de cada acto. No choca con esta decisión ni con el convenio. Lo que legal pidió conservar: la bonificación la sigue transfiriendo Luis; el documento de fuerza mayor es obligatorio también para el equipo; y la facultad no da acceso a los datos de salud bloqueados de D34. Código confirmó las cuatro condiciones (incluida que las pruebas del aviso las abre sólo quien tiene la facultad o la casa).
 
 ### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 
@@ -1101,7 +1101,7 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 
 Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión de código. Cuando D34 esté construida entran los textos definitivos de arriba.
 
-**Estado (22 dic, noche).** Según código, Luis lo aprobó en su sesión («Apruebo. Construye todo esto…»). El estándar ya trae el texto provisional (commit a8e2531). Falta que código confirme el cambio en las dos experiencias, que siguen sin firmas.
+**Estado (22 dic, noche).** Según código, Luis lo aprobó en su sesión («Apruebo. Construye todo esto…»). El estándar ya trae el texto provisional (commit a8e2531). Código confirmó esa noche que las dos experiencias ya están actualizadas en la base, las dos sin firmas (commits de código 652b2bd y 65e4d44). En una de ellas la frase tenía otra redacción y se quitó la oración entera. Ningún deslinde vigente promete ya el borrado.
 
 **Lo que Luis decide.** Con esta regla, quien regrese captura su perfil de salud otra vez. Guardarlo entre salidas sólo cabe con un consentimiento expreso y aparte («guardar mi perfil médico para mis próximas salidas», artículo 8). Mientras no exista, se borra.
 
@@ -1284,8 +1284,7 @@ va con IVA (M11).
   acumulado, con su conteo. Y decidir si se ofrece guardar el perfil de salud
   entre salidas con un consentimiento aparte.
 - ~~Quitar del deslinde la frase «se suprimen al concluir la salida» (D34,
-  texto provisional).~~ Aprobado el 22 dic en la sesión de código; el
-  estándar ya cambió, faltan las dos experiencias (código).
+  texto provisional).~~ Hecho el 22 dic: estándar y las dos experiencias.
 - **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
   la migración cuando código la tenga. Va antes que D34.
 - ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
