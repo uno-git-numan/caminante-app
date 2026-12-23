@@ -320,7 +320,8 @@ que mirar el deslinde de hoy, que pudo cambiar después.
 - **Migración 0098** (`deslinde_textos` por huella, append-only, con un CHECK
   que comprueba que la huella sea la del texto; `registrations.deslinde_huella`;
   `deslinde_constancias`). `lib/legal/deslinde-firmado.ts` es el lado servidor.
-  Sin la 0098 la firma entra como antes, sin huella.
+  **Aplicada el 23 dic 2026** (hash `79bb6d50…935ca37c`, candados 18/18):
+  desde ese día cada firma nueva guarda su texto.
 - **Cada firma abre su texto**: `/caminante/deslinde/<slug>?firma=<id del
   registro>` (Mi espacio → «Ver documento»). Sólo la abre su dueño o la casa:
   dice cuándo firmó y qué eligió en lo opcional. Las firmas anteriores a D35
