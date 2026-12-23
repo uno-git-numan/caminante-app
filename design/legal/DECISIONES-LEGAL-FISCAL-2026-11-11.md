@@ -1062,6 +1062,8 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 
 **Precisiones tras la construcción (22 dic, tarde; commit de código 6bcc07b).** Código construyó «Reprogramar» sobre esta decisión; la migración 0095 no ha corrido, así que nada está en uso. Lo que confirmé: la regla se llama `cambio-fecha`; el plazo de respuesta corre desde el **aviso escrito con las dos opciones**, no desde el WhatsApp; la devolución no sale sola, la confirma una persona de la casa **a más tardar el día hábil siguiente** (criterio); una petición de devolución se puede sustituir por un «sí voy» escrito mientras no se haya devuelto ni pagado la bonificación, añadiendo un renglón y sin editar el original; y sólo la casa reprograma hasta que el convenio nombre el caso. El PDF del deslinde no lleva la fecha de la salida; la fecha queda en el registro firmado, que no se toca.
 
+**Estado y quién puede hacerlo (22 dic, noche; datos de código).** Las migraciones 0095 y 0096 ya están aplicadas, con la aprobación de Luis en la sesión de código. Luis pidió además que una persona del equipo pueda reprogramar y devolver: es la facultad `devoluciones` (migración 0097), que sólo prende la casa, sólo vale para el equipo de una operadora de la casa y sobre sus salidas, y avisa a la casa por correo de cada acto. No choca con esta decisión ni con el convenio. Lo que legal pidió conservar: la bonificación la sigue transfiriendo Luis; el documento de fuerza mayor es obligatorio también para el equipo; y la facultad no da acceso a los datos de salud bloqueados de D34.
+
 ### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 
 **Corrección a mi primera redacción.** Escribí que todo participante firma que sus datos de salud «se suprimen al concluir la salida». **No es así.** Código revisó: esa frase entró al deslinde estándar el 23 nov, sólo la traen dos experiencias y ninguna tiene firmas. El deslinde con el que sí se ha firmado dice que los datos se tratan «únicamente para» gestionar la participación, cuidar la seguridad y contactar en emergencia; no promete borrar. La obligación existe, pero viene de la ley, y el texto nuevo se puede corregir antes de que alguien lo firme.
@@ -1098,6 +1100,8 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 - Sección «Datos personales», provisional: la frase de salud termina en «…y atenderlo en una emergencia.», sin «y se suprimen al concluir la salida, salvo obligación legal de conservarlos».
 
 Cambiar el deslinde de una experiencia publicada lo aprueba Luis en la sesión de código. Cuando D34 esté construida entran los textos definitivos de arriba.
+
+**Estado (22 dic, noche).** Según código, Luis lo aprobó en su sesión («Apruebo. Construye todo esto…»). El estándar ya trae el texto provisional (commit a8e2531). Falta que código confirme el cambio en las dos experiencias, que siguen sin firmas.
 
 **Lo que Luis decide.** Con esta regla, quien regrese captura su perfil de salud otra vez. Guardarlo entre salidas sólo cabe con un consentimiento expreso y aparte («guardar mi perfil médico para mis próximas salidas», artículo 8). Mientras no exista, se borra.
 
@@ -1279,13 +1283,13 @@ va con IVA (M11).
   bloqueo de la copia firmada por dos años y el borrado único de lo
   acumulado, con su conteo. Y decidir si se ofrece guardar el perfil de salud
   entre salidas con un consentimiento aparte.
-- **Quitar del deslinde la frase «se suprimen al concluir la salida» (D34,
-  texto provisional):** aprobarlo en la sesión de código; una de las dos
-  experiencias que la traen está publicada.
+- ~~Quitar del deslinde la frase «se suprimen al concluir la salida» (D34,
+  texto provisional).~~ Aprobado el 22 dic en la sesión de código; el
+  estándar ya cambió, faltan las dos experiencias (código).
 - **Que cada registro guarde el texto que se firmó (D35, 22 dic):** aprobar
   la migración cuando código la tenga. Va antes que D34.
-- **Aprobar la migración 0095** en la sesión de código: sin ella
-  «Reprogramar» no está en uso.
+- ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
+  0097 (dato de código).
 - **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el
   motivo del cambio, la fecha nueva y el día en que se avisó por WhatsApp;
   devolver el 100 % a quien lo pidió; si el motivo fue atribuible a la
