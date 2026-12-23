@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { puedeEditarSlot } from "@/lib/auth/alcance";
+import { veSalud } from "@/lib/auth/salud";
 import { fetchRoster } from "@/lib/admin/queries";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export async function GET(
   // Tiene que llevar exactamente la misma guarda que la pantalla, o sería la
   // puerta de atrás de la pantalla más sensible del panel.
   const { slotId } = await params;
-  if (!(await puedeEditarSlot(slotId))) {
+  if (!(await puedeEditarSlot(slotId)) || !(await veSalud())) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   if (!/^[0-9a-fA-F-]{36}$/.test(slotId)) {

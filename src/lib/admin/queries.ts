@@ -8,6 +8,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sombreroPuesto } from "@/lib/auth/sombrero";
 import { alcanceActual, esOperador } from "@/lib/auth/alcance";
+import { veSalud } from "@/lib/auth/salud";
 import { HOLDING_STATUSES } from "@/lib/experiences/availability";
 import type { Experience } from "@/lib/experiences/types";
 // Los formateadores puros viven en ./formato y NO se re-exportan desde aquí:
@@ -1274,6 +1275,10 @@ function adicionalDe(notes: string | null | undefined): string | null {
 }
 
 export async function fetchRoster(slotId: string): Promise<Roster | null> {
+  // QUIÉN: sólo quien puede ver salud (`lib/auth/salud.ts`). El equipo de una
+  // operadora necesita la facultad «Operar en campo»; hasta el 22 dic 2026 no
+  // se comprobaba y cualquiera de su equipo abría esta lista.
+  if (!(await veSalud())) return null;
   const sb = createSupabaseAdminClient();
   const { data: slot } = await sb
     .from("experience_slots")

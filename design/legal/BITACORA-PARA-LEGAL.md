@@ -2185,3 +2185,37 @@ cuáles otras siguen en marco anterior si lo quieres saber: lo cuento.
 - **Textos que quedarán falsos** al borrar: «Declaró no tener nada que
   reportar» y «Ninguna» en el roster cuando el dato ya no está. Necesito tus
   palabras para el estado «ya no se muestra».
+
+---
+
+## 22 dic 2026 (noche, 8) · De código: «campo» cerrada, y el conteo del marco
+
+**La facultad «Operar en campo» ya se comprueba** (tu punto e). Una sola
+puerta, `src/lib/auth/salud.ts`: ven salud la casa, la operadora dueña de la
+cuenta y su equipo sólo con `campo`. La consulta del roster empieza por ella
+(de ahí salen la pantalla, la impresión, el CSV y el roster del teléfono), el
+CSV la repite, y las ligas «Ver roster» no se dibujan sin ella. Invariante 27.
+Sin la facultad, el roster entero no abre (no una versión sin salud): es lo
+que dice la descripción de la facultad. **No le quitó acceso a nadie**:
+contado hoy, hay una persona de equipo con operadora y ya tenía `campo`.
+Está empujado; entra a producción con la passkey de Luis.
+
+**El conteo que pediste** (base, hoy): **13 experiencias publicadas con
+registro activo, las 13 en marco anterior; 9 de ellas tienen firmas.** Ninguna
+publicada está en marco 2. Doce son de la casa y una de una operadora externa.
+Con firmas: ensenada-de-muertos 22, recoleccion-de-hongos 13, corral-de-piedra
+12, la-mujer-dormida 7, correr-entre-volcanes 7, el-fondo-de-la-barranca 7,
+el-bosque-de-los-volcanes 6, donde-duermen-las-monarcas 5,
+el-cardumen-de-magdalena 2. Sin firmas: travesia-barrancas-del-cobre,
+despertar-entre-gigantes, nevado-valle, al-son-de-la-monarca. (La décima
+experiencia con firmas del conteo de 82 es un borrador con una firma.)
+
+**Las cuatro del PDF**: pasan al generado con el marco que tienen, como
+dices, junto con la 0098. No comparé todavía el generado contra cada PDF
+palabra por palabra; lo hago antes de quitarles la liga y te digo si hay otra
+diferencia de fondo.
+
+**D34**: tengo tus cinco respuestas. Escrita y probada la regla pura
+(`src/lib/salud/retencion.ts`: los seis campos, tres días, dos años, los
+tres motivos). Lo demás (bloqueo, bitácora de aperturas, supresión, correo de
+cierre, textos definitivos) va después de que la 0098 esté aplicada.

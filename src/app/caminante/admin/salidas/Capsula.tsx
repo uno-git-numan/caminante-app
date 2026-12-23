@@ -570,7 +570,7 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
  * equipo de una operadora de la casa con la facultad `devoluciones`
  * (`lib/auth/devoluciones.ts`). El servidor lo vuelve a comprobar en cada acto.
  */
-export default function Capsula({ s, sitio, devuelve = false }: { s: Salida; sitio: string; devuelve?: boolean }) {
+export default function Capsula({ s, sitio, devuelve = false, veRoster = false }: { s: Salida; sitio: string; devuelve?: boolean; veRoster?: boolean }) {
   const [abierta, setAbierta] = useState(false);
   const [editando, setEditando] = useState(false);
   const [cobrando, setCobrando] = useState(false);
@@ -860,9 +860,11 @@ export default function Capsula({ s, sitio, devuelve = false }: { s: Salida; sit
                 {prueba ? (
                   <span className="mut" style={{ fontSize: 12.5 }}>{prueba}</span>
                 ) : null}
-                <a href={`/caminante/admin/roster/${s.id}`} className="btn btn-ghost">
-                  Ver roster
-                </a>
+                {veRoster ? (
+                  <a href={`/caminante/admin/roster/${s.id}`} className="btn btn-ghost">
+                    Ver roster
+                  </a>
+                ) : null}
                 {/* DEVOLVER TAMBIÉN DESPUÉS DE LA FECHA (Luis, 22 dic 2026). Lo que
                     se debe no deja de deberse porque pasó el calendario: la
                     salida del Izta del 28 nov cambió de fecha por fuera de la
@@ -929,9 +931,11 @@ export default function Capsula({ s, sitio, devuelve = false }: { s: Salida; sit
               {/* D3 · la salida privada trae su espacio del grupo debajo del roster. */}
               {s.grupo ? <SuEspacio g={s.grupo} abrir /> : null}
               <div className="salfoot">
-                <a href={`/caminante/admin/roster/${s.id}`} className="btn btn-ghost">
-                  Ver roster
-                </a>
+                {veRoster ? (
+                  <a href={`/caminante/admin/roster/${s.id}`} className="btn btn-ghost">
+                    Ver roster
+                  </a>
+                ) : null}
                 {/* Cerrar deja de VENDER, no borra: la fecha, sus reservas y su
                     roster siguen enteros. Vive aquí y ya no en la ficha de la
                     experiencia, para que todo lo que le pasa a una salida pase

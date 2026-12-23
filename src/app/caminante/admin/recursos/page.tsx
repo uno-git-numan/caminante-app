@@ -25,6 +25,7 @@ import { fetchExperienciasConSalidas } from "@/lib/admin/transferencias";
 import Encabezado from "./Encabezado";
 import PagoManualForm from "./PagoManualForm";
 import { Egresos, Ingresos } from "./Secciones";
+import { veSalud } from "@/lib/auth/salud";
 
 export const dynamic = "force-dynamic";
 
@@ -181,6 +182,7 @@ function Cascada({ s }: { s: SalidaRentabilidad }) {
 }
 
 export default async function RentabilidadPage() {
+  const veRoster = await veSalud();
   const [salidas, dinero, experiencias] = await Promise.all([
     fetchRentabilidad(),
     fetchDinero(),
@@ -370,9 +372,11 @@ export default async function RentabilidadPage() {
                           <Fila s={s} />
                         </summary>
                         <div className="drawer">
-                          <Link className="btn btn-glass btn-sm" href={`/caminante/admin/roster/${s.slotId}`}>
-                            Ver el roster de esta salida <span className="arw">↗</span>
-                          </Link>
+                          {veRoster ? (
+                            <Link className="btn btn-glass btn-sm" href={`/caminante/admin/roster/${s.slotId}`}>
+                              Ver el roster de esta salida <span className="arw">↗</span>
+                            </Link>
+                          ) : null}
                           <Cascada s={s} />
                         </div>
                       </details>
@@ -390,7 +394,7 @@ export default async function RentabilidadPage() {
           </div>
         </section>
 
-        <Ingresos salidas={salidas} payouts={dinero.payouts} huerfanos={dinero.huerfanos} />
+        <Ingresos salidas={salidas} payouts={dinero.payouts} huerfanos={dinero.huerfanos} veRoster={veRoster} />
         <Egresos salidas={salidas} />
       </div>
     </>

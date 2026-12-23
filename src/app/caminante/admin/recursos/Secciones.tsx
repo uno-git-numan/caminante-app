@@ -50,7 +50,10 @@ export function Ingresos({
   salidas,
   payouts,
   huerfanos,
+  veRoster,
 }: {
+  /** Quien mira puede abrir el roster, que trae salud (`lib/auth/salud.ts`). */
+  veRoster: boolean;
   salidas: SalidaRentabilidad[];
   payouts: PayoutOperador[];
   huerfanos: LedgerLinea[];
@@ -95,9 +98,11 @@ export function Ingresos({
                       <span className="chev2">▼</span>
                     </summary>
                     <div className="drawer">
-                      <Link className="btn btn-glass btn-sm" href={`/caminante/admin/roster/${s.slotId}`}>
-                        Ver el roster de esta salida <span className="arw">↗</span>
-                      </Link>
+                      {veRoster ? (
+                        <Link className="btn btn-glass btn-sm" href={`/caminante/admin/roster/${s.slotId}`}>
+                          Ver el roster de esta salida <span className="arw">↗</span>
+                        </Link>
+                      ) : null}
                       <div className="cascade">
                         <details>
                           <summary className="crow">

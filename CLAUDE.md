@@ -156,7 +156,7 @@ Luego **promover desde la UI de Vercel** (menú «…» → Promote to Productio
 
 ## Verificar
 
-`npm run verificar` corre el guardián de invariantes (8 reglas, cada una nacida de
+`npm run verificar` corre el guardián de invariantes (27 reglas, cada una nacida de
 un incidente). Corre solo en cada `prebuild` y **tumba el deploy** si se rompe una.
 
 Preferencia de verificación: **build de Vercel** (aislado y fiel) > `tsc` local en
@@ -459,6 +459,16 @@ transfiere, el pago congela `vendedor_id`. **Rendimiento** (27 sep): pestaña
 dentro de Equipo sólo para uno@numanhub.com; comisiones DERIVADAS (10% numan
 por tramo del libro, 3% Caminante por grupo cerrado); lo sin dato sale «sin
 registro», nunca $0. Ver `.claude/rules/auth-sesion.md`.
+
+⚠️ **La facultad «Operar en campo» SÍ se comprueba desde el 22 dic 2026**
+(legal, D34 punto e). Decía dar «los rosters completos, con los datos médicos»
+y nadie la miraba: cualquier persona del equipo de una operadora abría la
+lista con salud. Una sola puerta, `lib/auth/salud.ts` (`alcanceVeSalud`): la
+casa, la operadora dueña de la cuenta, o su equipo con `campo`. `fetchRoster`
+empieza por ella (de ahí salen pantalla, impresión, CSV y panel-app) y las
+ligas «Ver roster» no se dibujan sin ella (invariante 27). El día del cierre
+no le quitó acceso a nadie: la única persona de equipo con operadora ya la
+tenía.
 
 ## El panel de la PLATAFORMA (28 ago 2026)
 

@@ -32,6 +32,7 @@ import { codigosPorSalida, type CodigoDescuento } from "@/lib/descuentos/codigos
 import { experienceTitle, operadoraQueMiro } from "@/lib/admin/queries";
 import { alcanceActual } from "@/lib/auth/alcance";
 import { alcanceDevuelve } from "@/lib/auth/devoluciones";
+import { alcanceVeSalud } from "@/lib/auth/salud";
 import { baseDelCaso, type BaseDelCaso } from "@/lib/cancelacion/politica";
 import { clausulaDeSalida, pisoDeConfirmacion, puedeCancelarPorCupo } from "@/lib/cancelacion/cupo-minimo";
 import { ESTADOS_PAGADOS } from "@/lib/cancelacion/cupo-servidor";
@@ -256,6 +257,8 @@ export type LineaDeSalidas = {
    * reembolsos y el cambio de fecha.
    */
   devuelve: boolean;
+  /** Quien mira puede abrir el roster, que trae salud (`lib/auth/salud.ts`). */
+  veRoster: boolean;
 };
 
 /** Días calendario entre hoy y una fecha, en CDMX. Negativo = ya pasó. */
@@ -323,6 +326,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
   // abre los cobros vivos, «Reembolsar o cancelar» y «Reprogramar». Las listas
   // ya vienen recortadas a la operadora del sombrero: ve el dinero de lo suyo.
   const devuelve = esCasa || (await alcanceDevuelve(await alcanceActual()));
+  const veRoster = alcanceVeSalud(await alcanceActual());
   // La cláusula de cupo mínimo (0093). Consulta aparte y tolerante: si las
   // columnas no existen todavía, Salidas se dibuja igual y sin el bloque.
   const { data: clausRaw, error: errClaus } = await sb
@@ -750,6 +754,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
     },
     esCasa,
     devuelve,
+    veRoster,
   };
 }
 

@@ -842,6 +842,44 @@ const REGLAS = [
     },
   },
 
+  // ── 27 · El roster trae salud: lo abre sólo quien puede verla ─────────────
+  {
+    nombre: "El roster y su CSV pasan por la puerta de salud",
+    comprueba() {
+      // La facultad «Operar en campo» decía desde el 26 sep 2026 que daba «los
+      // rosters completos, con los datos médicos», pero nadie la comprobaba:
+      // hasta el 22 dic cualquier persona del equipo de una operadora abría la
+      // lista con alergias y padecimientos de esa operadora. La pantalla se
+      // veía normal; lo que faltaba era la puerta (legal, D34 punto e).
+      const puerta = join(raiz, "src/lib/auth/salud.ts");
+      const consulta = join(raiz, "src/lib/admin/queries.ts");
+      const csv = join(raiz, "src/app/caminante/admin/roster/[slotId]/csv/route.ts");
+      for (const f of [puerta, consulta, csv]) {
+        if (!existsSync(f)) return `No encontré ${f}. Si se movió, este guardián tiene que apuntar a su nueva casa.`;
+      }
+      const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+      const p = sinComentarios(readFileSync(puerta, "utf8"));
+      if (!/a\.tipo === "operador"\) return !a\.equipo \|\| tieneFacultad\(a\.equipo, "campo"\)/.test(p)) {
+        return "src/lib/auth/salud.ts ya no exige la facultad `campo` al equipo de una operadora para ver salud.";
+      }
+      const q = sinComentarios(readFileSync(consulta, "utf8"));
+      const cuerpo = q.slice(q.indexOf("export async function fetchRoster("));
+      if (!/^export async function fetchRoster\([^)]*\)[^{]*\{\s*if \(!\(await veSalud\(\)\)\) return null;/.test(cuerpo)) {
+        return [
+          "`fetchRoster` (src/lib/admin/queries.ts) ya no empieza por `if (!(await veSalud())) return null;`.",
+          "",
+          "De esa consulta salen la pantalla del roster, su impresión, el CSV y el",
+          "roster del panel-app. Sin esa línea, cualquier persona del equipo de una",
+          "operadora vuelve a leer los datos médicos sin la facultad «Operar en campo».",
+        ].join("\n");
+      }
+      if (!/veSalud\(\)/.test(sinComentarios(readFileSync(csv, "utf8")))) {
+        return "El CSV del roster ya no comprueba `veSalud()`: es la puerta de atrás de la pantalla más sensible del panel.";
+      }
+      return null;
+    },
+  },
+
   // ── 26 · El dinero de la casa no depende del sombrero ──────────────────────
   {
     nombre: "Devolver dinero se decide por quién soy, no por lo que miro",
