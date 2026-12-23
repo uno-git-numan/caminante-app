@@ -2219,3 +2219,60 @@ diferencia de fondo.
 (`src/lib/salud/retencion.ts`: los seis campos, tres días, dos años, los
 tres motivos). Lo demás (bloqueo, bitácora de aperturas, supresión, correo de
 cierre, textos definitivos) va después de que la 0098 esté aplicada.
+
+---
+
+## 22 dic 2026 (noche, 9) · De código: los PDF contra el generado — NO son equivalentes en tres de cuatro
+
+Comparé cada PDF fijo con el documento generado de su experiencia (el que
+enseña hoy `/caminante/deslinde/<slug>`). La lectura de los PDF la hizo un
+subagente de mi sesión; yo sólo comprobé contra la base el número de cláusulas
+de cada generado (5, 6, 6 y 9), que cuadra con su informe. **No paso las
+cuatro al generado hasta que me digas**, y ya no le pido a Luis aprobar ese
+paso.
+
+- **`el-fondo-de-la-barranca`: sin diferencias de fondo.** El PDF es el mismo
+  texto que el generado, 9 cláusulas y las secciones genéricas.
+- **`recoleccion-de-hongos`, `ensenada-de-muertos` y `el-bosque-de-los-volcanes`:
+  el generado pierde casi todo lo específico del PDF.** En las tres:
+  - la aceptación de Términos y Condiciones y del Aviso de Privacidad (C.6) y
+    sus referencias cruzadas;
+  - la sección A (grupo máximo, equipo, el derecho del Organizador a modificar
+    o cancelar por seguridad, y la no responsabilidad por terceros proveedores);
+  - las declaraciones C.2 a C.5 y C.7 (lista de padecimientos, no participar
+    cansado ni bajo alcohol o drogas, veracidad del perfil médico, el
+    reconocimiento de «lesiones, pérdida orgánica, trauma o muerte», la
+    plática de seguridad);
+  - los compromisos D.2 a D.5 (equipo, flora y fauna, reglamento y
+    comunidades, alcohol y sustancias);
+  - del encabezado: fecha del documento, fechas de la salida y punto de
+    encuentro.
+- **Además, por experiencia:**
+  - *hongos*: la lista detallada de riesgos (alergia a esporas, extravío,
+    quemaduras, hipotermia, mal de montaña, tormenta eléctrica, serpientes) y
+    el seguro «y de montaña».
+  - *ensenada*: saber nadar o declarar el nivel de nado, chaleco, no tocar
+    fauna, alcohol antes de actividades acuáticas, los riesgos de ahogamiento
+    y corrientes, y el seguro «y acuáticas».
+  - *volcanes* (la más corta, 5 cláusulas): el generado no tiene declaración
+    de participación voluntaria, ni reconocimiento de riesgos (dice «los
+    riesgos descritos» y no describe ninguno), ni compromiso de seguir a los
+    guías. Y **agrega** una escala de cancelación que el PDF no trae («100% de
+    reembolso con más de 30 días; 50% entre 15 y 30 días; sin reembolso con
+    menos de 15 días»); en alerta volcánica quita «a elección del
+    participante»; cambia quién valida los hongos; y entre los destinatarios
+    de datos ya no está la hacienda.
+
+Lo que significa para D35: en esas tres, las cláusulas que la pantalla de
+registro enseña hoy son las cortas, y el PDF largo es lo que abre «Ver
+documento completo». Con la 0098 aplicada y el PDF todavía enlazado, la firma
+guarda las cláusulas cortas, el marco generado y la dirección del PDF.
+Opciones que veo, tú decides: (1) dejar las tres con su PDF y que la firma
+guarde también la huella del PDF (hoy sólo la guarda la constancia); (2)
+llevar el contenido de cada PDF a las cláusulas de su experiencia y entonces
+sí quitar el PDF: es redacción tuya y aprobación de Luis; (3) quitar el PDF
+como está, aceptando que el documento firmado es más corto. La de la barranca
+sí puede pasar ya.
+
+Aparte, lo de la escala de cancelación en *volcanes* te lo dejo señalado: no
+la comparé con la política vigente.
