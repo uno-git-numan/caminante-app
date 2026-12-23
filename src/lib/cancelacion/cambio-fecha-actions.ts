@@ -255,7 +255,7 @@ export async function reprogramarSalida(
     auth,
     slot.id,
     "reprogramacion",
-    `Fecha nueva: ${i.inicio}${i.fin && i.fin !== i.inicio ? ` a ${i.fin}` : ""}. Causa: ${i.causa.tipo}. ${reservas.length} reserva${reservas.length === 1 ? "" : "s"} pagada${reservas.length === 1 ? "" : "s"} con aviso.`,
+    `Fecha nueva: ${i.inicio}${i.fin && i.fin !== i.inicio ? ` a ${i.fin}` : ""}. Causa: ${i.causa.tipo === "fuerza-mayor" ? `fuerza mayor (${i.causa.clase})` : i.causa.tipo}. ${reservas.length} reserva${reservas.length === 1 ? "" : "s"} pagada${reservas.length === 1 ? "" : "s"} con aviso.`,
   );
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reservas: reservas.length, ...envio, responderHasta };

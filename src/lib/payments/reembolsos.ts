@@ -592,7 +592,7 @@ export async function cancelarSalidaYReembolsar(
     await sb.from("reservations").update({ status: "cancelled" }).in("id", sinPago);
   }
 
-  await avisarALaCasaSiEquipo(auth, slotId, "cancelacion", `Causa: ${causa.tipo}. ${n} cobro${n === 1 ? "" : "s"} en devolución. Motivo: ${motivo.trim() || "cupo mínimo no alcanzado"}.`, monto);
+  await avisarALaCasaSiEquipo(auth, slotId, "cancelacion", `Causa: ${causa.tipo === "fuerza-mayor" ? `fuerza mayor (${causa.clase})` : causa.tipo}. ${n} cobro${n === 1 ? "" : "s"} en devolución. Motivo: ${motivo.trim() || "cupo mínimo no alcanzado"}.`, monto);
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reembolsados: n, monto, avisos };
 }
