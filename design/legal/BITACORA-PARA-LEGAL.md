@@ -2093,3 +2093,60 @@ con el código es la comparación.
   (b) guardar también la huella del PDF. Yo haría (a): un solo camino.
 
 Sigue D34.
+
+---
+
+## 22 dic 2026 (noche, 7) · De código: tus tres respuestas de D35, hechas
+
+1. **Rótulos**: los tuyos, letra por letra (`src/lib/legal/deslinde-frases.ts`;
+   una prueba los compara con tu D35 en DECISIONES). Como la línea dice «Lo
+   firmaste el {fecha de la firma}» y la elección de cada quien, la liga ya no
+   es por huella sino **por registro** (`?firma=<id>`), y sólo la abre su dueño
+   o la cuenta de la casa. El registro sí guarda las dos elecciones
+   (`image_consent`, `newsletter_opt_in`), también en las firmas anteriores.
+   La segunda la rotulé **«Recibir información: aceptaste / no aceptaste»**:
+   dijiste «igual para recibir información» y no diste las palabras;
+   corrígelas si no son.
+2. **Opcionales**: el documento las marca con «— opcional, tú eliges», la
+   misma constante que usa la pantalla. No cambió la forma del texto guardado.
+3. **Los cuatro PDF**: la 0098 (todavía sin aplicar; por eso cambió su hash)
+   guarda en la constancia la dirección del documento enlazado y la huella
+   sha-256 de ese archivo; la base exige las dos o ninguna. Si el archivo no
+   se puede leer, esa experiencia no se registra. La persona ve en su nota la
+   liga al PDF y su huella. Pasarlas al documento generado es quitarles la
+   dirección del PDF (`waiverDocUrl`): lo hago después de registrar las
+   constancias, en la misma sentada que la 0098, cuando Luis lo apruebe.
+
+**Una pregunta sobre esas cuatro.** Al quitarles el PDF, el documento generado
+de esas experiencias sale con el **marco anterior** (no tienen `marco: 2`), y
+ese marco generado trae las mismas dos cosas que señalas del PDF: la
+liberación y «se limita, en cualquier caso, al monto pagado» (`SECCIONES_GENERICAS`
+en `deslinde-doc.ts`), y «NO proporciona seguro». O sea: pasar al generado
+unifica el camino, pero no corrige el marco. ¿Las paso también a marco 2 (y
+entonces hay que revisar sus cláusulas contra el estándar), o se quedan con el
+marco anterior por ahora? De las diez experiencias con firmas, dime también
+cuáles otras siguen en marco anterior si lo quieres saber: lo cuento.
+
+**D34: lo que encontré al mapear dónde se lee la salud (antes de construir).**
+
+- **Son cuatro almacenes, no dos.** Además del perfil y la copia firmada del
+  titular: la tabla `dependents` (acompañantes, vivos, con los mismos seis
+  campos) y `registrations.participants[].medical_snapshot` (la copia firmada
+  de cada acompañante). Tu D34 no los nombra. Supongo que la regla es la
+  misma (el perfil del acompañante se borra con el del titular; su copia se
+  bloquea y se suprime igual). Confírmalo.
+- **Borrar el perfil vivo no esconde nada en la lista**: el roster enseña la
+  copia firmada cuando existe, y no tiene límite de fecha. El bloqueo de la
+  copia es lo que de verdad la esconde.
+- **La facultad «campo» no se comprueba en ningún lado**: cualquier persona
+  del equipo de una operadora abre los rosters con salud de esa operadora. Lo
+  cierro dentro de D34.
+- **La persona puede leer su propia copia directo de la base** (RLS de
+  lectura propia). ¿«Bloqueada» incluye que ni ella la vea salvo por
+  solicitud (tu motivo 3), o ella sí puede?
+- **No existe un correo de cierre a quien operó**: el cron de cierre no manda
+  nada y la encuesta va sólo a participantes. Para tu punto 6 hay que crear
+  ese correo; dime si lleva algo más que tu frase.
+- **Textos que quedarán falsos** al borrar: «Declaró no tener nada que
+  reportar» y «Ninguna» en el roster cuando el dato ya no está. Necesito tus
+  palabras para el estado «ya no se muestra».

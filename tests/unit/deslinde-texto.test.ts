@@ -7,9 +7,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Experience } from "@/lib/experiences/types";
-import { huellaDe, vigenteDe } from "@/lib/legal/deslinde-firmado";
+import { huellaDe, huellaDeBytes, vigenteDe } from "@/lib/legal/deslinde-firmado";
+import { MARCA_OPCIONAL, NOTA_CONSTANCIA, NOTA_FIRMADO, TITULO_ACEPTACION, eleccionesDe } from "@/lib/legal/deslinde-frases";
 import {
   ES_HUELLA,
+  ES_UUID,
   FRASE_ACEPTACION,
   FRASE_FIRMA,
   MENSAJE_TEXTO_CAMBIO,
@@ -127,11 +129,61 @@ describe("lo guardado se vuelve a leer", () => {
 
 describe("la liga de cada firma", () => {
   const h = "a".repeat(64);
-  it("su propio texto si lo guardó; la constancia si es anterior; si no, lo que había", () => {
-    expect(ligaDeFirma({ slug: "x", huella: h, constancia: "b".repeat(64), guardada: "/viejo" })).toBe(`/caminante/deslinde/x?texto=${h}`);
-    expect(ligaDeFirma({ slug: "x", huella: null, constancia: h, guardada: "/viejo" })).toBe(`/caminante/deslinde/x?constancia=${h}`);
-    expect(ligaDeFirma({ slug: "x", huella: null, constancia: null, guardada: "/viejo" })).toBe("/viejo");
-    expect(ligaDeFirma({ slug: null, huella: h, constancia: null, guardada: null })).toBeNull();
+  const id = "11111111-2222-4333-8444-555555555555";
+  it("la del REGISTRO si guardó su texto o su experiencia tiene constancia; si no, lo que había", () => {
+    expect(ligaDeFirma({ slug: "x", registroId: id, huella: h, constancia: null, guardada: "/viejo" })).toBe(`/caminante/deslinde/x?firma=${id}`);
+    expect(ligaDeFirma({ slug: "x", registroId: id, huella: null, constancia: h, guardada: "/viejo" })).toBe(`/caminante/deslinde/x?firma=${id}`);
+    expect(ligaDeFirma({ slug: "x", registroId: id, huella: null, constancia: null, guardada: "/viejo" })).toBe("/viejo");
+    expect(ligaDeFirma({ slug: null, registroId: id, huella: h, constancia: null, guardada: null })).toBeNull();
+    expect(ES_UUID.test(id)).toBe(true);
+    expect(ES_UUID.test(`${id}'`)).toBe(false);
+  });
+  it("la página de una firma sólo la abre su dueño o la casa, y pide sesión", () => {
+    const s = leer("src/app/caminante/deslinde/[slug]/page.tsx");
+    expect(s).toContain("if (!esSuya && !(await isCurrentUserAdmin())) notFound();");
+    expect(s).toContain('if (!user) redirect("/caminante/perfil");');
+    expect(s).toContain("reg.experience_id !== quien.experienceId");
+  });
+});
+
+describe("lo que lee la persona al abrir su texto (palabras de legal)", () => {
+  const decisiones = leer("design/legal/DECISIONES-LEGAL-FISCAL-2026-11-11.md").replace(/\s+/g, " ");
+  it("los rótulos son los de la decisión D35, letra por letra", () => {
+    expect(decisiones).toContain(`«${NOTA_FIRMADO.titulo}»`);
+    expect(decisiones).toContain(`«${NOTA_FIRMADO.linea("{fecha de la firma}", "{huella}")}»`);
+    expect(decisiones).toContain(`«${NOTA_CONSTANCIA.titulo("{fecha de la constancia}")}»`);
+    expect(decisiones).toContain(`«${NOTA_CONSTANCIA.linea}»`);
+    expect(decisiones).toContain(`«${TITULO_ACEPTACION}»`);
+    expect(decisiones).toContain(`«${MARCA_OPCIONAL}»`);
+  });
+  it("la elección de cada quien se dice en su nota, no en el texto compartido", () => {
+    expect(eleccionesDe({ imagen: true, informacion: false })).toEqual(["Uso de imagen: aceptaste", "Recibir información: no aceptaste"]);
+    expect(decisiones).toContain("«Uso de imagen: aceptaste»");
+  });
+  it("el documento marca las opcionales con las mismas palabras que la pantalla", () => {
+    expect(leer("src/app/caminante/deslinde/[slug]/page.tsx")).toContain("c.opcional ? ` ${MARCA_OPCIONAL}` : \"\"");
+    for (const f of ["src/app/caminante/registro/[slug]/RegistrationForm.tsx", "src/app/caminante/registro/[slug]/DeslindeMovil.tsx"]) {
+      expect(leer(f)).toContain("{MARCA_OPCIONAL}");
+      expect(leer(f)).not.toContain("opcional, tú eliges");
+    }
+  });
+});
+
+describe("la constancia de lo ya firmado", () => {
+  it("la huella de un documento enlazado es el sha-256 de sus bytes (los cuatro PDF fijos)", () => {
+    const pdf = readFileSync(join(process.cwd(), "public/legal/deslinde-ensenada-de-muertos.pdf"));
+    expect(huellaDeBytes(pdf)).toBe("60b6589aa62bd1f71549e4f7177585993f236810e76d1fbe4508be0188d83320");
+    expect(huellaDeBytes(new Uint8Array())).toBe("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  });
+  it("la base exige dirección y huella juntas, y la ruta que las registra es sólo de la casa", () => {
+    const sql = leer("supabase/migrations/0098_texto_firmado.sql");
+    expect(sql).toContain("deslinde_constancias_documento_completo");
+    expect(sql).toContain("documento_huella ~ '^[0-9a-f]{64}$'");
+    const ruta = leer("src/app/caminante/api/admin/deslinde-constancias/route.ts");
+    expect(ruta).toContain('(await alcanceActual())?.tipo !== "casa"');
+  });
+  it("sin poder leer el documento enlazado, esa experiencia no se registra", () => {
+    expect(leer("src/lib/legal/deslinde-firmado.ts")).toContain("no se registra sin su huella");
   });
 });
 

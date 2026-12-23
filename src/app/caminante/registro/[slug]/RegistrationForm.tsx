@@ -11,7 +11,7 @@ import { OPCIONES_ESTADO } from "@/lib/geo/estados";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
+import { FRASE_ACEPTACION, FRASE_FIRMA, MARCA_OPCIONAL } from "@/lib/legal/deslinde-frases";
 import { submitRegistration } from "@/lib/registration/actions";
 import { trackPixel } from "@/lib/meta/pixel";
 import type {
@@ -790,7 +790,7 @@ export default function RegistrationForm({
                   {c.texto}
                   {!c.obligatoria ? (
                     <span style={{ marginLeft: 6, fontSize: "0.82em", fontStyle: "italic", opacity: 0.62 }}>
-                      — opcional, tú eliges
+                      {MARCA_OPCIONAL}
                     </span>
                   ) : null}
                 </li>

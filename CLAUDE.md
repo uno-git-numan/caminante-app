@@ -321,13 +321,20 @@ que mirar el deslinde de hoy, que pudo cambiar después.
   que comprueba que la huella sea la del texto; `registrations.deslinde_huella`;
   `deslinde_constancias`). `lib/legal/deslinde-firmado.ts` es el lado servidor.
   Sin la 0098 la firma entra como antes, sin huella.
-- **Cada firma abre su texto**: `?texto=<huella>` (Mi espacio → «Ver
-  documento»). Las firmas anteriores a D35 abren `?constancia=<huella>`: el
-  deslinde que la experiencia tenía el día de la constancia, y lo dice.
-  `registrarConstancias` las escribe una sola vez (82 firmas en 10
-  experiencias al 22 dic).
-- Pendiente de legal: cuatro experiencias enlazan un PDF fijo
-  (`/legal/deslinde-<slug>.pdf`) y de ése sólo se guarda la dirección.
+- **Cada firma abre su texto**: `/caminante/deslinde/<slug>?firma=<id del
+  registro>` (Mi espacio → «Ver documento»). Sólo la abre su dueño o la casa:
+  dice cuándo firmó y qué eligió en lo opcional. Las firmas anteriores a D35
+  enseñan la constancia de su experiencia («Texto vigente al …»). Los rótulos
+  son de legal y viven en `deslinde-frases.ts`; una prueba los compara con su
+  decisión.
+- **La constancia se registra una vez** (82 firmas en 10 experiencias al 22
+  dic): `GET /caminante/api/admin/deslinde-constancias` cuenta, `POST`
+  escribe; sólo la casa, sin pantalla.
+- **Cuatro experiencias enlazaban un PDF fijo** (`/legal/deslinde-<slug>.pdf`,
+  marco anterior): su constancia guarda la dirección y la huella de ese
+  archivo, y pasan al documento generado junto con la 0098 (decisión de
+  legal; la escritura la aprueba Luis). Los PDF no se borran: son lo que
+  firmó quien firmó antes.
 
 ## El expediente en tres momentos (23 nov 2026)
 

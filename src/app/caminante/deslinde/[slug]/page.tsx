@@ -3,13 +3,16 @@
 // serif itálico, caja de datos, secciones con regla y cuerpo SERIF justificado).
 // Se arma solo desde las cláusulas de la experiencia + el marco legal
 // (deslinde-doc.ts). Imprimible → "Descargar PDF" = window.print(). Inmersiva.
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Experience } from "@/lib/experiences/types";
 import { buildDeslinde } from "@/lib/legal/deslinde-doc";
 import { constanciaDe, quienOrganizaDe, textoPorHuella, vigenteDe } from "@/lib/legal/deslinde-firmado";
-import { limpiarHuella, type TextoDeslinde } from "@/lib/legal/deslinde-texto";
+import { ES_UUID, type TextoDeslinde } from "@/lib/legal/deslinde-texto";
+import { MARCA_OPCIONAL, NOTA_CONSTANCIA, NOTA_FIRMADO, TITULO_ACEPTACION, eleccionesDe } from "@/lib/legal/deslinde-frases";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isCurrentUserAdmin } from "@/lib/auth/authorization";
 import { fetchOperatorTheme } from "@/lib/operators/branding";
 import WhiteLabelStyles, { wlDoc } from "../../ui/wl/WhiteLabelStyles";
 
@@ -102,6 +105,7 @@ const CSS = `
 /* --- la nota de un texto guardado (D35): cuál es y de cuándo --- */
 .dsld .guardado{background:#fff;border:1px solid #e6e0d7;border-left:3px solid var(--olive);border-radius:10px;padding:12px 16px;margin:18px 0 0;font-family:"Geist",system-ui,sans-serif;font-size:12.5px;line-height:1.55;color:var(--ink);}
 .dsld .guardado b{display:block;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--olive);margin-bottom:3px;}
+.dsld .guardado a{color:var(--olive);word-break:break-all;}
 .dsld .guardado code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--gray);word-break:break-all;}
 .dsld .foot{margin-top:38px;padding-top:14px;border-top:1px solid #e0d9cd;font-size:11.5px;color:var(--gray);text-align:center;font-family:"Geist",system-ui,sans-serif;letter-spacing:.02em;}
 @media print{
@@ -119,44 +123,56 @@ export default async function DeslindePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ texto?: string; constancia?: string }>;
+  searchParams: Promise<{ firma?: string }>;
 }) {
   const { slug } = await params;
   const q = await searchParams;
   const [exp, quien] = await Promise.all([getExp(slug), temaDe(slug)]);
 
-  // TRES FORMAS DE LLEGAR (D35 de legal):
-  //   · sin nada        → el deslinde de HOY, el que se va a firmar;
-  //   · ?texto=<huella> → el texto que UNA firma guardó, tal como era ese día;
-  //   · ?constancia=…   → para firmas anteriores a D35: el texto que la
-  //                       experiencia tenía guardado el día de la constancia.
-  // Un texto guardado sólo se enseña bajo SU experiencia.
-  const pedida = limpiarHuella(q.texto) ?? limpiarHuella(q.constancia);
-  const esConstancia = !limpiarHuella(q.texto) && !!limpiarHuella(q.constancia);
+  // DOS FORMAS DE LLEGAR (D35 de legal):
+  //   · sin nada      → el deslinde de HOY, el que se va a firmar;
+  //   · ?firma=<id>   → el texto de UNA firma: el que guardó, o —si es
+  //                     anterior a D35— la constancia de su experiencia.
+  // La segunda dice cuándo firmó esa persona y qué eligió, así que sólo la
+  // abre ella (o la casa). El texto en sí no lleva datos de nadie.
   let t: TextoDeslinde | null = null;
-  let nota: { titulo: string; detalle: string; huella: string } | null = null;
-  if (q.texto || q.constancia) {
+  let nota: { titulo: string; lineas: string[]; documento: { url: string; huella: string } | null } | null = null;
+  if (q.firma !== undefined) {
+    if (!ES_UUID.test(q.firma) || !quien.experienceId) notFound();
+    const user = await getCurrentUser();
+    if (!user) redirect("/caminante/perfil");
     const sb = createSupabaseAdminClient();
-    const guardado = pedida ? await textoPorHuella(sb, pedida) : null;
-    if (!guardado || !quien.experienceId) notFound();
-    if (esConstancia) {
-      const c = await constanciaDe(sb, quien.experienceId);
-      if (!c || c.huella !== guardado.huella) notFound();
-      nota = {
-        titulo: `Texto vigente al ${fechaLarga(c.tomadaAt)}`,
-        detalle: "Tu firma es anterior a esa fecha. Éste es el deslinde que la experiencia tenía guardado ese día.",
-        huella: guardado.huella,
-      };
+    const { data: regRaw } = await sb
+      .from("registrations")
+      .select("id, contact_id, experience_id, signed_at, image_consent, newsletter_opt_in")
+      .eq("id", q.firma)
+      .maybeSingle();
+    const reg = regRaw as { id: string; contact_id: string; experience_id: string; signed_at: string; image_consent: boolean; newsletter_opt_in: boolean } | null;
+    if (!reg || reg.experience_id !== quien.experienceId) notFound();
+    const { data: dueno } = await sb.from("contacts").select("user_id").eq("id", reg.contact_id).maybeSingle();
+    const esSuya = (dueno as { user_id: string | null } | null)?.user_id === user.id;
+    if (!esSuya && !(await isCurrentUserAdmin())) notFound();
+
+    // La huella se pide aparte: sin la 0098 la columna no existe.
+    const { data: hRaw } = await sb.from("registrations").select("deslinde_huella").eq("id", reg.id).maybeSingle();
+    const huella = (hRaw as { deslinde_huella: string | null } | null)?.deslinde_huella ?? null;
+    const elecciones = eleccionesDe({ imagen: reg.image_consent, informacion: reg.newsletter_opt_in });
+    if (huella) {
+      const guardado = await textoPorHuella(sb, huella);
+      if (!guardado) notFound();
+      t = guardado.texto;
+      nota = { titulo: NOTA_FIRMADO.titulo, lineas: [NOTA_FIRMADO.linea(fechaLarga(reg.signed_at), guardado.huella), ...elecciones], documento: null };
     } else {
-      if (guardado.experienceId !== quien.experienceId) {
-        // El mismo texto pudo guardarse primero desde otra experiencia: vale
-        // sólo si alguna firma de ÉSTA apunta a él.
-        const { count } = await sb.from("registrations").select("id", { count: "exact", head: true }).eq("experience_id", quien.experienceId).eq("deslinde_huella", guardado.huella);
-        if (!count) notFound();
-      }
-      nota = { titulo: "Texto firmado", detalle: `Es el texto que se guardó con la firma. Guardado por primera vez el ${fechaLarga(guardado.guardadoAt)}.`, huella: guardado.huella };
+      const c = await constanciaDe(sb, quien.experienceId);
+      const guardado = c ? await textoPorHuella(sb, c.huella) : null;
+      if (!c || !guardado) notFound();
+      t = guardado.texto;
+      nota = {
+        titulo: NOTA_CONSTANCIA.titulo(fechaLarga(c.tomadaAt)),
+        lineas: [NOTA_CONSTANCIA.linea, ...elecciones],
+        documento: c.documentoUrl && c.documentoHuella ? { url: c.documentoUrl, huella: c.documentoHuella } : null,
+      };
     }
-    t = guardado.texto;
   } else {
     t = vigenteDe(exp, quien.organiza)?.texto ?? null;
   }
@@ -205,9 +221,18 @@ export default async function DeslindePage({
       {nota ? (
         <div className="guardado">
           <b>{nota.titulo}</b>
-          {nota.detalle}
-          <br />
-          <code>Huella sha-256: {nota.huella}</code>
+          {nota.lineas.map((l, i) => (
+            <div key={i}>{l}</div>
+          ))}
+          {nota.documento ? (
+            // Las cuatro experiencias que enlazaban un PDF fijo: lo que la
+            // persona abría era ese archivo, y la constancia guarda su huella.
+            <div>
+              <a href={nota.documento.url} target="_blank" rel="noopener noreferrer">{nota.documento.url}</a>
+              <br />
+              <code>sha-256: {nota.documento.huella}</code>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -226,9 +251,10 @@ export default async function DeslindePage({
       <div className="shead">{t.declaraciones.titulo}</div>
       <p className="body">{t.declaraciones.intro}</p>
       {t.declaraciones.clausulas.map((c, i) => (
-        // Cuál es opcional queda guardado con el texto (`opcional`); el
-        // documento no lo marca: nunca lo marcó, y decidir que lo haga es de legal.
-        <p className="body" key={i}>{i + 1}. {c.texto}</p>
+        // Las opcionales se marcan con las palabras de la pantalla (legal,
+        // D35): sin la marca, el texto guardado no diría que la persona
+        // podía negarse.
+        <p className="body" key={i}>{i + 1}. {c.texto}{c.opcional ? ` ${MARCA_OPCIONAL}` : ""}</p>
       ))}
 
       {t.secciones.map((sec, i) => (
@@ -240,10 +266,9 @@ export default async function DeslindePage({
 
       {nota ? (
         <section>
-          <div className="shead">Aceptación</div>
+          <div className="shead">{TITULO_ACEPTACION}</div>
           <p className="body">{t.aceptacion.casilla}</p>
           <p className="body">{t.aceptacion.firma}</p>
-          {t.documentoPropio ? <p className="body">Documento enlazado desde el registro: {t.documentoPropio}</p> : null}
         </section>
       ) : null}
 

@@ -22,7 +22,7 @@ import { buildDeslinde, ENTIDAD, renglonesDeQuienOrganiza, type QuienOrganiza } 
 import type { Experience } from "@/lib/experiences/types";
 import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
 
-export { FRASE_ACEPTACION, FRASE_FIRMA, MENSAJE_TEXTO_CAMBIO } from "@/lib/legal/deslinde-frases";
+export { FRASE_ACEPTACION, FRASE_FIRMA, MARCA_OPCIONAL, MENSAJE_TEXTO_CAMBIO } from "@/lib/legal/deslinde-frases";
 
 export const DECLARACIONES = {
   titulo: "Declaraciones y compromisos del participante",
@@ -131,9 +131,15 @@ export function leerTextoGuardado(crudo: string | null | undefined): TextoDeslin
 export const ES_HUELLA = /^[0-9a-f]{64}$/;
 export const limpiarHuella = (h: unknown): string | null => (typeof h === "string" && ES_HUELLA.test(h) ? h : null);
 
-/** A dónde lleva «Ver documento» de una firma: SU texto, la constancia, o lo que había. */
-export function ligaDeFirma(i: { slug: string | null; huella: string | null; constancia: string | null; guardada: string | null }): string | null {
-  if (i.slug && i.huella) return `/caminante/deslinde/${i.slug}?texto=${i.huella}`;
-  if (i.slug && i.constancia) return `/caminante/deslinde/${i.slug}?constancia=${i.constancia}`;
+/**
+ * A dónde lleva «Ver documento» de una firma. Si esa firma guardó su texto, o
+ * su experiencia tiene constancia, la liga es la del REGISTRO: la página
+ * enseña su texto, cuándo se firmó y lo que la persona eligió, y sólo a ella
+ * (o a la casa). Si no hay ninguna de las dos, lo que había.
+ */
+export function ligaDeFirma(i: { slug: string | null; registroId: string; huella: string | null; constancia: string | null; guardada: string | null }): string | null {
+  if (i.slug && (i.huella || i.constancia)) return `/caminante/deslinde/${i.slug}?firma=${i.registroId}`;
   return i.guardada;
 }
+
+export const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

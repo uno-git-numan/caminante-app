@@ -78,16 +78,30 @@ export async function textoPorHuella(sb: SupabaseClient, huella: string | null |
   return texto ? { huella: fila.huella, texto, experienceId: fila.experience_id, guardadoAt: fila.creado_at } : null;
 }
 
+export type Constancia = { huella: string; tomadaAt: string; documentoUrl: string | null; documentoHuella: string | null };
+
 /** La constancia de una experiencia (lo firmado antes de D35), si existe. */
-export async function constanciaDe(sb: SupabaseClient, experienceId: string): Promise<{ huella: string; tomadaAt: string } | null> {
-  const { data, error } = await sb.from("deslinde_constancias").select("huella, tomada_at").eq("experience_id", experienceId).maybeSingle();
+export async function constanciaDe(sb: SupabaseClient, experienceId: string): Promise<Constancia | null> {
+  const { data, error } = await sb.from("deslinde_constancias").select("huella, tomada_at, documento_url, documento_huella").eq("experience_id", experienceId).maybeSingle();
   if (error || !data) return null;
-  const f = data as { huella: string; tomada_at: string };
-  return { huella: f.huella, tomadaAt: f.tomada_at };
+  const f = data as { huella: string; tomada_at: string; documento_url: string | null; documento_huella: string | null };
+  return { huella: f.huella, tomadaAt: f.tomada_at, documentoUrl: f.documento_url, documentoHuella: f.documento_huella };
 }
 
+/** sha-256 de los bytes de un archivo (el PDF que una experiencia enlazaba). */
+export const huellaDeBytes = (b: ArrayBuffer | Uint8Array): string => createHash("sha256").update(b instanceof Uint8Array ? b : new Uint8Array(b)).digest("hex");
+
 export type ResultadoConstancias = {
-  experiencias: { slug: string; firmasSinTexto: number; estado: "registrada" | "ya-tenia" | "sin-deslinde" | "por-registrar" | "error"; huella: string | null; detalle?: string }[];
+  experiencias: {
+    slug: string;
+    firmasSinTexto: number;
+    estado: "registrada" | "ya-tenia" | "sin-deslinde" | "por-registrar" | "error";
+    huella: string | null;
+    /** El documento propio que enlazaba (PDF fijo), con su huella, si lo había. */
+    documentoUrl?: string | null;
+    documentoHuella?: string | null;
+    detalle?: string;
+  }[];
 };
 
 /**
@@ -98,10 +112,18 @@ export type ResultadoConstancias = {
  * con firmas tenía guardado el día en que se construyó esto: «texto vigente
  * al <fecha>». No dice que sea lo que cada quien firmó; dice qué había ese día.
  *
+ * Si la experiencia enlaza un documento propio (un PDF fijo), la constancia
+ * lleva su dirección y la huella de ESE archivo (condición de legal): es lo
+ * que la persona abría. Si el archivo no se puede leer, esa experiencia no se
+ * registra: una constancia sin la huella de lo que se abría no sirve.
+ *
  * Sin `aplicar` sólo cuenta. Con `aplicar` escribe; es idempotente (una
  * constancia por experiencia, y la tabla no se edita).
  */
-export async function registrarConstancias(sb: SupabaseClient, o: { aplicar: boolean; nota: string; quien?: string | null }): Promise<ResultadoConstancias> {
+export async function registrarConstancias(
+  sb: SupabaseClient,
+  o: { aplicar: boolean; nota: string; quien?: string | null; bytesDe: (url: string) => Promise<ArrayBuffer | Uint8Array | null> },
+): Promise<ResultadoConstancias> {
   const { data: regs, error } = await sb.from("registrations").select("experience_id, deslinde_huella");
   if (error) throw new Error(`No se pudieron leer las firmas: ${error.message}`);
   const sinTexto = new Map<string, number>();
@@ -113,8 +135,9 @@ export async function registrarConstancias(sb: SupabaseClient, o: { aplicar: boo
     const { data: e } = await sb.from("experiences").select("slug, data, operator_id").eq("id", experienceId).maybeSingle();
     const fila = e as { slug: string; data: Experience | null; operator_id: string | null } | null;
     const slug = fila?.slug ?? experienceId;
-    if (await constanciaDe(sb, experienceId)) {
-      out.experiencias.push({ slug, firmasSinTexto: n, estado: "ya-tenia", huella: (await constanciaDe(sb, experienceId))!.huella });
+    const ya = await constanciaDe(sb, experienceId);
+    if (ya) {
+      out.experiencias.push({ slug, firmasSinTexto: n, estado: "ya-tenia", huella: ya.huella, documentoUrl: ya.documentoUrl, documentoHuella: ya.documentoHuella });
       continue;
     }
     const { organiza } = await quienOrganizaDe(sb, fila?.operator_id);
@@ -124,8 +147,18 @@ export async function registrarConstancias(sb: SupabaseClient, o: { aplicar: boo
       out.experiencias.push({ slug, firmasSinTexto: n, estado: "sin-deslinde", huella: null });
       continue;
     }
+    const documentoUrl = v.texto.documentoPropio;
+    let documentoHuella: string | null = null;
+    if (documentoUrl) {
+      const bytes = await o.bytesDe(documentoUrl).catch(() => null);
+      if (!bytes) {
+        out.experiencias.push({ slug, firmasSinTexto: n, estado: "error", huella: v.huella, documentoUrl, detalle: "No se pudo leer el documento enlazado; no se registra sin su huella." });
+        continue;
+      }
+      documentoHuella = huellaDeBytes(bytes);
+    }
     if (!o.aplicar) {
-      out.experiencias.push({ slug, firmasSinTexto: n, estado: "por-registrar", huella: v.huella });
+      out.experiencias.push({ slug, firmasSinTexto: n, estado: "por-registrar", huella: v.huella, documentoUrl, documentoHuella });
       continue;
     }
     const g = await guardarTexto(sb, v, experienceId);
@@ -133,8 +166,18 @@ export async function registrarConstancias(sb: SupabaseClient, o: { aplicar: boo
       out.experiencias.push({ slug, firmasSinTexto: n, estado: "error", huella: v.huella, detalle: g.error });
       continue;
     }
-    const { error: errC } = await sb.from("deslinde_constancias").insert({ experience_id: experienceId, huella: v.huella, nota: o.nota, registrada_por: o.quien ?? null });
-    out.experiencias.push(errC ? { slug, firmasSinTexto: n, estado: "error", huella: v.huella, detalle: errC.message } : { slug, firmasSinTexto: n, estado: "registrada", huella: v.huella });
+    const { error: errC } = await sb.from("deslinde_constancias").insert({
+      experience_id: experienceId,
+      huella: v.huella,
+      nota: o.nota,
+      registrada_por: o.quien ?? null,
+      ...(documentoUrl ? { documento_url: documentoUrl, documento_huella: documentoHuella } : {}),
+    });
+    out.experiencias.push(
+      errC
+        ? { slug, firmasSinTexto: n, estado: "error", huella: v.huella, documentoUrl, documentoHuella, detalle: errC.message }
+        : { slug, firmasSinTexto: n, estado: "registrada", huella: v.huella, documentoUrl, documentoHuella },
+    );
   }
   out.experiencias.sort((a, b) => a.slug.localeCompare(b.slug));
   return out;

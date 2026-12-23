@@ -18,7 +18,9 @@
 --   3. `deslinde_constancias`: para lo ya firmado, una constancia por
 --      experiencia del deslinde que tenía guardado el día en que se construyó
 --      esto («texto vigente al …»). No dice que sea lo que cada quien firmó;
---      dice qué había ese día.
+--      dice qué había ese día. Si la experiencia enlazaba un documento propio
+--      (cuatro traían un PDF fijo), la constancia guarda su dirección y la
+--      huella sha-256 de ese archivo, que es lo que la persona abría.
 --
 -- ADITIVA: dos tablas nuevas y una columna que nace en NULL. No toca ninguna
 -- fila existente (agregar una columna sin valor por omisión no reescribe la
@@ -76,7 +78,18 @@ create table if not exists public.deslinde_constancias (
   tomada_at      timestamptz not null default now(),
   nota           text not null,
   registrada_por uuid,
+  -- El documento que la experiencia enlazaba ese día en vez del generado, si
+  -- lo había: van los dos o ninguno.
+  documento_url    text,
+  documento_huella text,
   constraint deslinde_constancias_con_nota check (nota is not null and length(btrim(nota)) > 0),
+  constraint deslinde_constancias_documento_completo check (
+    (documento_url is null and documento_huella is null)
+    or (
+      documento_url is not null and length(btrim(documento_url)) > 0
+      and documento_huella is not null and documento_huella ~ '^[0-9a-f]{64}$'
+    )
+  ),
   -- Una por experiencia: es el registro de UN día, no una bitácora.
   constraint deslinde_constancias_una_por_experiencia unique (experience_id)
 );

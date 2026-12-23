@@ -43,7 +43,7 @@ import { OPCIONES_ESTADO } from "@/lib/geo/estados";
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FRASE_ACEPTACION, FRASE_FIRMA } from "@/lib/legal/deslinde-frases";
+import { FRASE_ACEPTACION, FRASE_FIRMA, MARCA_OPCIONAL } from "@/lib/legal/deslinde-frases";
 import Link from "next/link";
 import { NavCream } from "@/app/caminante/ui/pub/atoms";
 import { submitRegistration } from "@/lib/registration/actions";
@@ -791,7 +791,7 @@ export default function DeslindeMovil({
                     {c.texto}
                     {!c.obligatoria ? (
                       <span style={{ marginLeft: 6, fontSize: "0.82em", fontStyle: "italic", opacity: 0.62 }}>
-                        — opcional, tú eliges
+                        {MARCA_OPCIONAL}
                       </span>
                     ) : null}
                   </span>

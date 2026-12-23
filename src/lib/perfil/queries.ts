@@ -396,6 +396,7 @@ export async function fetchMiEspacio(user: User): Promise<MiEspacio> {
       fecha: fmtFecha(r.signed_at),
       docUrl: ligaDeFirma({
         slug: e?.slug ?? null,
+        registroId: r.id,
         huella: huellas.get(r.id) ?? null,
         constancia: r.experience_id ? constancias.get(r.experience_id) ?? null : null,
         guardada: r.waiver_doc_url,
