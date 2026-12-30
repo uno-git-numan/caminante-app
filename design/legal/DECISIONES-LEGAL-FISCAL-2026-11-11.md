@@ -1072,6 +1072,17 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 - **Lo que falta para dar la causa por acreditada:** el aviso 661 descargado de la fuente oficial, el aviso de cierre del parque si existió, la nota de quien iba a operar, y **el día en que se decidió y se avisó el cambio**. Si se decidió el 27 nov o después, con esos documentos la causa es fuerza mayor y no hay bonificación. Si se decidió antes de que existiera cualquier aviso, la causa es atribuible y a las tres personas se les debe el 20 %: **$4,050**.
 - **Si todavía no hay fecha nueva**, no es una reprogramación: es una salida que no se prestó, y las cinco reservas restantes también tienen derecho a su devolución mientras no acepten una fecha por escrito.
 
+**Cuando el cambio de fecha lo pide el cliente (30 dic; hechos de código).** Grupo privado de «donde-duermen-las-monarcas», 22–23 ene 2027: seis reservas pagadas, una persona cada una, cero deslindes firmados. El anfitrión pidió pasarla al 15 de enero. «Reprogramar» sólo conocía tres causas y ninguna era verdad; «atribuible» le habría puesto el 20 % a la casa por un cambio que no decidió. Reglas y textos en `CAMBIO-DE-FECHA-2026-12-22.md`, §12.
+
+- **Hay una cuarta causa, «a petición de quien reservó», sin bonificación para quien acepta.** El servicio se presta conforme a lo convenido con cada persona (LFPC 42: «salvo convenio en contrario o consentimiento escrito del consumidor»), y no hay causa imputable al proveedor (92 Bis).
+- **La petición del anfitrión no vale por los demás.** Cada reserva pagada tiene su titular y el consentimiento escrito es el de cada uno. Por eso aquí se pregunta antes: la fecha no se mueve al registrar la petición, sino cuando la casa confirma con las respuestas a la vista.
+- **Si todas aceptan,** la fecha se mueve y nadie recibe ni paga nada.
+- **Si alguien no puede o no responde,** la casa elige: la fecha se queda, o (sólo en grupo privado) el grupo cambia sin esa persona. Quien dijo por escrito «no puedo en esa fecha» recibe el 100 %, sin ventanas de cancelación. Quien no respondió recibe el 100 % y el 20 %, porque frente a esa reserva la fecha la movió la casa sin acuerdo.
+- **Prueba:** la petición por escrito de una persona con reserva pagada en esa salida (captura o correo), con su día y canal. De palabra no se registra.
+- **Salidas públicas:** misma causa, pero la fecha sólo se mueve si todas las reservas pagadas aceptan; con un «no» o un silencio, se queda.
+- **Lo que es lectura mía.** Que quien eligió por escrito «no puedo; si el grupo cambia, recibo mi devolución completa» no tiene derecho al 20 %: lo saco de leer el 42 junto con el 92 Bis, igual que en la aceptación de la fecha nueva. No encontré criterio de Profeco. El riesgo que queda es el 20 % de lo que pagó cada persona en ese caso. Los derechos del consumidor son irrenunciables (LFPC 1), así que la frase no sirve como renuncia: sirve porque la persona elige antes de que la fecha cambie.
+- **Fiscal:** si todas aceptan no hay devolución y la salida sigue en enero; no cambia nada de lo ya dicho.
+
 ### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 
 **Corrección a mi primera redacción.** Escribí que todo participante firma que sus datos de salud «se suprimen al concluir la salida». **No es así.** Código revisó: esa frase entró al deslinde estándar el 23 nov, sólo la traen dos experiencias y ninguna tiene firmas. El deslinde con el que sí se ha firmado dice que los datos se tratan «únicamente para» gestionar la participación, cuidar la seguridad y contactar en emergencia; no promete borrar. La obligación existe, pero viene de la ley, y el texto nuevo se puede corregir antes de que alguien lo firme.
@@ -1341,6 +1352,11 @@ va con IVA (M11).
   D35.
 - ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
   0097 (dato de código).
+- **Las monarcas, cambio pedido por el grupo (D33, 30 dic):** conseguir por
+  escrito la petición del anfitrión y el «sí» de las otras cinco personas
+  (sirve el grupo de WhatsApp, con captura). Código construye la causa «a
+  petición de quien reservó»; la migración la aprueba Luis en la sesión de
+  código.
 - **El Izta, prueba del mal tiempo (D33, 30 dic):** decir qué día se decidió
   y se avisó el cambio y cuál es la fecha nueva; subir a «Reprogramar» el
   aviso 661 del Servicio Meteorológico Nacional (27 nov), el aviso de cierre
