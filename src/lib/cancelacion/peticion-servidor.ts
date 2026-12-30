@@ -130,7 +130,7 @@ export async function reservasDePeticion(sb: SupabaseClient, x: FilaPeticion): P
   const ids = reservas.map((r) => r.id);
   const [{ data: cs }, { data: resp }, { data: ligas }, { data: pagos }] = await Promise.all([
     sb.from("contacts").select("id, full_name, email").in("id", [...new Set(reservas.map((r) => r.contact_id))]),
-    sb.from("peticion_respuestas").select("reservation_id, respuesta, respondio_at, canal, prueba_path, created_at, id").eq("peticion_id", x.id).order("created_at", { ascending: true }).order("id", { ascending: true }),
+    sb.from("peticion_respuestas").select("reservation_id, respuesta, respondio_at, canal, prueba_path, orden").eq("peticion_id", x.id).order("orden", { ascending: true }),
     sb.from("peticion_ligas").select("reservation_id, token, aviso_enviado_at, recordatorio_at").eq("peticion_id", x.id),
     sb.from("payments").select("reservation_id, amount_mxn, refunded_mxn").in("reservation_id", ids).eq("status", "paid"),
   ]);
@@ -414,7 +414,7 @@ export async function fetchPeticionPorToken(token: string): Promise<PeticionVist
   const [{ data: resv }, { datos, experienceId }, { data: ult }] = await Promise.all([
     sb.from("reservations").select("id, status, contact_id, politica_aceptada_at").eq("id", l.reservation_id as string).maybeSingle(),
     datosDeLaPeticionDe(sb, x),
-    sb.from("peticion_respuestas").select("respuesta").eq("peticion_id", x.id).eq("reservation_id", l.reservation_id as string).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1),
+    sb.from("peticion_respuestas").select("respuesta").eq("peticion_id", x.id).eq("reservation_id", l.reservation_id as string).order("orden", { ascending: false }).limit(1),
   ]);
   if (!resv) return null;
   const { data: contacto } = await sb.from("contacts").select("full_name").eq("id", resv.contact_id as string).maybeSingle();

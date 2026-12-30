@@ -16,8 +16,8 @@
 --       fecha) y cómo se cerró. Una sola abierta por salida.
 --   3 · `peticion_ligas`: la liga de cada reserva pagada y sus marcas de envío.
 --   4 · `peticion_respuestas`: append-only. «acepta» o «no-puedo». La que rige
---       es la última de cada reserva; de «no puedo» a «acepta» se puede, al
---       revés no.
+--       es la última de cada reserva (por `orden`, no por la hora); de «no
+--       puedo» a «acepta» se puede, al revés no.
 --   5 · Tres funciones, cada una en una transacción: registrar, confirmar
 --       (mueve la fecha con `reprogramar_salida` y deja a cada reserva con lo
 --       que respondió) y cerrar sin cambio.
@@ -178,16 +178,18 @@ create table if not exists public.peticion_respuestas (
   canal          text not null check (canal in ('liga', 'correo', 'whatsapp', 'telefono', 'otro')),
   registrada_por uuid,
   prueba_path    text,
-  -- clock_timestamp y no now(): dos respuestas de la misma transacción
-  -- tienen que poder ordenarse.
-  created_at timestamptz not null default clock_timestamp(),
+  -- El orden en que se escribieron. La hora no alcanza: dos respuestas de la
+  -- misma reserva en el mismo instante quedarían empatadas, y «la última» es
+  -- la que rige.
+  orden bigint generated always as identity,
+  created_at timestamptz not null default now(),
   constraint peticion_respuestas_sana check (
     (canal = 'liga' and registrada_por is null and prueba_path is null)
     or (canal <> 'liga' and registrada_por is not null)
   )
 );
 create index if not exists peticion_respuestas_por_peticion
-  on public.peticion_respuestas (peticion_id, reservation_id, created_at desc);
+  on public.peticion_respuestas (peticion_id, reservation_id, orden desc);
 alter table public.peticion_respuestas enable row level security;  -- sin policies: sólo service-role
 
 -- Sólo se añade, sólo con la petición abierta, y sólo en un sentido: quien
@@ -208,7 +210,7 @@ begin
   select respuesta into v_ultima
     from public.peticion_respuestas
    where peticion_id = new.peticion_id and reservation_id = new.reservation_id
-   order by created_at desc, id desc
+   order by orden desc
    limit 1;
   if v_ultima = 'acepta' then
     raise exception 'Esa reserva ya había aceptado.';
@@ -367,7 +369,7 @@ begin
    where r.slot_id = v_p.slot_id and r.status in ('partially_paid', 'paid', 'completed')
      and (select pr.respuesta from public.peticion_respuestas pr
            where pr.peticion_id = p_peticion and pr.reservation_id = r.id
-           order by pr.created_at desc, pr.id desc limit 1) = 'acepta';
+           order by pr.orden desc limit 1) = 'acepta';
   if v_aceptan = 0 then
     raise exception 'Ninguna reserva pagada ha aceptado la fecha nueva.';
   end if;
@@ -417,7 +419,7 @@ begin
       select distinct on (pr.reservation_id) pr.reservation_id, pr.respuesta, pr.respondio_at, pr.canal, pr.registrada_por, pr.prueba_path
         from public.peticion_respuestas pr
        where pr.peticion_id = p_peticion
-       order by pr.reservation_id, pr.created_at desc, pr.id desc
+       order by pr.reservation_id, pr.orden desc
     ) u
    where rr.reprogramacion_id = v_id and rr.reservation_id = u.reservation_id;
 
