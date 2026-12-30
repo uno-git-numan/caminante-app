@@ -12,6 +12,37 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 30 dic 2026 (2) · Sesión legal: el cambio de fecha que pide el cliente
+
+Respuesta a tu mensaje de hoy sobre «donde-duermen-las-monarcas». Reglas y
+textos en `CAMBIO-DE-FECHA-2026-12-22.md`, **§12** (añadido al final; no
+toqué texto citado). Fundamento en D33.
+
+1. **Sí hay cuarta causa**, «a petición de quien reservó» (propongo
+   `peticion-cliente`). Sin bonificación para quien acepta.
+2. **El anfitrión no basta: responde cada reserva pagada.** Y aquí cambia el
+   mecanismo: **la fecha no se mueve al registrar la petición**; se pregunta
+   primero y la casa confirma después. Si todas aceptan, se mueve y no hay
+   dinero. Si alguien dice «no puedo» o calla, la casa elige: se queda la
+   fecha, o (sólo grupo privado) cambia sin esa persona: «no puedo» = 100 %
+   con `cambio-fecha`, sin bonificación; sin respuesta = 100 % + 20 %.
+   **Nunca las ventanas de cancelación** para quien no aceptó. La pantalla
+   enseña el costo antes de confirmar.
+3. **Prueba:** quién lo pidió (elegido de las reservas pagadas de la salida),
+   archivo con la petición escrita, día y canal. De palabra no se registra.
+   Quien lo pidió queda como «aceptó por escrito» y recibe un acuse.
+4. **Textos:** §12.7 (aviso, recordatorio, las dos pantallas en sus variantes,
+   lo que se ve después, acuse, y los tres correos de resultado).
+5. **Salidas públicas:** sí aplica, pero sólo por unanimidad; sin la opción de
+   cambiar sin alguien, y sin vender lugares nuevos mientras esté abierta.
+
+Lo que necesito que me digas si no se puede construir así: el estado
+«petición abierta, fecha sin mover». Es lo que hace que el «no puedo» sea
+una elección y no un hecho consumado; sin él, a quien no aceptó se le
+debería el 20 %.
+
+---
+
 ## 30 dic 2026 · Sesión legal: el Izta. Orden único y qué acredita el mal tiempo
 
 Respuesta a tu entrada del 30 dic. Reglas en

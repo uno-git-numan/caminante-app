@@ -288,3 +288,232 @@ cualquier aviso es una decisión de quien opera, y la causa es atribuible.
 
 La pantalla compara la fecha del documento con la del aviso al cliente y
 avisa si el documento es posterior y no es un cierre de autoridad.
+
+## 12 · Cuando el cambio lo pide quien reservó (30 dic 2026)
+
+Cuarta causa: **«a petición de quien reservó»** (propongo `peticion-cliente`).
+Caso: grupo privado de «donde-duermen-las-monarcas», 22–23 ene 2027, seis
+reservas pagadas; el anfitrión pide pasarla al 15 de enero.
+
+### 12.1 · Cuándo es esta causa
+
+- La petición viene **por escrito** de una persona con reserva pagada en esa
+  salida. Si la idea fue de la casa y el cliente sólo dijo que sí, la causa
+  es «atribuible» y rige lo de siempre.
+- La casa no está obligada a aceptar la petición.
+
+### 12.2 · La diferencia con las otras causas: aquí se pregunta ANTES
+
+En las otras tres causas quien opera ya decidió y cada persona elige. Aquí
+la casa no ha decidido nada: **la fecha no se mueve al registrar la
+petición.** La reserva de cada persona sigue en la fecha original hasta que
+la casa confirma el cambio, y sólo lo confirma con las respuestas a la vista.
+
+**La petición de una persona no vale por las demás.** Cada reserva pagada es
+un contrato con su titular, y el cambio necesita el consentimiento escrito
+«del consumidor» (LFPC 42): el de cada uno. El anfitrión de un grupo privado
+decide por su reserva, no por las otras cinco.
+
+### 12.3 · Qué pide «Reprogramar» con esta causa
+
+| Dato | Regla |
+|---|---|
+| Quién lo pidió | Se elige de la lista de reservas pagadas de esa salida |
+| Prueba de la petición | Archivo: la captura o el correo donde se lee quién lo pide y cuándo |
+| Día y canal de la petición | Los reales |
+| Fecha nueva | La que pidió |
+
+- Una petición de palabra no se registra: se le pide a la persona que la
+  mande por escrito.
+- No hay «motivo para el cliente» de texto libre: el motivo es que lo pidió
+  esa persona, y el aviso lo dice.
+- El archivo va al almacenamiento privado, como el del «ya se avisó por
+  fuera». No sale a herramientas externas.
+- **Quien lo pidió queda como «aceptó por escrito el {fecha}»**, con su
+  archivo. No se le pregunta: recibe un acuse.
+- Si otras personas ya dijeron que sí por fuera (por ejemplo, en el grupo de
+  WhatsApp), la casa las registra igual, una por una, con su archivo (§5).
+
+### 12.4 · Qué pasa según las respuestas
+
+Plazo para responder: el de §7.
+
+| Respuestas | Qué hace la casa | Dinero |
+|---|---|---|
+| **Todas las reservas pagadas aceptaron** | Confirma. Ahí se mueve la fecha | Nada: ni devolución ni bonificación |
+| Alguien dijo «no puedo» o no respondió | **Elige:** la fecha se queda, o el grupo cambia sin esas personas (sólo en grupo privado) | Ver abajo |
+
+**Si la fecha se queda:** se cierra la petición, se avisa a todos y las
+aceptaciones quedan sin efecto. Nadie debe nada.
+
+**Si el grupo cambia sin esas personas** (decisión de la casa, hablada con
+quien lo pidió):
+
+| Reserva | Recibe | Por qué |
+|---|---|---|
+| Dijo «no puedo en esa fecha» | **100 %**, regla `cambio-fecha`, sin bonificación | Eligió por escrito esa salida del grupo antes de que la fecha cambiara |
+| No respondió | **100 % + 20 %** | Con ella no hubo acuerdo: frente a esa reserva la fecha la movió la casa (LFPC 92 Bis y 92 Ter) |
+
+- **Nunca se aplican las ventanas de cancelación** a quien no aceptó: esa
+  persona no está cancelando, le están cambiando la fecha que contrató.
+- La pantalla dice cuánto cuesta «cambiar sin esas personas» antes de
+  confirmar: lo que se devuelve y la bonificación de cada reserva sin
+  respuesta.
+- Antes de confirmar un cambio con reservas sin respuesta, la casa las busca
+  por otro canal. Si responden, cuenta su respuesta.
+- Quien aceptó y después cancela sigue las reglas normales, contadas hacia
+  la fecha nueva si el cambio ya se confirmó (§3).
+- De «no puedo» a «sí voy» se puede mientras no se le haya devuelto (§5).
+- Quien paga mientras la petición está abierta paga la fecha original y
+  entra a la lista de quienes tienen que responder.
+
+### 12.5 · Salidas públicas
+
+La misma causa y el mismo mecanismo, **sin** la opción de cambiar sin
+alguien: en una salida pública las demás personas compraron una fecha
+publicada y no son un grupo. La fecha sólo se mueve si **todas** las
+reservas pagadas aceptan por escrito. Con un «no puedo» o un silencio al
+vencer el plazo, la fecha se queda. Mientras la petición está abierta, esa
+salida no vende lugares nuevos. Si la casa quiere mover la fecha de todos
+modos, ya no es esta causa: es «atribuible».
+
+### 12.6 · Lo demás
+
+- **Deslinde:** §6 sin cambios.
+- **Operadoras externas:** §9 sin cambios (sólo la casa lo registra), y el
+  cambio necesita además el sí por escrito de la operadora, que es quien
+  presta el servicio.
+- **Bonificación (§4), renglón nuevo:** a petición de quien reservó · quien
+  acepta, nada · quien dijo «no puedo» y el grupo cambió, 100 % · quien no
+  respondió y el grupo cambió, 100 % + 20 %.
+
+### 12.7 · Textos
+
+Voz y variables como en §7. `{quien_pidio}` es: en grupo privado, si lo
+pidió el anfitrión, «**{anfitrion}**, quien organiza tu grupo,»; en grupo
+privado, si fue otra persona, «Una persona de tu grupo»; en salida pública,
+«Una persona que reservó esta salida» (sin nombre).
+
+**Aviso a cada persona que pagó y no ha respondido:**
+
+> **Asunto:** {experiencia}: nos pidieron cambiar la fecha de tu salida
+>
+> Hola, {nombre}:
+>
+> {quien_pidio} nos pidió cambiar la fecha de la salida de
+> **{experiencia}** que reservaste para el {fecha_anterior}. La fecha que
+> propone es el **{fecha_nueva}**. Lo demás no cambia: el lugar, el
+> recorrido, lo que incluye y el precio son los mismos.
+>
+> **Todavía no cambia nada.** Tu reserva sigue en el {fecha_anterior} hasta
+> que te confirmemos el cambio por escrito. Para hacerlo necesitamos la
+> respuesta de cada persona que pagó.
+>
+> Dinos si puedes a más tardar el **{fecha_limite}**:
+>
+> [Voy en la nueva fecha] · [No puedo en esa fecha]
+>
+> - **Si todas las personas pueden,** la salida se mueve al {fecha_nueva} y
+>   te avisamos. No pagas nada más.
+> - **Si alguien no puede,** {si_alguien_no_puede}
+>
+> También puedes contestar este correo.
+
+`{si_alguien_no_puede}`:
+
+- Grupo privado: «tu grupo decide con nosotros si la fecha se queda como
+  estaba o si cambia. Si cambia y tú no puedes ir, te devolvemos el
+  **100 %** de lo que pagaste, a la misma forma de pago que usaste.»
+- Salida pública: «la fecha se queda como estaba.»
+
+**Recordatorio:** el mismo correo con el asunto «{experiencia}: nos falta tu
+respuesta sobre el cambio de fecha».
+
+**Pantalla, «Voy en la nueva fecha»:**
+
+> **Voy en la nueva fecha**
+>
+> Estoy de acuerdo en cambiar mi salida de **{experiencia}** del
+> {fecha_anterior} al **{fecha_nueva}**. El cambio vale cuando me lo
+> confirmen por escrito. Lo que declaré en mi registro sigue siendo cierto;
+> si algo cambia, lo actualizo antes de la salida.
+>
+> [Confirmo]
+
+Si la reserva tiene política de cancelación aceptada, se añade: «Si la fecha
+cambia, los plazos para cancelar se cuentan hacia la nueva fecha.»
+
+**Pantalla, «No puedo en esa fecha», grupo privado:**
+
+> **No puedo en esa fecha**
+>
+> No puedo ir a **{experiencia}** el {fecha_nueva}. Si mi grupo cambia a esa
+> fecha, salgo del grupo y recibo la devolución del **100 %** de lo que
+> pagué, a la misma forma de pago que usé. Si la fecha se queda en el
+> {fecha_anterior}, mi reserva sigue igual.
+>
+> [Confirmo]
+
+**Pantalla, «No puedo en esa fecha», salida pública:**
+
+> **No puedo en esa fecha**
+>
+> No puedo ir a **{experiencia}** el {fecha_nueva}. Mi reserva sigue en el
+> {fecha_anterior}.
+>
+> [Confirmo]
+
+**Después de responder:**
+
+> **Recibimos tu respuesta: puedes en la nueva fecha.** Tu reserva sigue en
+> el {fecha_anterior} hasta que te confirmemos el cambio.
+
+> **Recibimos tu respuesta: no puedes en esa fecha.** Tu reserva sigue en el
+> {fecha_anterior}. Te avisamos qué se decide.
+
+**Acuse a quien lo pidió** (al registrar la petición):
+
+> **Asunto:** {experiencia}: recibimos tu petición de cambio de fecha
+>
+> Hola, {nombre}:
+>
+> Recibimos tu petición de cambiar la salida de **{experiencia}** del
+> {fecha_anterior} al **{fecha_nueva}**. Ya les escribimos a las demás
+> personas que pagaron: el cambio necesita la respuesta de cada una. Te
+> avisamos en cuanto respondan. Mientras tanto, la salida sigue en el
+> {fecha_anterior}.
+
+**Cuando el cambio se confirma** (a quienes van):
+
+> **Asunto:** {experiencia}: tu salida cambió al {fecha_nueva}
+>
+> Hola, {nombre}:
+>
+> Quedó confirmado: la salida de **{experiencia}** se mueve del
+> {fecha_anterior} al **{fecha_nueva}**. Tu lugar y tu pago se quedan como
+> están; no pagas nada más.
+
+**Cuando la fecha se queda** (a todos):
+
+> **Asunto:** {experiencia}: la fecha de tu salida no cambia
+>
+> Hola, {nombre}:
+>
+> La salida de **{experiencia}** se queda el **{fecha_anterior}**. El cambio
+> que nos pidieron no se hizo porque no todas las personas pueden en la otra
+> fecha. Tu reserva sigue igual.
+
+**Cuando el grupo cambia sin esa persona:**
+
+> **Asunto:** {experiencia}: tu grupo cambió de fecha y va tu devolución
+>
+> Hola, {nombre}:
+>
+> Tu grupo cambió la salida de **{experiencia}** al {fecha_nueva}.
+> {por_que_sale} te devolvemos el **100 %** de lo que pagaste, a la misma
+> forma de pago que usaste. Sale a más tardar el siguiente día hábil; el
+> tiempo en que la veas reflejada depende de tu banco.
+
+`{por_que_sale}`: «Como nos dijiste que no puedes en esa fecha,» o «Como no
+recibimos tu respuesta,». En el segundo caso se añade al final el bloque de
+la bonificación del 20 % de §7.
