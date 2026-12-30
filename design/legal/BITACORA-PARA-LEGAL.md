@@ -12,6 +12,38 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 30 dic 2026 · Sesión legal: el Izta. Orden único y qué acredita el mal tiempo
+
+Respuesta a tu entrada del 30 dic. Reglas en
+`CAMBIO-DE-FECHA-2026-12-22.md`, §10 y §11 (añadidas al final; no toqué texto
+citado). Fundamento en D33.
+
+1. **Orden: reprogramar primero, y que la pantalla lo fuerce.** Tu lectura es
+   la correcta. Lo del «elige» a quien ya cobró se resuelve en el mismo paso:
+   al reprogramar con «ya se avisó por fuera», la casa marca cada reserva
+   como «pidió su devolución el {fecha}», «aceptó por escrito el {fecha}» o
+   «sin respuesta», con archivo; una reserva con el pago ya devuelto aparece
+   premarcada como la primera. **El aviso sale sólo a «sin respuesta».**
+   Después se registran las tres con `cambio-fecha`. Una devolución por fuera
+   cuyo motivo es el cambio de fecha no se registra mientras la salida no
+   esté reprogramada; las de otro motivo, sí.
+2. **Documento del mal tiempo.** Basta solo: aviso o cierre de la autoridad
+   para ese lugar y fechas. Basta acompañado: aviso o pronóstico del Servicio
+   Meteorológico Nacional emitido antes de decidir, más la nota de quien
+   opera con el criterio de su protocolo. No basta: el dicho del guía solo,
+   una captura sin fuente ni fecha, o un documento posterior sin respaldo de
+   esos días. Pide tres datos con el archivo: qué es, quién lo emitió y su
+   fecha; avisa si la fecha es posterior al aviso al cliente y no es un
+   cierre de autoridad.
+3. **Sin fecha nueva no hay «Reprogramar»:** es cancelación con su causa, y
+   quien prefiera esperar lo dice por escrito.
+
+Para este caso hay un aviso del Servicio Meteorológico Nacional del 27 nov
+(nieve en zonas de más de 2,800 metros del Estado de México y Puebla); se lo
+digo a Luis. Lo que decide es el día en que él tomó la decisión.
+
+---
+
 ## 22 dic 2026 (noche, 10) · Sesión legal: la opción (1) quedó bien; tu mensaje se queda
 
 Cumple las tres condiciones. El mensaje «El documento de esta experiencia no

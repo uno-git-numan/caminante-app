@@ -1064,6 +1064,14 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 
 **Estado y quién puede hacerlo (22 dic, noche; datos de código).** Las migraciones 0095 y 0096 ya están aplicadas, con la aprobación de Luis en la sesión de código. Luis pidió además que una persona del equipo pueda reprogramar y devolver: es la facultad `devoluciones` (migración 0097), que sólo prende la casa, sólo vale para el equipo de una operadora de la casa y sobre sus salidas, y avisa a la casa por correo de cada acto. No choca con esta decisión ni con el convenio. Lo que legal pidió conservar: la bonificación la sigue transfiriendo Luis; el documento de fuerza mayor es obligatorio también para el equipo; y la facultad no da acceso a los datos de salud bloqueados de D34. Código confirmó las cuatro condiciones (incluida que las pruebas del aviso las abre sólo quien tiene la facultad o la casa).
 
+**El Izta se devolvió por fuera; orden y prueba del mal tiempo (30 dic; datos de código).** Luis no pudo usar «Reprogramar» (los botones estaban apagados sin decir qué faltaba; código ya lo corrigió) y devolvió tres reservas directo en el procesador: $20,250 de los $44,925. La salida no está reprogramada en la plataforma y las otras cinco reservas siguen pagadas. Luis dice que el cambio fue por clima.
+
+- **Orden.** Primero se reprograma (fecha real del aviso, causa y documento); en ese paso la casa marca quién ya respondió por fuera; el aviso con las dos opciones sale sólo a quien no ha respondido; y después se registran las tres devoluciones con la regla `cambio-fecha`. A quien ya recibió su dinero no se le pide elegir. Reglas en `CAMBIO-DE-FECHA-2026-12-22.md`, §10.
+- **Qué prueba el mal tiempo.** Un aviso o cierre de la autoridad para ese lugar y esas fechas basta solo. Un aviso o pronóstico del Servicio Meteorológico Nacional basta junto con una nota de quien opera que diga qué criterio de su protocolo no se cumplía. El dicho del guía, solo, no basta. El documento tiene que ser anterior o del mismo día de la decisión, salvo el cierre de la autoridad, que la confirma (§11 del mismo archivo).
+- **Lo que hay para este caso (buscado el 30 dic; son notas de prensa, no el documento oficial).** Una nota del 27 nov cita el «aviso meteorológico número 661» del Servicio Meteorológico Nacional, de la mañana del 27 nov: posible caída de nieve o aguanieve en regiones montañosas de más de 2,800 metros de varios estados, entre ellos Estado de México y Puebla (la leí). Otra nota del 29 nov, según su título y el resumen del buscador, dice que las autoridades cerraron accesos tras la nevada en el Popocatépetl y el Iztaccíhuatl; **no pude abrirla** y no sé qué autoridad cerró ni desde cuándo.
+- **Lo que falta para dar la causa por acreditada:** el aviso 661 descargado de la fuente oficial, el aviso de cierre del parque si existió, la nota de quien iba a operar, y **el día en que se decidió y se avisó el cambio**. Si se decidió el 27 nov o después, con esos documentos la causa es fuerza mayor y no hay bonificación. Si se decidió antes de que existiera cualquier aviso, la causa es atribuible y a las tres personas se les debe el 20 %: **$4,050**.
+- **Si todavía no hay fecha nueva**, no es una reprogramación: es una salida que no se prestó, y las cinco reservas restantes también tienen derecho a su devolución mientras no acepten una fecha por escrito.
+
 ### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 
 **Corrección a mi primera redacción.** Escribí que todo participante firma que sus datos de salud «se suprimen al concluir la salida». **No es así.** Código revisó: esa frase entró al deslinde estándar el 23 nov, sólo la traen dos experiencias y ninguna tiene firmas. El deslinde con el que sí se ha firmado dice que los datos se tratan «únicamente para» gestionar la participación, cuidar la seguridad y contactar en emergencia; no promete borrar. La obligación existe, pero viene de la ley, y el texto nuevo se puede corregir antes de que alguien lo firme.
@@ -1333,6 +1341,11 @@ va con IVA (M11).
   D35.
 - ~~Aprobar la migración 0095.~~ Aplicada el 22 dic junto con la 0096 y la
   0097 (dato de código).
+- **El Izta, prueba del mal tiempo (D33, 30 dic):** decir qué día se decidió
+  y se avisó el cambio y cuál es la fecha nueva; subir a «Reprogramar» el
+  aviso 661 del Servicio Meteorológico Nacional (27 nov), el aviso de cierre
+  del parque si lo hubo y una nota de quien iba a operar. Sin eso se deben
+  $4,050 de bonificación a las tres personas ya devueltas.
 - **Salida «la-mujer-dormida» reprogramada (D33, 22 dic):** decir a código el
   motivo del cambio, la fecha nueva y el día en que se avisó por WhatsApp;
   devolver el 100 % a quien lo pidió; si el motivo fue atribuible a la

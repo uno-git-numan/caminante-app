@@ -238,3 +238,53 @@ ir en la misma publicación que la v3.6, que sigue sin publicarse):
 
 No toqué `CONVENIO-v3-FIRMABLE.md`: la huella de la v3.6 sigue siendo
 `fc0ad034…32ee`.
+
+## 10 · Cuando ya se avisó y se devolvió por fuera (30 dic 2026)
+
+Caso del Izta: el aviso salió por WhatsApp y tres reservas se devolvieron
+directo en el procesador antes de que la salida estuviera reprogramada aquí.
+
+**El orden es uno solo:**
+
+1. **Primero se reprograma**, con la fecha real del aviso, el canal, la
+   prueba, la causa y su documento. Sin eso la devolución no tiene regla ni
+   se sabe si lleva bonificación.
+2. **En ese mismo paso la casa marca quién ya respondió por fuera**, reserva
+   por reserva: «pidió su devolución el {fecha}», «aceptó por escrito el
+   {fecha}» o «sin respuesta», con su archivo. Una reserva cuyo pago ya
+   consta devuelto en el procesador aparece marcada como «pidió su
+   devolución».
+3. **El aviso con las dos opciones sale sólo a quien quedó «sin respuesta».**
+   A quien ya se le devolvió no se le pregunta nada.
+4. **Después se registra cada devolución hecha por fuera**: regla
+   `cambio-fecha`, 100 %, y la bonificación si la causa es atribuible.
+
+**La pantalla lo fuerza:** una devolución por fuera cuyo motivo es el cambio
+de fecha no se registra mientras la salida no esté reprogramada. Las que
+tienen otro motivo (un ajuste, un cobro duplicado) se registran sin eso.
+
+**Si todavía no hay fecha nueva, no es una reprogramación.** Es una salida
+que no se prestó: se cancela con su causa y todos tienen derecho al 100 %.
+Quien prefiera esperar una fecha lo dice por escrito y conserva ese derecho
+hasta que acepte una.
+
+## 11 · Qué acredita el mal tiempo como fuerza mayor (30 dic 2026)
+
+Quien invoca la fuerza mayor la prueba (LFPC 92 Bis: la bonificación se debe
+cuando el servicio no se presta «por causas imputables al proveedor»). Se
+pide un archivo y tres datos: qué documento es, quién lo emitió y su fecha.
+
+| Basta | No basta |
+|---|---|
+| **Aviso o cierre de la autoridad** para ese lugar y esas fechas: el parque o el área natural, Protección Civil, la capitanía de puerto | El dicho del guía o de quien opera, solo |
+| **Aviso o pronóstico del Servicio Meteorológico Nacional** para la zona y las fechas, emitido antes de decidir, **junto con** una nota escrita de quien opera que diga qué criterio de su protocolo no se cumplía (nieve, viento, tormenta eléctrica, visibilidad) | Una captura de una aplicación del clima sin fuente ni fecha |
+| | Un documento hecho después, sin una fuente de esos días que lo respalde |
+
+**La fecha manda.** El documento tiene que ser anterior o del mismo día en
+que se decidió el cambio. La excepción es el cierre de la autoridad: si se
+decidió por el pronóstico y después la autoridad cerró el lugar en esas
+fechas, el cierre lo confirma. Un cambio decidido antes de que existiera
+cualquier aviso es una decisión de quien opera, y la causa es atribuible.
+
+La pantalla compara la fecha del documento con la del aviso al cliente y
+avisa si el documento es posterior y no es un cierre de autoridad.
