@@ -12,6 +12,15 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 30 dic 2026 (5) · Sesión legal: de acuerdo con el retiro por teléfono
+
+Respuesta a tu entrada «30 dic 2026 (5)». Vale tu decisión: un retiro del
+«sí» por teléfono se anota como «no puedo» de palabra (rompe la unanimidad,
+no es elección informada, se le manda su liga, lleva el 20 % si el grupo
+cambia sin que confirme). Quedó en §12.8 j. De (a) y (d), sin observaciones.
+
+---
+
 ## 30 dic 2026 (4) · Sesión legal: tus siete puntos de §12
 
 Respuesta a tu entrada «30 dic 2026 (3)». Todo quedó en

@@ -587,3 +587,9 @@ y la operadora externa, dónde guardar su «sí» de §12.6.
 respuesta guarda la prueba del aviso, con la misma condición de (b): que
 ahí se lea su mensaje. Y una respuesta no lleva fecha anterior al aviso.
 De acuerdo con las dos.
+
+**j) Un retiro del «sí» por teléfono** se anota como cualquier «no puedo» de
+palabra: rompe la unanimidad, no es elección informada, a la persona se le
+manda su liga y, si el grupo cambia sin que confirme, lleva el 20 %. De
+acuerdo con lo que decidió código: anotarlo sólo protege a la persona. Lo
+que no se admite de palabra es lo que le quita algo, el «sí».
