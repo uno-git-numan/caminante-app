@@ -39,6 +39,7 @@ import { ESTADOS_PAGADOS } from "@/lib/cancelacion/cupo-servidor";
 import { cdmxDay, formatDiaMes } from "@/lib/admin/formato";
 import type { Experience } from "@/lib/experiences/types";
 import { claveDeSalida, faltaParaSalirDe } from "@/lib/operadores/para-salir";
+import { devueltoPorFuera, type PagoParaFuera } from "@/lib/payments/por-fuera";
 import { cambiosDeSalidas, type CambioDeSalida } from "@/lib/cancelacion/cambio-fecha-servidor";
 
 const TZ = "America/Mexico_City";
@@ -59,6 +60,13 @@ export type PersonaFirmada = { nombre: string; fecha: string };
  * ahí no hay dinero por diseño (design/encuesta-v2/LIMITES.md); además la
  * devolución sale de la cuenta de NUMAN HUB, no de la suya.
  */
+export type PersonaDevueltaPorFuera = {
+  reservationId: string;
+  nombre: string;
+  /** Lo que Stripe devolvió, según la base. La acción lo comprueba contra Stripe. */
+  monto: number;
+};
+
 export type PersonaReembolsable = {
   reservationId: string;
   nombre: string;
@@ -177,6 +185,11 @@ export type Salida = {
   firmadosLista: PersonaFirmada[];
   /** Vacío para un operador: los reembolsos son de la casa. */
   reembolsables: PersonaReembolsable[];
+  /**
+   * Reservas a las que se les devolvió todo directo en Stripe y siguen con su
+   * lugar: falta registrar la devolución aquí (cierra el lugar y deja el motivo).
+   */
+  devueltasPorFuera: PersonaDevueltaPorFuera[];
   /** La cláusula de cupo mínimo de esta salida (D26). La ven la casa y la operadora. */
   grupoMinimo: GrupoMinimoDeSalida;
   /**
@@ -342,7 +355,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
 
   const [{ data: paysRaw }, { data: reemsRaw }] = devuelve
     ? await Promise.all([
-        sb.from("payments").select("reservation_id, amount_mxn, status, method, paid_at"),
+        sb.from("payments").select("id, reservation_id, amount_mxn, refunded_mxn, status, method, paid_at"),
         sb.from("reembolsos").select("id, payment_id, reservation_id, estado"),
       ])
     : [{ data: null }, { data: null }];
@@ -417,6 +430,19 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       porStripe: (prev?.porStripe ?? true) && p.method === "stripe",
     });
   }
+  // Lo devuelto directo en Stripe: pagos devueltos por completo que no tienen
+  // renglón en el libro. La reserva sigue viva y nadie escribió por qué.
+  const pagosPorResv = new Map<string, PagoParaFuera[]>();
+  for (const p of (paysRaw ?? []) as (PagoParaFuera & { reservation_id: string | null })[]) {
+    if (!p.reservation_id || !p.id) continue;
+    pagosPorResv.set(p.reservation_id, [...(pagosPorResv.get(p.reservation_id) ?? []), p]);
+  }
+  const pagosConLibro = new Set(
+    ((reemsRaw ?? []) as { payment_id: string | null; estado: string }[])
+      .filter((r) => r.payment_id && (r.estado === "solicitado" || r.estado === "confirmado"))
+      .map((r) => r.payment_id as string),
+  );
+
   // Reserva → id del reembolso VIVO. Se guarda el id, no solo un booleano: sin
   // él, un reembolso atorado no se puede destrabar desde la pantalla.
   const reembolsoVivo = new Map<string, string>();
@@ -545,6 +571,16 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
           })
           .filter((x): x is PersonaReembolsable => x !== null)
       : [];
+    const devueltasPorFuera: PersonaDevueltaPorFuera[] = devuelve
+      ? mias
+          .map((r) => {
+            const d = devueltoPorFuera(pagosPorResv.get(r.id) ?? [], pagosConLibro);
+            if (!d.cerrable) return null;
+            const c = cById.get(r.contact_id);
+            return { reservationId: r.id, nombre: c?.full_name || c?.email || "—", monto: d.monto };
+          })
+          .filter((x): x is PersonaDevueltaPorFuera => x !== null)
+      : [];
 
     const firmadosLista: PersonaFirmada[] = mias
       .filter((r) => firmadoPorResv.has(r.id))
@@ -633,6 +669,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       pendientes,
       firmadosLista,
       reembolsables,
+      devueltasPorFuera,
       cambio: cambios.get(s.id) ?? null,
       grupoMinimo: (() => {
         const c = clausPorSlot.get(s.id);

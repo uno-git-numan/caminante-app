@@ -18,6 +18,7 @@ import { setSlotStatusAction, updateSlot } from "@/lib/admin/eventos-actions";
 import {
   reembolsarPersona,
   cancelarSalidaYReembolsar,
+  registrarDevolucionPorFuera,
   verificarReembolso,
 } from "@/lib/payments/reembolsos";
 import { iniciales } from "@/lib/admin/formato";
@@ -29,6 +30,7 @@ import {
   type PropuestaReembolso,
 } from "@/lib/cancelacion/politica";
 import { pideDocumento } from "@/lib/cancelacion/documento";
+import { faltaParaReembolsar, fraseDeFalta } from "@/lib/cancelacion/que-falta";
 import { mandarmeUnaPrueba } from "@/lib/feedback/prueba";
 import { generarLinkDeGrupo } from "@/lib/feedback/link-grupo";
 import SuEspacio from "@/app/caminante/admin/ui/SuEspacio";
@@ -287,6 +289,53 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
         </label>
       </div>
 
+      {s.devueltasPorFuera.length ? (
+        // Devueltas desde el tablero de Stripe: el dinero ya volvió, pero la
+        // reserva sigue viva y nadie escribió por qué (ver por-fuera.ts).
+        <div style={{ marginTop: 14, padding: "10px 12px", border: "1px solid rgba(179,53,23,.3)", borderRadius: 10 }}>
+          <b style={{ fontSize: 13 }}>
+            {s.devueltasPorFuera.length === 1
+              ? "1 reserva ya se devolvió directo en Stripe y sigue con su lugar"
+              : `${s.devueltasPorFuera.length} reservas ya se devolvieron directo en Stripe y siguen con su lugar`}
+          </b>
+          <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 4 }}>
+            Registrar <b>no mueve dinero</b>: comprueba la devolución contra Stripe, cancela su lugar, guarda el motivo y
+            el día del aviso de arriba, y le manda a la persona el correo de su reembolso.
+          </p>
+          {s.devueltasPorFuera.map((d) => (
+            <div key={d.reservationId} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+              <span className="av">{iniciales(d.nombre)}</span>
+              <span style={{ fontSize: 14 }}>{d.nombre}</span>
+              <span className="mut" style={{ fontSize: 12.5 }}>devuelto {mxn(d.monto)}</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={!!ocupado || !motivo.trim() || !avisoIso}
+                onClick={async () => {
+                  setOcupado(d.reservationId);
+                  setAviso(null);
+                  const r = await registrarDevolucionPorFuera(d.reservationId, motivo, avisoIso ?? undefined);
+                  setAviso(
+                    r.ok
+                      ? { ok: true, texto: [`Quedó registrada la devolución de ${mxn(r.monto)} y su lugar cancelado. Si tiene correo registrado, le sale el de su reembolso.`, ...r.avisos].join(" · ") }
+                      : { ok: false, texto: r.error },
+                  );
+                  setOcupado("");
+                  onListo();
+                }}
+              >
+                {ocupado === d.reservationId ? "Comprobando con Stripe…" : "Registrar y liberar su lugar"}
+              </button>
+            </div>
+          ))}
+          {!motivo.trim() || !avisoIso ? (
+            <p role="status" style={{ fontSize: 12.5, marginTop: 6, color: "var(--orange)" }}>
+              {fraseDeFalta([...(!avisoIso ? ["la fecha y la hora del aviso"] : []), ...(!motivo.trim() ? ["el motivo, arriba"] : [])])}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {s.reembolsables.length === 0 ? (
         <p className="mut" style={{ fontSize: 12.5, marginTop: 12 }}>
           Nadie de esta salida tiene un cobro vivo que devolver.
@@ -305,6 +354,14 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
             const soloReferencia =
               prop != null && r.caso != null && !r.caso.aceptada && prop.regla !== "arrepentimiento-legal" && prop.regla !== "operacion" && prop.regla !== "cambio-fecha";
             const faltaMotivo = (cambiada || prop == null || soloReferencia) && !motivo.trim();
+            // La misma lista apaga el botón y dice qué falta (ver que-falta.ts).
+            const faltan = faltaParaReembolsar({
+              hayAviso: !!avisoIso,
+              avisoAntesDeReservar: avisoAntesDeReservar(r),
+              monto,
+              pagado: r.monto,
+              faltaMotivo,
+            });
             return (
               <div key={r.reservationId} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -350,7 +407,7 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
-                        disabled={!!ocupado || !montoSirve || faltaMotivo || !avisoIso || avisoAntesDeReservar(r)}
+                        disabled={!!ocupado || faltan.length > 0 || !montoSirve}
                         onClick={async () => {
                           setOcupado(r.reservationId);
                           setAviso(null);
@@ -371,6 +428,11 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
                     </>
                   )}
                 </div>
+                {!r.enCurso && r.porStripe && faltan.length ? (
+                  <p role="status" style={{ fontSize: 12.5, lineHeight: 1.55, marginTop: 4, marginLeft: 44, color: "var(--orange)" }}>
+                    {fraseDeFalta(faltan)}
+                  </p>
+                ) : null}
                 {!r.enCurso ? (
                   <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.55, marginTop: 4, marginLeft: 44 }}>
                     {prop ? (

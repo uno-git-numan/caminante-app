@@ -18,6 +18,7 @@ import type { Salida } from "@/lib/admin/salidas";
 import { iniciales } from "@/lib/admin/formato";
 import { FUERZA_MAYOR, type ClaseFuerzaMayor } from "@/lib/cancelacion/politica";
 import { pideDocumento } from "@/lib/cancelacion/documento";
+import { faltaParaReprogramar, fraseDeFalta } from "@/lib/cancelacion/que-falta";
 import {
   ASUNTO_AVISO,
   BOTON_DEVOLUCION,
@@ -111,7 +112,23 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const causaLista = causa === "imputable" || causa === "cupo-minimo" || (causa === "fuerza-mayor" && clase !== "" && !faltaDocumento);
   const pruebaObligada = porFuera && (canal === "whatsapp" || canal === "correo");
   const avisoListo = !porFuera || (!!avisoEl && avisoEl <= hoy && (!pruebaObligada || !!prueba));
-  const listo = !!ini && !iniErr && !finErr && !!etiqueta.trim() && causaLista && !!motivo.trim() && avisoListo;
+  // La misma lista enciende el botón y dice qué falta (ver que-falta.ts).
+  const faltan = faltaParaReprogramar({
+    inicio: ini,
+    inicioPasado: iniErr,
+    finAntes: finErr,
+    etiqueta,
+    causa,
+    clase,
+    faltaDocumento,
+    motivo,
+    porFuera,
+    avisoEl,
+    hoy,
+    pruebaObligada,
+    hayPrueba: !!prueba,
+  });
+  const listo = faltan.length === 0 && causaLista && avisoListo;
 
   // Lo que va a leer cada persona, armado con el mismo texto de legal que
   // manda el servidor. El plazo puede no calcularse (año sin días de descanso).
@@ -276,6 +293,19 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
 
       {aviso ? (
         <p style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: aviso.ok ? "var(--forest)" : "var(--orange)" }}>{aviso.texto}</p>
+      ) : null}
+
+      {s.devueltasPorFuera.length ? (
+        <p role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: "var(--orange)" }}>
+          {s.devueltasPorFuera.length === 1
+            ? "1 reserva de esta salida ya se devolvió directo en Stripe y sigue con su lugar: si reprogramas ahora, también recibe el aviso para elegir."
+            : `${s.devueltasPorFuera.length} reservas de esta salida ya se devolvieron directo en Stripe y siguen con su lugar: si reprogramas ahora, también reciben el aviso para elegir.`}{" "}
+          Se registran en «Reembolsar o cancelar».
+        </p>
+      ) : null}
+
+      {!listo && !ocupado && faltan.length ? (
+        <p role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: "var(--orange)" }}>{fraseDeFalta(faltan)}</p>
       ) : null}
 
       <div className="act-row">

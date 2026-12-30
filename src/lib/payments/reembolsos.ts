@@ -21,8 +21,9 @@
 import { revalidatePath } from "next/cache";
 import { avisarALaCasaSiEquipo, devuelveEnSalida, FUERA_DE_SU_ALCANCE, quienDevuelve } from "@/lib/auth/devoluciones";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { getStripeServerClient, toStripeAmount } from "@/lib/payments/stripe";
-import { cerrarDesdeStripe, marcarCerradoSinCargo } from "@/lib/payments/refunds";
+import { fromStripeAmount, getStripeServerClient, toStripeAmount } from "@/lib/payments/stripe";
+import { cerrarDesdeStripe, cerrarReembolsoDelPanel, marcarCerradoSinCargo } from "@/lib/payments/refunds";
+import { devueltoPorFuera, MARCA_POR_FUERA } from "@/lib/payments/por-fuera";
 import { admisionDevuelta } from "@/lib/operadores/admision";
 import {
   baseDelCaso,
@@ -422,6 +423,147 @@ export async function reembolsarPersona(
   );
   revalidatePath("/caminante/admin/salidas");
   return { ok: true, reembolsados: n, monto, avisos };
+}
+
+/**
+ * REGISTRAR UNA DEVOLUCIÓN QUE YA SE HIZO DIRECTO EN STRIPE.
+ *
+ * No mueve dinero: el dinero ya volvió. Cierra lo que el tablero de Stripe no
+ * cierra —el lugar, el motivo por escrito y el correo a la persona— por el
+ * mismo camino que un reembolso del panel (`cerrarReembolsoDelPanel`).
+ *
+ * Antes de escribir se le pregunta a Stripe, pago por pago: lo que devolvió
+ * tiene que ser lo que dice la base. Si no cuadra, no se registra nada de ese
+ * pago y se dice.
+ *
+ * Si la salida cambió de fecha y esta reserva no aceptó la nueva (D33), queda
+ * con la regla `cambio-fecha` y, si le corresponde, nace su bonificación —
+ * igual que si se hubiera devuelto desde aquí.
+ */
+export async function registrarDevolucionPorFuera(
+  reservationId: string,
+  motivo: string,
+  /** Cuándo pidió la persona su devolución (ISO). Sin él, ahora. */
+  avisoAt?: string,
+): Promise<ResultadoReembolso> {
+  const auth = await quienDevuelve();
+  if (!auth.ok) return { ok: false, error: auth.error };
+  if (!motivo.trim()) return { ok: false, error: "Escribe por qué se devolvió: es lo único que queda escrito de esta devolución." };
+
+  const sb = createSupabaseAdminClient();
+  const { data: resv } = await sb.from("reservations").select("id, slot_id, status").eq("id", reservationId).maybeSingle();
+  if (!resv) return { ok: false, error: "No se encontró esa reserva." };
+  if (!(await devuelveEnSalida(auth, resv.slot_id as string | null))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
+  if (resv.status === "cancelled") return { ok: false, error: "Esa reserva ya está cancelada." };
+
+  const aviso = avisoAt ?? new Date().toISOString();
+  const tAviso = new Date(aviso).getTime();
+  if (!Number.isFinite(tAviso)) return { ok: false, error: "La fecha del aviso no se entiende." };
+  if (tAviso > Date.now() + 5 * 60_000) return { ok: false, error: "El aviso no puede tener fecha futura." };
+
+  const { data: pagosRaw, error: errPagos } = await sb
+    .from("payments")
+    .select("id, status, amount_mxn, refunded_mxn, provider_ref, method, canal_cobro")
+    .eq("reservation_id", reservationId);
+  if (errPagos) return { ok: false, error: `No se pudieron leer los pagos de la reserva: ${errPagos.message}` };
+  type Fila = { id: string; status: string; amount_mxn: number | null; refunded_mxn: number | null; provider_ref: string | null; method: string | null; canal_cobro: string | null };
+  const pagos = (pagosRaw ?? []) as Fila[];
+  const { data: libro, error: errLibro } = pagos.length
+    ? await sb.from("reembolsos").select("payment_id").in("payment_id", pagos.map((p) => p.id)).in("estado", ["solicitado", "confirmado"])
+    : { data: [], error: null };
+  if (errLibro) return { ok: false, error: `No se pudo leer el libro de reembolsos: ${errLibro.message}` };
+  const d = devueltoPorFuera(pagos, new Set(((libro ?? []) as { payment_id: string }[]).map((r) => r.payment_id)));
+  if (!d.pagos.length) return { ok: false, error: "Esa reserva no tiene ninguna devolución hecha por fuera sin registrar." };
+  if (!d.cerrable) {
+    return {
+      ok: false,
+      error: `Esa reserva todavía tiene $${d.vivo.toLocaleString("es-MX")} cobrados sin devolver: devuélvelos con «Reembolsar», o si fue un ajuste de precio no hay nada que cerrar.`,
+    };
+  }
+
+  // ── Lo que dice Stripe, pago por pago ──────────────────────────────────────
+  const avisos: string[] = [];
+  const verificados: { pago: Fila; monto: number; refundId: string }[] = [];
+  const stripe = getStripeServerClient();
+  for (const pago of d.pagos as Fila[]) {
+    if (pago.method !== "stripe" || !pago.provider_ref) {
+      avisos.push(`Un pago de $${Number(pago.amount_mxn || 0).toLocaleString("es-MX")} no pasó por Stripe: no se puede comprobar aquí.`);
+      continue;
+    }
+    try {
+      const lista = await stripe.refunds.list({ payment_intent: pago.provider_ref, limit: 100 });
+      const hechas = lista.data.filter((r) => r.status === "succeeded");
+      const devuelto = fromStripeAmount(hechas.reduce((s, r) => s + r.amount, 0));
+      const enBase = Number(pago.refunded_mxn || 0);
+      if (!hechas.length || Math.abs(devuelto - enBase) > 0.01) {
+        avisos.push(`Stripe dice que devolvió $${devuelto.toLocaleString("es-MX")} de un pago y la base dice $${enBase.toLocaleString("es-MX")}: no se registró. Hay que revisarlo.`);
+        continue;
+      }
+      // El más reciente es la llave del renglón (la lista viene de nuevo a viejo).
+      verificados.push({ pago, monto: devuelto, refundId: hechas[0].id });
+      if ((pago.canal_cobro ?? "casa") !== "casa") {
+        avisos.push("Ese cobro pasó por la cuenta de la operadora: una devolución hecha en Stripe no deshace sola la transferencia ni la comisión. Revísalo en Pagos.");
+      }
+    } catch (e) {
+      avisos.push(`No se pudo consultar Stripe: ${(e as Error).message}`);
+    }
+  }
+  if (!verificados.length) return { ok: false, error: avisos.join(" ") || "No se pudo comprobar ninguna devolución contra Stripe." };
+  const total = Math.round(verificados.reduce((s, v) => s + v.monto, 0) * 100) / 100;
+
+  // ── ¿Fue por el cambio de fecha? (D33) ─────────────────────────────────────
+  const cambio = await cambioDeReserva(sb, reservationId, (resv.slot_id as string | null) ?? null).catch(() => null);
+  const porCambio = devuelvePorCambio(cambio);
+  if (porCambio && cambio.respuesta.con_bonificacion) {
+    const b = await crearBonificaciones(sb, {
+      slotId: cambio.cambio.slot_id,
+      porReserva: new Map([[reservationId, total]]),
+      canceladaAt: cambio.respuesta.respondio_at ?? aviso,
+      quien: auth.quien,
+    });
+    if (!b.ok) return { ok: false, error: `${b.error} No se registró nada.` };
+    if (b.creadas) avisos.push(`Quedó por pagar su bonificación del 20 %: $${b.total.toLocaleString("es-MX")}, por transferencia.`);
+  }
+
+  let n = 0;
+  let monto = 0;
+  for (const v of verificados) {
+    const { error: errFila } = await sb.from("reembolsos").insert({
+      payment_id: v.pago.id,
+      reservation_id: reservationId,
+      slot_id: (resv.slot_id as string | null) ?? null,
+      stripe_refund_id: v.refundId,
+      monto_mxn: v.monto,
+      motivo: `${MARCA_POR_FUERA} ${motivo.trim()}`,
+      origen: "persona",
+      cancela_reserva: true,
+      solicitado_por: auth.quien,
+      aviso_at: aviso,
+      ...(porCambio ? { regla: "cambio-fecha", propuesto_mxn: v.monto } : {}),
+    });
+    if (errFila) {
+      avisos.push(errFila.code === "23505" ? "Esa devolución ya estaba registrada." : `No se pudo registrar una devolución: ${errFila.message}`);
+      continue;
+    }
+    // Confirma el renglón, cancela la reserva (libera el lugar) y manda el correo.
+    await cerrarReembolsoDelPanel(sb, v.pago.id);
+    n += 1;
+    monto += v.monto;
+  }
+  if (!n) return { ok: false, error: avisos.join(" ") || "No se registró nada." };
+
+  const { data: despues } = await sb.from("reservations").select("status").eq("id", reservationId).maybeSingle();
+  if (despues?.status !== "cancelled") avisos.push("La devolución quedó registrada pero el lugar NO se pudo cancelar: revísalo.");
+
+  await avisarALaCasaSiEquipo(
+    auth,
+    resv.slot_id as string | null,
+    "devolucion",
+    `Registro de una devolución hecha directo en Stripe${porCambio ? " · regla «cambio-fecha»" : ""}. Motivo: ${motivo.trim()}.`,
+    monto,
+  );
+  revalidatePath("/caminante/admin/salidas");
+  return { ok: true, reembolsados: n, monto: Math.round(monto * 100) / 100, avisos };
 }
 
 /**
