@@ -23,6 +23,7 @@ import { avisarALaCasaSiEquipo, devuelveEnSalida, FUERA_DE_SU_ALCANCE, quienDevu
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { fromStripeAmount, getStripeServerClient, toStripeAmount } from "@/lib/payments/stripe";
 import { cerrarDesdeStripe, cerrarReembolsoDelPanel, marcarCerradoSinCargo } from "@/lib/payments/refunds";
+import { porQueNoSeRegistraPorFuera } from "@/lib/cancelacion/respuestas-por-fuera";
 import { devueltoPorFuera, MARCA_POR_FUERA } from "@/lib/payments/por-fuera";
 import { admisionDevuelta } from "@/lib/operadores/admision";
 import {
@@ -444,10 +445,17 @@ export async function registrarDevolucionPorFuera(
   reservationId: string,
   motivo: string,
   /** Cuándo pidió la persona su devolución (ISO). Sin él, ahora. */
-  avisoAt?: string,
+  avisoAt: string | undefined,
+  /**
+   * ¿Se devolvió por el cambio de fecha de la salida? (legal, D33 §10). Si sí,
+   * la salida tiene que estar reprogramada: de ahí salen la regla y la
+   * bonificación. Por otro motivo (un ajuste, un cobro duplicado) no hace falta.
+   */
+  porCambioDeFecha: boolean,
 ): Promise<ResultadoReembolso> {
   const auth = await quienDevuelve();
   if (!auth.ok) return { ok: false, error: auth.error };
+  if (typeof porCambioDeFecha !== "boolean") return { ok: false, error: "Di si se devolvió por el cambio de fecha o por otro motivo." };
   if (!motivo.trim()) return { ok: false, error: "Escribe por qué se devolvió: es lo único que queda escrito de esta devolución." };
 
   const sb = createSupabaseAdminClient();
@@ -512,8 +520,14 @@ export async function registrarDevolucionPorFuera(
   const total = Math.round(verificados.reduce((s, v) => s + v.monto, 0) * 100) / 100;
 
   // ── ¿Fue por el cambio de fecha? (D33) ─────────────────────────────────────
-  const cambio = await cambioDeReserva(sb, reservationId, (resv.slot_id as string | null) ?? null).catch(() => null);
+  // La regla `cambio-fecha` sólo si se dijo que fue por eso Y la salida está
+  // reprogramada. Se decide ANTES de escribir nada.
+  const cambio = porCambioDeFecha ? await cambioDeReserva(sb, reservationId, (resv.slot_id as string | null) ?? null).catch(() => null) : null;
   const porCambio = devuelvePorCambio(cambio);
+  if (porCambioDeFecha) {
+    const mal = porQueNoSeRegistraPorFuera({ porCambioDeFecha: true, reprogramada: !!cambio, acepto: !!cambio && !porCambio });
+    if (mal) return { ok: false, error: mal };
+  }
   if (porCambio && cambio.respuesta.con_bonificacion) {
     const b = await crearBonificaciones(sb, {
       slotId: cambio.cambio.slot_id,

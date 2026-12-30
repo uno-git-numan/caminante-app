@@ -2440,3 +2440,33 @@ con el motivo que escriba la casa.
    atribuible y a esas tres se les debe el 20 % ($4,050 sobre $20,250). ¿Qué
    documento basta para «mal tiempo»: pronóstico, aviso del parque, reporte
    del guía?
+
+---
+
+## 30 dic 2026 · De código: §10 construido; §11 espera migración; sigue abierta «lo pidió el cliente»
+
+**§10 (orden único), construido** sobre tu commit 9b7af26:
+- «Reprogramar» → con «Ya se le avisó al grupo por fuera» aparece **«¿Quién ya
+  respondió por fuera?»**: cada reserva pagada con «Sin respuesta» · «Pidió su
+  devolución» · «Aceptó por escrito», su día, canal y archivo. Una reserva con
+  su pago ya devuelto en el procesador nace marcada «Pidió su devolución» y no
+  se puede desmarcar; el servidor rechaza reprogramar si falta.
+- La respuesta se escribe en el mismo paso (misma función que el registro a
+  mano de §5) y **el aviso con las dos opciones sale sólo a quien quedó sin
+  respuesta**.
+- «Registrar y liberar su lugar» pregunta **por qué se devolvió**. «Por el
+  cambio de fecha» no se registra sin reprogramación vigente (ni si esa
+  reserva aceptó la fecha nueva); «por otro motivo» sí.
+- **Dos cosas que decidí y te toca confirmar:** (a) si no se sube un archivo
+  por persona, la respuesta guarda **la prueba del aviso** (el mismo chat
+  exportado); (b) una respuesta no puede tener fecha anterior al aviso.
+
+**§11 (qué acredita el mal tiempo): NO construido todavía.** Los tres datos
+del documento (qué es, quién lo emitió, su fecha) no tienen dónde guardarse:
+`slot_reprogramaciones` es append-only y sólo tiene `documento_path`. Es
+migración; la junto con la de abajo para pedir una sola aprobación a Luis.
+Hoy la pantalla sigue pidiendo sólo el archivo.
+
+**Sigue abierta mi pregunta de hoy:** el cambio de fecha que pide el cliente
+(grupo privado de las monarcas, 22–23 ene → 15 ene, 6 reservas pagadas). Luis
+está detenido en eso.

@@ -51,6 +51,8 @@ import {
 import { experienceTitle } from "@/lib/admin/queries";
 import type { Experience } from "@/lib/experiences/types";
 import { fechaLimiteInicial } from "@/lib/grupo/salida-privada";
+import { devueltoPorFuera, type PagoParaFuera } from "@/lib/payments/por-fuera";
+import { conPruebaDelAviso, porQueNoSeMarcan, type RespuestaPorFuera } from "./respuestas-por-fuera";
 
 type Ok<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -84,11 +86,16 @@ export type EntradaReprogramar = {
   avisadoPorFuera: { el: string; canal: CanalAviso; prueba: string | null } | null;
   /** La salida se cerró sola al pasar su fecha: vuelve a la venta en la nueva. */
   reabrir: boolean;
+  /**
+   * Quién ya respondió por fuera (legal, D33 §10): se escribe en el mismo paso
+   * y a esas reservas NO les sale el aviso con las dos opciones.
+   */
+  respondieronPorFuera?: RespuestaPorFuera[];
 };
 
 export async function reprogramarSalida(
   i: EntradaReprogramar,
-): Promise<Ok<{ reservas: number; enviados: number; sinCorreo: number; fallidos: number; responderHasta: string }>> {
+): Promise<Ok<{ reservas: number; enviados: number; sinCorreo: number; fallidos: number; responderHasta: string; yaRespondieron: number; sinAnotar: number }>> {
   const auth = await quienDevuelve();
   if (!auth.ok) return auth;
   if (!(await devuelveEnSalida(auth, i.slotId))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
@@ -162,6 +169,38 @@ export async function reprogramarSalida(
     .in("status", [...ESTADOS_PAGADOS]);
   if (errRs) return { ok: false, error: `No se pudieron leer las reservas de la salida: ${errRs.message}.` };
   const reservas = (rs ?? []) as { id: string; clausula_minimo: number | null; clausula_limite: string | null }[];
+
+  // Quién ya respondió por fuera. Una reserva con su pago ya devuelto en el
+  // procesador TIENE que venir marcada como «pidió su devolución» (§10.2).
+  let marcadas: RespuestaPorFuera[] = i.respondieronPorFuera ?? [];
+  {
+    const idsResv = reservas.map((r) => r.id);
+    const { data: pagosRaw, error: errPagos } = idsResv.length
+      ? await sb.from("payments").select("id, reservation_id, status, amount_mxn, refunded_mxn").in("reservation_id", idsResv)
+      : { data: [], error: null };
+    if (errPagos) return { ok: false, error: `No se pudieron leer los pagos de la salida: ${errPagos.message}. La fecha no se movió.` };
+    const pagos = (pagosRaw ?? []) as (PagoParaFuera & { reservation_id: string })[];
+    const { data: libro, error: errLibro } = pagos.length
+      ? await sb.from("reembolsos").select("payment_id").in("payment_id", pagos.map((p) => p.id)).in("estado", ["solicitado", "confirmado"])
+      : { data: [], error: null };
+    if (errLibro) return { ok: false, error: `No se pudo leer el libro de reembolsos: ${errLibro.message}. La fecha no se movió.` };
+    const conLibro = new Set(((libro ?? []) as { payment_id: string }[]).map((r) => r.payment_id));
+    const devueltas = idsResv.filter((id) => devueltoPorFuera(pagos.filter((p) => p.reservation_id === id), conLibro).cerrable);
+    const mal = porQueNoSeMarcan({
+      marcadas,
+      pagadas: idsResv,
+      devueltas,
+      aviso: i.avisadoPorFuera ? { el: i.avisadoPorFuera.el, prueba: avisoPrueba } : null,
+      hoy,
+    });
+    if (mal) return { ok: false, error: mal };
+    for (const m of marcadas) {
+      if (m.prueba != null && !rutaDePruebaValida(m.prueba)) return { ok: false, error: "El archivo de una respuesta no se subió bien: súbelo otra vez." };
+    }
+    marcadas = conPruebaDelAviso(marcadas, avisoPrueba);
+    // Lo registrado a mano lleva el nombre de quien lo registró (lo exige la base).
+    if (marcadas.length && !auth.quien) return { ok: false, error: "No se pudo identificar tu sesión: vuelve a entrar y reprograma otra vez." };
+  }
 
   let encuesta = false;
   if (reservas.length) {
@@ -249,7 +288,33 @@ export async function reprogramarSalida(
   // El aviso sale el mismo día (D33 §7). Si un correo falla, el cambio ya está
   // escrito: se reenvía desde la cápsula.
   const cambio = await ultimoCambio(sb, slot.id);
-  const envio = cambio ? await mandarAvisos(sb, cambio) : { enviados: 0, sinCorreo: 0, fallidos: reservas.length };
+
+  // Primero lo que ya se respondió por fuera; después el aviso, que sale sólo
+  // a quien quedó «sin respuesta» (§10.3). Una marca que no se pueda escribir
+  // no manda el aviso a esa reserva: se dice, y se anota a mano desde
+  // «Cambio de fecha».
+  let sinAnotar = 0;
+  if (cambio && marcadas.length) {
+    const { data: filas } = await sb
+      .from("reprogramacion_respuestas")
+      .select("id, reprogramacion_id, reservation_id, token, con_bonificacion, respuesta, respondio_at, canal, prueba_path, aviso_enviado_at, recordatorio_at")
+      .eq("reprogramacion_id", cambio.id)
+      .in("reservation_id", marcadas.map((m) => m.reservationId));
+    const porReserva = new Map(((filas ?? []) as FilaRespuesta[]).map((f) => [f.reservation_id, f]));
+    for (const m of marcadas) {
+      const fila = porReserva.get(m.reservationId);
+      const r = fila
+        ? await registrarEleccion(sb, { fila, eleccion: m.eleccion, cuando: m.el === hoy ? ahora.toISOString() : mediodia(m.el), canal: m.canal, quien: auth.quien, prueba: m.prueba })
+        : { ok: false as const, error: "sin fila" };
+      if (!r.ok) {
+        console.error("reprogramar / respuesta por fuera:", r.error);
+        sinAnotar += 1;
+      }
+    }
+  }
+  const envio = cambio
+    ? await mandarAvisos(sb, cambio, { excepto: new Set(marcadas.map((m) => m.reservationId)) })
+    : { enviados: 0, sinCorreo: 0, fallidos: reservas.length };
 
   await avisarALaCasaSiEquipo(
     auth,
@@ -258,7 +323,7 @@ export async function reprogramarSalida(
     `Fecha nueva: ${i.inicio}${i.fin && i.fin !== i.inicio ? ` a ${i.fin}` : ""}. Causa: ${i.causa.tipo === "fuerza-mayor" ? `fuerza mayor (${i.causa.clase})` : i.causa.tipo}. ${reservas.length} reserva${reservas.length === 1 ? "" : "s"} pagada${reservas.length === 1 ? "" : "s"} con aviso.`,
   );
   revalidatePath("/caminante/admin/salidas");
-  return { ok: true, reservas: reservas.length, ...envio, responderHasta };
+  return { ok: true, reservas: reservas.length, ...envio, responderHasta, yaRespondieron: marcadas.length - sinAnotar, sinAnotar };
 }
 
 async function filaDeRespuesta(sb: ReturnType<typeof createSupabaseAdminClient>, id: string): Promise<FilaRespuesta | null> {

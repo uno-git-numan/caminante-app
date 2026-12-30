@@ -45,8 +45,9 @@ describe("qué le falta a «Reprogramar»", () => {
   });
   it("la misma lista apaga el botón y se le enseña a quien lo mira", () => {
     const r = leer("src/app/caminante/admin/salidas/Reprogramar.tsx");
-    expect(r).toContain("const listo = faltan.length === 0 && causaLista && avisoListo;");
-    expect(r).toContain("{fraseDeFalta(faltan)}");
+    // Desde D33 §10 la lista incluye las marcas de quién ya respondió por fuera.
+    expect(r).toContain("const listo = faltan.length === 0 && causaLista && avisoListo && !marcasMal;");
+    expect(r).toContain("{fraseParaReprogramar(paraFaltar)}");
   });
 });
 

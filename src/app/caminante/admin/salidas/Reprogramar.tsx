@@ -18,7 +18,8 @@ import type { Salida } from "@/lib/admin/salidas";
 import { iniciales } from "@/lib/admin/formato";
 import { FUERZA_MAYOR, type ClaseFuerzaMayor } from "@/lib/cancelacion/politica";
 import { pideDocumento } from "@/lib/cancelacion/documento";
-import { faltaParaReprogramar, fraseDeFalta } from "@/lib/cancelacion/que-falta";
+import { faltaParaReprogramar, fraseParaReprogramar } from "@/lib/cancelacion/que-falta";
+import { porQueNoSeMarcan, RESPONDIO, type RespuestaPorFuera } from "@/lib/cancelacion/respuestas-por-fuera";
 import {
   ASUNTO_AVISO,
   BOTON_DEVOLUCION,
@@ -103,6 +104,14 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const [reabrir, setReabrir] = useState(s.estado === "closed");
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
+  // Quién ya respondió por fuera (D33 §10). Una reserva con su pago ya devuelto
+  // en Stripe nace marcada como «pidió su devolución»; las demás, sin respuesta.
+  type Marca = { eleccion: "" | Eleccion; el: string; canal: CanalAMano | ""; prueba: { path: string; nombre: string } | null };
+  const [marcas, setMarcas] = useState<Record<string, Marca>>({});
+  const marcaDe = (r: { reservationId: string; devueltaPorFuera: boolean }): Marca =>
+    marcas[r.reservationId] ?? { eleccion: r.devueltaPorFuera ? "devolucion" : "", el: "", canal: "", prueba: null };
+  const marcar = (r: { reservationId: string; devueltaPorFuera: boolean }, m: Partial<Marca>) =>
+    setMarcas((x) => ({ ...x, [r.reservationId]: { ...marcaDe(r), ...m } }));
 
   const etiqueta = etiquetaAMano ?? (ini ? etiquetaCorta(ini, fin || null) : "");
   const hoy = hoyCdmx();
@@ -112,8 +121,28 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const causaLista = causa === "imputable" || causa === "cupo-minimo" || (causa === "fuerza-mayor" && clase !== "" && !faltaDocumento);
   const pruebaObligada = porFuera && (canal === "whatsapp" || canal === "correo");
   const avisoListo = !porFuera || (!!avisoEl && avisoEl <= hoy && (!pruebaObligada || !!prueba));
+  // Sin día propio, la respuesta lleva el del aviso; sin canal propio, el del aviso.
+  const respondieron: RespuestaPorFuera[] = porFuera
+    ? s.pagadasParaCambio
+        .map((r) => ({ r, m: marcaDe(r) }))
+        .filter((x): x is { r: (typeof s.pagadasParaCambio)[number]; m: Marca & { eleccion: Eleccion } } => x.m.eleccion !== "")
+        .map(({ r, m }) => ({
+          reservationId: r.reservationId,
+          eleccion: m.eleccion,
+          el: m.el || avisoEl,
+          canal: m.canal || (canal as CanalAMano),
+          prueba: m.prueba?.path ?? null,
+        }))
+    : [];
+  const marcasMal = porQueNoSeMarcan({
+    marcadas: respondieron,
+    pagadas: s.pagadasParaCambio.map((r) => r.reservationId),
+    devueltas: s.pagadasParaCambio.filter((r) => r.devueltaPorFuera).map((r) => r.reservationId),
+    aviso: porFuera && avisoEl ? { el: avisoEl, prueba: prueba?.path ?? null } : null,
+    hoy,
+  });
   // La misma lista enciende el botón y dice qué falta (ver que-falta.ts).
-  const faltan = faltaParaReprogramar({
+  const paraFaltar = {
     inicio: ini,
     inicioPasado: iniErr,
     finAntes: finErr,
@@ -127,8 +156,10 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
     hoy,
     pruebaObligada,
     hayPrueba: !!prueba,
-  });
-  const listo = faltan.length === 0 && causaLista && avisoListo;
+    respuestasPorFuera: marcasMal,
+  };
+  const faltan = faltaParaReprogramar(paraFaltar);
+  const listo = faltan.length === 0 && causaLista && avisoListo && !marcasMal;
 
   // Lo que va a leer cada persona, armado con el mismo texto de legal que
   // manda el servidor. El plazo puede no calcularse (año sin días de descanso).
@@ -262,6 +293,49 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
             </span>
           </div>
         ) : null}
+        {/* Legal, D33 §10.2: en este mismo paso se marca quién ya respondió por
+            fuera. A ésos no les sale el aviso con las dos opciones. */}
+        {porFuera && s.pagadasParaCambio.length ? (
+          <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 10 }}>
+            <b style={{ fontSize: 13 }}>¿Quién ya respondió por fuera?</b>
+            <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 4 }}>
+              El aviso con las dos opciones le sale <b>sólo a quien quede «{RESPONDIO["sin-respuesta"]}»</b>. A quien ya se le devolvió
+              no se le pregunta nada. Si no subes un archivo por persona, vale la prueba del aviso (el mismo chat).
+            </p>
+            {s.pagadasParaCambio.map((r) => {
+              const m = marcaDe(r);
+              return (
+                <div key={r.reservationId} className="mini-form" style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+                  <span style={{ fontSize: 13.5, minWidth: 150 }}>{r.nombre}</span>
+                  <select
+                    aria-label={`Qué respondió ${r.nombre}`}
+                    value={m.eleccion}
+                    disabled={r.devueltaPorFuera}
+                    onChange={(e) => marcar(r, { eleccion: e.target.value as Marca["eleccion"] })}
+                  >
+                    <option value="">{RESPONDIO["sin-respuesta"]}</option>
+                    <option value="devolucion">{RESPONDIO.devolucion}</option>
+                    <option value="acepta">{RESPONDIO.acepta}</option>
+                  </select>
+                  {m.eleccion !== "" ? (
+                    <>
+                      <label className="mut" style={{ fontSize: 12.5 }}>
+                        el <input type="date" value={m.el || avisoEl} min={avisoEl || undefined} max={hoy} onChange={(e) => marcar(r, { el: e.target.value })} />
+                      </label>
+                      <select aria-label={`Por dónde respondió ${r.nombre}`} value={m.canal || canal} onChange={(e) => marcar(r, { canal: e.target.value as CanalAMano })}>
+                        {(Object.keys(CANALES_A_MANO) as CanalAMano[]).map((k) => (
+                          <option key={k} value={k}>{CANALES_A_MANO[k]}</option>
+                        ))}
+                      </select>
+                      <Archivo valor={m.prueba} onCambio={(v) => marcar(r, { prueba: v })} deshabilitado={ocupado} />
+                    </>
+                  ) : null}
+                  {r.devueltaPorFuera ? <span className="mut" style={{ fontSize: 12.5 }}>su pago ya consta devuelto en Stripe</span> : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
       {vista ? (
@@ -296,16 +370,16 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
       ) : null}
 
       {s.devueltasPorFuera.length ? (
-        <p role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: "var(--orange)" }}>
+        <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12 }}>
           {s.devueltasPorFuera.length === 1
-            ? "1 reserva de esta salida ya se devolvió directo en Stripe y sigue con su lugar: si reprogramas ahora, también recibe el aviso para elegir."
-            : `${s.devueltasPorFuera.length} reservas de esta salida ya se devolvieron directo en Stripe y siguen con su lugar: si reprogramas ahora, también reciben el aviso para elegir.`}{" "}
-          Se registran en «Reembolsar o cancelar».
+            ? "1 reserva de esta salida ya se devolvió directo en Stripe: aquí queda marcada como «pidió su devolución» y no recibe el aviso."
+            : `${s.devueltasPorFuera.length} reservas de esta salida ya se devolvieron directo en Stripe: aquí quedan marcadas como «pidió su devolución» y no reciben el aviso.`}{" "}
+          Después de reprogramar, su devolución se registra en «Reembolsar o cancelar».
         </p>
       ) : null}
 
-      {!listo && !ocupado && faltan.length ? (
-        <p role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: "var(--orange)" }}>{fraseDeFalta(faltan)}</p>
+      {!listo && !ocupado && (faltan.length || marcasMal) ? (
+        <p role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 12, color: "var(--orange)" }}>{fraseParaReprogramar(paraFaltar)}</p>
       ) : null}
 
       <div className="act-row">
@@ -330,11 +404,14 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
               motivo: motivo.trim(),
               avisadoPorFuera: porFuera ? { el: avisoEl, canal, prueba: prueba?.path ?? null } : null,
               reabrir,
+              respondieronPorFuera: respondieron,
             });
             setOcupado(false);
             if (!r.ok) { setAviso({ ok: false, texto: r.error }); return; }
             const partes = [
-              `La fecha quedó cambiada. Se mandó el aviso a ${r.enviados} de ${r.reservas} ${r.reservas === 1 ? "reserva pagada" : "reservas pagadas"}; tienen hasta el ${diaConAnio(r.responderHasta)} para responder.`,
+              `La fecha quedó cambiada. Se mandó el aviso a ${r.enviados} de ${r.reservas - r.yaRespondieron} ${r.reservas - r.yaRespondieron === 1 ? "reserva sin respuesta" : "reservas sin respuesta"}; tienen hasta el ${diaConAnio(r.responderHasta)} para responder.`,
+              r.yaRespondieron ? `${r.yaRespondieron} ya ${r.yaRespondieron === 1 ? "había respondido" : "habían respondido"} por fuera: quedó escrito y no se les preguntó nada. Las devueltas en Stripe se registran ahora en «Reembolsar o cancelar».` : "",
+              r.sinAnotar ? `${r.sinAnotar} ${r.sinAnotar === 1 ? "respuesta no se pudo anotar" : "respuestas no se pudieron anotar"}: no se les mandó el aviso; anótalas a mano en «Cambio de fecha».` : "",
               r.sinCorreo ? `${r.sinCorreo} no ${r.sinCorreo === 1 ? "tiene" : "tienen"} correo: mándales su liga desde «Cambio de fecha».` : "",
               r.fallidos ? `${r.fallidos} ${r.fallidos === 1 ? "correo no salió" : "correos no salieron"}: reenvíalos desde «Cambio de fecha».` : "",
             ].filter(Boolean);

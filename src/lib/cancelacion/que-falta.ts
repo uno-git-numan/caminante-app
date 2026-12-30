@@ -29,6 +29,11 @@ export type ParaReprogramar = {
   /** El canal exige prueba (WhatsApp o correo). */
   pruebaObligada: boolean;
   hayPrueba: boolean;
+  /**
+   * Lo que el servidor diría de las marcas de «quién ya respondió por fuera»
+   * (`porQueNoSeMarcan`, D33 §10). Va tal cual: ya es una frase completa.
+   */
+  respuestasPorFuera?: string | null;
 };
 
 export function faltaParaReprogramar(p: ParaReprogramar): string[] {
@@ -49,6 +54,11 @@ export function faltaParaReprogramar(p: ParaReprogramar): string[] {
     if (p.pruebaObligada && !p.hayPrueba) f.push("la prueba del aviso");
   }
   return f;
+}
+
+/** Lo que falta para reprogramar, en una frase; las marcas por fuera van aparte porque ya son frase. */
+export function fraseParaReprogramar(p: ParaReprogramar): string {
+  return [fraseDeFalta(faltaParaReprogramar(p)), p.respuestasPorFuera ?? ""].filter(Boolean).join(" ");
 }
 
 export type ParaReembolsar = {

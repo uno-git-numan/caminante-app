@@ -215,14 +215,19 @@ export async function correoDeAviso(i: { to: string; nombre: string | null; dato
 export async function mandarAvisos(
   sb: SupabaseClient,
   cambio: FilaCambio,
-  o: { recordatorio?: boolean; soloRespuestaId?: string } = {},
+  o: {
+    recordatorio?: boolean;
+    soloRespuestaId?: string;
+    /** Reservas que ya respondieron por fuera: a ésas no se les pregunta nada (D33 §10.3). */
+    excepto?: ReadonlySet<string>;
+  } = {},
 ): Promise<{ enviados: number; sinCorreo: number; fallidos: number }> {
   const res = { enviados: 0, sinCorreo: 0, fallidos: 0 };
   let q = sb.from("reprogramacion_respuestas").select(COLS_RESPUESTA).eq("reprogramacion_id", cambio.id).is("respuesta", null);
   if (o.soloRespuestaId) q = q.eq("id", o.soloRespuestaId);
   else q = q.is(o.recordatorio ? "recordatorio_at" : "aviso_enviado_at", null);
   const { data: filas } = await q;
-  const pendientes = (filas ?? []) as FilaRespuesta[];
+  const pendientes = ((filas ?? []) as FilaRespuesta[]).filter((f) => !o.excepto?.has(f.reservation_id));
   if (!pendientes.length) return res;
 
   const { data: resvs } = await sb.from("reservations").select("id, contact_id, status").in("id", pendientes.map((f) => f.reservation_id));

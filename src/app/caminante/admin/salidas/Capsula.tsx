@@ -31,6 +31,7 @@ import {
 } from "@/lib/cancelacion/politica";
 import { pideDocumento } from "@/lib/cancelacion/documento";
 import { faltaParaReembolsar, fraseDeFalta } from "@/lib/cancelacion/que-falta";
+import { porQueNoSeRegistraPorFuera } from "@/lib/cancelacion/respuestas-por-fuera";
 import { mandarmeUnaPrueba } from "@/lib/feedback/prueba";
 import { generarLinkDeGrupo } from "@/lib/feedback/link-grupo";
 import SuEspacio from "@/app/caminante/admin/ui/SuEspacio";
@@ -197,6 +198,14 @@ const mxn = (n: number) => "$" + Math.round(n).toLocaleString("es-MX");
  */
 function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
   const [motivo, setMotivo] = useState("");
+  // Lo devuelto directo en Stripe: ¿fue por el cambio de fecha? (D33 §10)
+  const [porCambio, setPorCambio] = useState<boolean | null>(null);
+  const porFueraMal = (reservationId: string) =>
+    porQueNoSeRegistraPorFuera({
+      porCambioDeFecha: porCambio,
+      reprogramada: !!s.cambio,
+      acepto: s.cambio?.respuestas.some((x) => x.reservationId === reservationId && x.estado === "acepta") ?? false,
+    });
   const [confirmacion, setConfirmacion] = useState("");
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
@@ -302,6 +311,16 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
             Registrar <b>no mueve dinero</b>: comprueba la devolución contra Stripe, cancela su lugar, guarda el motivo y
             el día del aviso de arriba, y le manda a la persona el correo de su reembolso.
           </p>
+          <div className="mut" style={{ fontSize: 12.5, lineHeight: 1.7, marginTop: 6 }}>
+            <b>¿Por qué se devolvió?</b>{" "}
+            <label style={{ marginLeft: 6 }}>
+              <input type="radio" name={`pf-${s.id}`} checked={porCambio === true} onChange={() => setPorCambio(true)} /> Por el cambio de fecha
+            </label>
+            <label style={{ marginLeft: 12 }}>
+              <input type="radio" name={`pf-${s.id}`} checked={porCambio === false} onChange={() => setPorCambio(false)} /> Por otro motivo (un
+              ajuste, un cobro duplicado)
+            </label>
+          </div>
           {s.devueltasPorFuera.map((d) => (
             <div key={d.reservationId} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "8px 0", borderTop: "1px solid var(--line)" }}>
               <span className="av">{iniciales(d.nombre)}</span>
@@ -310,11 +329,12 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                disabled={!!ocupado || !motivo.trim() || !avisoIso}
+                disabled={!!ocupado || !motivo.trim() || !avisoIso || porFueraMal(d.reservationId) != null}
                 onClick={async () => {
+                  if (porCambio == null) return;
                   setOcupado(d.reservationId);
                   setAviso(null);
-                  const r = await registrarDevolucionPorFuera(d.reservationId, motivo, avisoIso ?? undefined);
+                  const r = await registrarDevolucionPorFuera(d.reservationId, motivo, avisoIso ?? undefined, porCambio);
                   setAviso(
                     r.ok
                       ? { ok: true, texto: [`Quedó registrada la devolución de ${mxn(r.monto)} y su lugar cancelado. Si tiene correo registrado, le sale el de su reembolso.`, ...r.avisos].join(" · ") }
@@ -333,6 +353,10 @@ function Reembolsos({ s, onListo }: { s: Salida; onListo: () => void }) {
               {fraseDeFalta([...(!avisoIso ? ["la fecha y la hora del aviso"] : []), ...(!motivo.trim() ? ["el motivo, arriba"] : [])])}
             </p>
           ) : null}
+          {/* Legal, D33 §10: por el cambio de fecha no se registra sin reprogramar antes. */}
+          {[...new Set(s.devueltasPorFuera.map((d) => porFueraMal(d.reservationId)).filter((x): x is string => !!x))].map((t) => (
+            <p key={t} role="status" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 6, color: "var(--orange)" }}>{t}</p>
+          ))}
         </div>
       ) : null}
 

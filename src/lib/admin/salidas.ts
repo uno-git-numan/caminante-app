@@ -190,6 +190,12 @@ export type Salida = {
    * lugar: falta registrar la devolución aquí (cierra el lugar y deja el motivo).
    */
   devueltasPorFuera: PersonaDevueltaPorFuera[];
+  /**
+   * Las reservas pagadas de la salida: a cada una le toca elegir si la fecha
+   * cambia. «Reprogramar» marca aquí quién ya respondió por fuera (D33 §10).
+   * Vacío para quien no devuelve.
+   */
+  pagadasParaCambio: { reservationId: string; nombre: string; devueltaPorFuera: boolean }[];
   /** La cláusula de cupo mínimo de esta salida (D26). La ven la casa y la operadora. */
   grupoMinimo: GrupoMinimoDeSalida;
   /**
@@ -670,6 +676,14 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       firmadosLista,
       reembolsables,
       devueltasPorFuera,
+      pagadasParaCambio: devuelve
+        ? mias
+            .filter((r) => (ESTADOS_PAGADOS as readonly string[]).includes(r.status))
+            .map((r) => {
+              const c = cById.get(r.contact_id);
+              return { reservationId: r.id, nombre: c?.full_name || c?.email || "—", devueltaPorFuera: devueltasPorFuera.some((d) => d.reservationId === r.id) };
+            })
+        : [],
       cambio: cambios.get(s.id) ?? null,
       grupoMinimo: (() => {
         const c = clausPorSlot.get(s.id);

@@ -318,6 +318,19 @@ tablero de Stripe.
   Stripe, cancela el lugar, guarda el motivo y manda el correo. **No mueve
   dinero.** Si la salida ya se reprogramó y la reserva no aceptó, queda con la
   regla `cambio-fecha` y su bonificación, si le toca.
+- **El orden es uno solo (legal, D33 §10, 30 dic):** primero se reprograma;
+  en ese mismo paso, con «Ya se le avisó por fuera», se marca **quién ya
+  respondió** (`lib/cancelacion/respuestas-por-fuera.ts`, puro; una reserva con
+  su pago ya devuelto en Stripe nace marcada «pidió su devolución»); el aviso
+  con las dos opciones sale **sólo a quien quedó sin respuesta**
+  (`mandarAvisos` con `excepto`); y después se registran las devueltas por
+  fuera. Registrar pregunta **por qué se devolvió**: por el cambio de fecha no
+  se puede sin reprogramar antes; por otro motivo, sí. Sin fecha nueva no es
+  reprogramación: la salida se cancela con su causa.
+- ⚠️ Pendiente (necesita migración): los tres datos del documento de fuerza
+  mayor de §11 (qué es, quién lo emitió, su fecha) y el aviso de la pantalla
+  si el documento es posterior al aviso; y la causa «lo pidió el cliente»
+  para mover una fecha a petición del grupo (pregunta abierta con legal).
 
 ## Grupo privado con anfitrión nuevo y el flyer de una fecha (30 dic 2026)
 
