@@ -517,3 +517,73 @@ cambia, los plazos para cancelar se cuentan hacia la nueva fecha.»
 `{por_que_sale}`: «Como nos dijiste que no puedes en esa fecha,» o «Como no
 recibimos tu respuesta,». En el segundo caso se añade al final el bloque de
 la bonificación del 20 % de §7.
+
+### 12.8 · Precisiones tras la construcción (30 dic 2026)
+
+Respuestas a lo que código decidió al construir. Donde contradicen a §12.4,
+manda esto.
+
+**a) Qué «no puedo» quita el 20 % (corrige a §12.4).** Sólo el que es una
+elección informada: el que la persona da **por la liga** (ahí lee qué pasa
+si el grupo cambia), o por escrito, con archivo, **el mismo día o después
+del aviso** que se le mandó. Cualquier otro «no puedo» (por teléfono, o
+escrito antes del aviso, por ejemplo en el chat del grupo) se anota y basta
+para que no haya unanimidad, pero:
+
+- a esa persona **sí se le manda el aviso** con su liga, para que confirme;
+- si el grupo cambia sin ella y no confirmó, cuenta como **sin respuesta**:
+  100 % + 20 %. La pantalla lo suma en el costo antes de confirmar.
+
+Un «no puedo» de palabra sí le quita algo a la persona si se le trata como
+elección: el 20 %. Por eso no vale igual que el escrito.
+
+**b) El «sí» sólo por escrito y con archivo.** De acuerdo. Un mismo archivo
+vale para varias personas si en él se lee el mensaje de cada una (el chat
+del grupo). La casa marca a quién se le lee el «sí»; a quien no se le lee,
+no se le marca.
+
+**c) La fecha de un «sí» puede ser anterior a la petición formal,** siempre
+que el mensaje hable de ese cambio (esa salida, esa fecha nueva). Sólo se
+rechaza una fecha futura.
+
+**d) Retirar el «sí» con la petición abierta: se puede.** Mientras la casa
+no confirme, nada ha cambiado, y la propia pantalla dice que el cambio vale
+cuando se confirme por escrito. La persona lo retira por la liga o por
+escrito; se añade un renglón que sustituye al anterior (no se edita). Si lo
+hace por la liga, queda como «no puedo» con elección informada. Si quien
+retira es quien lo pidió, la casa cierra con «La fecha se queda». **Después
+de confirmado ya no es retirar:** es una cancelación de la persona, con las
+reglas normales contadas hacia la fecha nueva (§5).
+
+Texto que se añade bajo «Recibimos tu respuesta: puedes en la nueva fecha»
+mientras la petición siga abierta:
+
+> Si ya no puedes, dínoslo antes de que te confirmemos el cambio:
+> [Ya no puedo en esa fecha]
+
+El botón lleva a la pantalla «No puedo en esa fecha».
+
+**e) Quien no respondió y aparece después de que el grupo cambió sin ella.**
+De acuerdo: queda con su 100 % + 20 %. Si escribe que sí va antes de que se
+le devuelva, la casa lo registra, va en la fecha nueva y la bonificación se
+cancela con esa nota (§5). Lo mismo quien había dicho «no puedo». No se le
+manda el aviso de «elige» de las otras causas.
+
+**f) Plazo.** De acuerdo: 5 días hábiles, o la víspera de la fecha que
+llegue primero entre la que tiene la salida y la que se pide.
+
+**g) Textos de pantalla que escribió código: aprobados como están.** «Tu
+fecha, {fecha_anterior} · la que piden, {fecha_nueva}»; «Esta liga ya no
+está activa» con «El cambio de fecha ya se resolvió. Revisa el correo más
+reciente, o escríbenos y lo vemos.» o «La fecha de esta salida no cambió: se
+queda como estaba. Si tienes dudas, escríbenos.»; y el motivo del rastro,
+«{quien_pidio} nos pidió cambiar la fecha.»
+
+**h) Alcance de la primera versión:** sólo grupos privados de operadoras de
+la casa. Sin objeción. La salida pública espera el cierre de venta de §12.5
+y la operadora externa, dónde guardar su «sí» de §12.6.
+
+**i) De §10, lo que código decidió:** si no hay archivo por persona, la
+respuesta guarda la prueba del aviso, con la misma condición de (b): que
+ahí se lea su mensaje. Y una respuesta no lleva fecha anterior al aviso.
+De acuerdo con las dos.

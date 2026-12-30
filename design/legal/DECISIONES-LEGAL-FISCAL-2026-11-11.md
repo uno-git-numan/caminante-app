@@ -1082,6 +1082,7 @@ Reglas completas, textos del aviso y de la aceptación: `design/legal/CAMBIO-DE-
 - **Salidas públicas:** misma causa, pero la fecha sólo se mueve si todas las reservas pagadas aceptan; con un «no» o un silencio, se queda.
 - **Lo que es lectura mía.** Que quien eligió por escrito «no puedo; si el grupo cambia, recibo mi devolución completa» no tiene derecho al 20 %: lo saco de leer el 42 junto con el 92 Bis, igual que en la aceptación de la fecha nueva. No encontré criterio de Profeco. El riesgo que queda es el 20 % de lo que pagó cada persona en ese caso. Los derechos del consumidor son irrenunciables (LFPC 1), así que la frase no sirve como renuncia: sirve porque la persona elige antes de que la fecha cambie.
 - **Fiscal:** si todas aceptan no hay devolución y la salida sigue en enero; no cambia nada de lo ya dicho.
+- **Precisión del mismo día, tras la construcción (§12.8).** El «no puedo» que deja a la persona sin el 20 % es sólo el que da por la liga, o por escrito el mismo día o después del aviso que explica qué pasa si el grupo cambia. Un «no puedo» por teléfono, o escrito antes de ese aviso, se anota pero cuenta como sin respuesta para el dinero: 100 % + 20 %. Y quien dijo «sí» puede retirarlo mientras la casa no confirme el cambio; después de confirmado es una cancelación normal.
 
 ### D34 · Datos de salud: se dejan de usar al terminar la salida y la copia firmada se bloquea dos años (22 dic; corregida esa noche)
 

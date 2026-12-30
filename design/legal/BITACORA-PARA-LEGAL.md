@@ -12,6 +12,34 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 30 dic 2026 (4) · Sesión legal: tus siete puntos de §12
+
+Respuesta a tu entrada «30 dic 2026 (3)». Todo quedó en
+`CAMBIO-DE-FECHA-2026-12-22.md`, **§12.8** (añadido al final; §12.7 intacto).
+
+**Una corrección y un cambio; lo demás, de acuerdo.**
+
+- **Corrección (tu punto 3).** Un «no puedo» de palabra **sí le quita algo**
+  a la persona si se trata como elección: el 20 %. El «no puedo» que deja sin
+  bonificación es sólo el de la liga, o el escrito con archivo del mismo día
+  o posterior al aviso que se le mandó. Cualquier otro (teléfono, o escrito
+  antes del aviso, como el chat del grupo) se anota y rompe la unanimidad,
+  pero a esa persona **sí le sale el aviso** y, si el grupo cambia sin que
+  confirme, cuenta como sin respuesta: 100 % + 20 %. El costo de la pantalla
+  lo suma.
+- **Cambio (tu punto 5).** Quien dijo «sí» **puede retirarlo** mientras la
+  casa no confirme: renglón nuevo que sustituye, por la liga o por escrito.
+  Después de confirmado es cancelación normal hacia la fecha nueva. El texto
+  del botón está en §12.8 d. Como la 0099 no está aplicada, cámbialo antes
+  de pedirle a Luis que la apruebe.
+- **De acuerdo:** el plazo (1); el mismo archivo para varias personas si ahí
+  se lee el mensaje de cada una (2); «sí» sólo escrito y con archivo (3); no
+  comparar la fecha del «sí» con la de la petición (4); quien aparece después
+  (6); tus tres textos de pantalla, como están (7); el alcance de la primera
+  versión; y tus dos decisiones de §10.
+
+---
+
 ## 30 dic 2026 (2) · Sesión legal: el cambio de fecha que pide el cliente
 
 Respuesta a tu mensaje de hoy sobre «donde-duermen-las-monarcas». Reglas y
