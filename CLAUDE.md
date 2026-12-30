@@ -300,6 +300,41 @@ entonces (D33 de legal, `design/legal/CAMBIO-DE-FECHA-2026-12-22.md`):
   `cambio-fecha-servidor.ts`, `cambio-fecha-actions.ts`,
   `admin/salidas/Reprogramar.tsx`. Detalle en `.claude/rules/dinero.md`.
 
+### Lo que falló al usarlo (30 dic 2026)
+
+Luis abrió «Reprogramar» y «Reembolsar o cancelar» en el Izta, los botones se
+quedaron apagados **sin decir por qué**, y devolvió tres reservas desde el
+tablero de Stripe.
+
+- ⚠️ **Un botón apagado dice qué le falta.** `lib/cancelacion/que-falta.ts`
+  (puro): la MISMA lista apaga el botón y se le enseña a quien lo mira
+  («Falta: la fecha nueva · por qué cambió»). En reembolsos, la propuesta de
+  una salida que ya pasó es $0: faltan el monto y el motivo, y ahora lo dice.
+- **Lo devuelto directo en Stripe se registra aquí.** El webhook marca el
+  PAGO como devuelto pero no toca la reserva (puede ser un ajuste): la persona
+  sigue con su lugar, en el roster y en los avisos. «Reembolsar o cancelar»
+  enseña esas reservas (`lib/payments/por-fuera.ts`, puro) y
+  `registrarDevolucionPorFuera` las cierra: comprueba la devolución contra
+  Stripe, cancela el lugar, guarda el motivo y manda el correo. **No mueve
+  dinero.** Si la salida ya se reprogramó y la reserva no aceptó, queda con la
+  regla `cambio-fecha` y su bonificación, si le toca.
+
+## Grupo privado con anfitrión nuevo y el flyer de una fecha (30 dic 2026)
+
+Luis: «necesito poder abrir un grupo con un cliente no existente aún, y
+obtener el flyer de la salida con la fecha para grupos privados».
+
+- **«+ Agregar salida» → Grupo privado → «+ Persona nueva»**: nombre y celular
+  o correo (con uno basta). `lib/grupo/anfitrion-nuevo.ts` (puro) valida;
+  `abrirGrupoPrivado` le abre su ficha con la cascada de siempre (correo →
+  celular; si ya existía, se usa ésa y se dice) y con ella el grupo.
+- **El flyer de UNA salida**: `?salida=<id>` en `admin/print/[slug]` y
+  `admin/social/[slug]` (`lib/experiences/flyer-de-salida.ts`). La portada
+  dice sólo esa fecha y, si la salida es privada, el botón del cierre lleva a
+  la liga del grupo y no a la reserva pública. Las ligas están en la cápsula
+  de cada salida por venir y en el resultado de abrir un grupo. Sin
+  `?salida=` el flyer es el de siempre (todas las fechas abiertas).
+
 ## El texto que se firma (D35, 22 dic 2026)
 
 Cada firma guardaba la experiencia, la fecha y una «versión» igual en casi

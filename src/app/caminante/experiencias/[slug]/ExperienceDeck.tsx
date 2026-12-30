@@ -321,11 +321,14 @@ export default function ExperienceDeck({
   slots,
   orient,
   social,
+  reservaUrl,
 }: {
   experience: Experience;
   slots: SlotAvailabilityPublic[];
   orient: "h" | "v";
   social?: boolean; // variante 4:5 para redes sociales
+  /** A dónde lleva el botón del cierre. Sin él, la reserva pública. El flyer de un grupo privado lleva a su espacio. */
+  reservaUrl?: string | null;
 }) {
   const blocks = experience.page?.blocks ?? [];
   const gallery = experience.gallery ?? [];
@@ -384,7 +387,7 @@ export default function ExperienceDeck({
         <ClosingSlide
           b={closing}
           cupo={cupo}
-          reservaUrl={`https://caminante.numanhub.com/caminante/reservar/${experience.slug}`}
+          reservaUrl={reservaUrl || `https://caminante.numanhub.com/caminante/reservar/${experience.slug}`}
           collabs={collabs}
         />
       ) : null}

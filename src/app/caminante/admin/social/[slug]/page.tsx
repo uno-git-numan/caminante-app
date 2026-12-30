@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { puedeEditarSlug } from "@/lib/auth/alcance";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Experience } from "@/lib/experiences/types";
-import { fetchOpenSlotsForTemplate } from "@/lib/experiences/availability";
+import { salidasDelFlyer } from "@/lib/experiences/flyer-de-salida";
 import { deckCss, DECK_GLASS_SCRIPT } from "@/lib/experiences/deck-css";
 import ExperienceDeck from "../../../experiencias/[slug]/ExperienceDeck";
 import SocialExport from "./SocialExport";
@@ -20,12 +20,13 @@ export default async function SocialPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ f?: string }>;
+  searchParams: Promise<{ f?: string; salida?: string }>;
 }) {
   // Solo sobre SU experiencia (la casa, sobre cualquiera).
   if (!(await puedeEditarSlug((await params).slug))) redirect("/caminante/entrar");
   const { slug } = await params;
-  const formato = (await searchParams).f === "story" ? "story" : "post";
+  const { f, salida } = await searchParams;
+  const formato = f === "story" ? "story" : "post";
   const social = formato === "post"; // post = 4:5 (social); story = 9:16 (vertical completo)
 
   const sb = createSupabaseAdminClient();
@@ -43,22 +44,24 @@ export default async function SocialPage({
       </div>
     );
   }
-  const slots = await fetchOpenSlotsForTemplate((row as { id: string }).id, { includePrivate: true });
-  const titulo = [e.title, e.titleAccent].filter(Boolean).join(" ").trim() || e.docTitle || "Flyer";
+  // Con ?salida=<id>, el flyer de esa sola fecha (y de su grupo, si es privada).
+  const flyer = await salidasDelFlyer((row as { id: string }).id, salida);
+  if (!flyer) notFound();
+  const titulo = ([e.title, e.titleAccent].filter(Boolean).join(" ").trim() || e.docTitle || "Flyer") + (flyer.etiqueta ? ` · ${flyer.etiqueta}` : "");
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: deckCss("v", { social }) }} />
       {/* Regla app-first: camino de vuelta visible (nunca depender del back del navegador) */}
       <a
-        href={`/caminante/admin/kit/${slug}`}
+        href={flyer.etiqueta ? "/caminante/admin/salidas" : `/caminante/admin/kit/${slug}`}
         style={{ position: "fixed", top: 14, left: 14, zIndex: 60, background: "rgba(32,33,28,.82)", color: "#fff", borderRadius: 999, padding: "9px 16px", fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: '"Geist",system-ui,sans-serif', backdropFilter: "blur(6px)" }}
       >
-        ← Volver al kit
+        {flyer.etiqueta ? "← Volver a Salidas" : "← Volver al kit"}
       </a>
-      <ExperienceDeck experience={e} slots={slots} orient="v" social={social} />
+      <ExperienceDeck experience={e} slots={flyer.slots} orient="v" social={social} reservaUrl={flyer.reservaUrl} />
       <script dangerouslySetInnerHTML={{ __html: DECK_GLASS_SCRIPT }} />
-      <SocialExport titulo={titulo} formato={formato} />
+      <SocialExport titulo={titulo} formato={formato} salida={flyer.etiqueta ? salida : undefined} />
       <div style={{ height: 70 }} />
     </>
   );

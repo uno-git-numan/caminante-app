@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { puedeEditarSlug } from "@/lib/auth/alcance";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Experience } from "@/lib/experiences/types";
-import { fetchOpenSlotsForTemplate } from "@/lib/experiences/availability";
+import { salidasDelFlyer } from "@/lib/experiences/flyer-de-salida";
 import { deckCss, DECK_GLASS_SCRIPT } from "@/lib/experiences/deck-css";
 import ExperienceDeck from "../../../experiencias/[slug]/ExperienceDeck";
 import DeckPdfButton from "../../../experiencias/[slug]/DeckPdfButton";
@@ -63,13 +63,13 @@ export default async function PrintPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ o?: string }>;
+  searchParams: Promise<{ o?: string; salida?: string }>;
 }) {
   // Solo sobre SU experiencia (la casa, sobre cualquiera).
   if (!(await puedeEditarSlug((await params).slug))) redirect("/caminante/entrar");
 
   const { slug } = await params;
-  const { o } = await searchParams;
+  const { o, salida } = await searchParams;
   const orient: "h" | "v" = o === "v" ? "v" : "h";
 
   const sb = createSupabaseAdminClient();
@@ -93,15 +93,18 @@ export default async function PrintPage({
       </div>
     );
   }
-  const slots = await fetchOpenSlotsForTemplate((row as { id: string }).id, { includePrivate: true });
+  // Con ?salida=<id>, el flyer de esa sola fecha (y de su grupo, si es privada).
+  const flyer = await salidasDelFlyer((row as { id: string }).id, salida);
+  if (!flyer) notFound();
 
   const titulo =
-    [e.title, e.titleAccent].filter(Boolean).join(" ").trim() || e.docTitle || "Experiencia Caminante";
+    ([e.title, e.titleAccent].filter(Boolean).join(" ").trim() || e.docTitle || "Experiencia Caminante") +
+    (flyer.etiqueta ? ` · ${flyer.etiqueta}` : "");
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: deckCss(orient) }} />
       <DeckPdfButton filename={titulo} />
-      <ExperienceDeck experience={e} slots={slots} orient={orient} />
+      <ExperienceDeck experience={e} slots={flyer.slots} orient={orient} reservaUrl={flyer.reservaUrl} />
       <script dangerouslySetInnerHTML={{ __html: DECK_GLASS_SCRIPT }} />
       <script dangerouslySetInnerHTML={{ __html: AUTOPRINT }} />
     </>

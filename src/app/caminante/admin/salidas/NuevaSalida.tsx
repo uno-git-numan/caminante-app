@@ -32,6 +32,8 @@ import { abrirGrupoPrivado, type GrupoAbierto } from "@/lib/grupo/abrir";
 
 type Exp = { id: string; slug: string; nombre: string };
 type Cliente = { id: string; nombre: string };
+/** El valor del <select> que abre la captura de una persona nueva. No es un id. */
+const NUEVO = "__nuevo__";
 
 // ⚠️ Este componente OWNS el .sec-head y recibe el título como children. No es
 // un capricho: el entregable pone el panel de alta FUERA y DESPUÉS del
@@ -60,6 +62,9 @@ export default function NuevaSalida({
   // Para quién es: abierta al público, o de un grupo con su anfitrión.
   const [privada, setPrivada] = useState(false);
   const [anfitrion, setAnfitrion] = useState("");
+  // El anfitrión todavía no es cliente: se captura aquí y nace con el grupo.
+  const [nuevo, setNuevo] = useState({ nombre: "", telefono: "", correo: "" });
+  const esNuevo = anfitrion === NUEVO;
   const [avisar, setAvisar] = useState(false);
   const [resultado, setResultado] = useState<GrupoAbierto | null>(null);
   const [copiada, setCopiada] = useState(false);
@@ -69,13 +74,18 @@ export default function NuevaSalida({
     setResultado(null);
     if (!elegida) return setResultado({ ok: false, error: "Elige la experiencia." });
     if (!fecha) return setResultado({ ok: false, error: "La salida necesita una fecha." });
-    if (!anfitrion) return setResultado({ ok: false, error: "Elige al anfitrión." });
+    if (!anfitrion) return setResultado({ ok: false, error: "Elige al anfitrión, o «Persona nueva» si todavía no es cliente." });
+    if (esNuevo && !nuevo.nombre.trim()) return setResultado({ ok: false, error: "Escribe el nombre del anfitrión." });
+    if (esNuevo && !nuevo.telefono.trim() && !nuevo.correo.trim()) {
+      return setResultado({ ok: false, error: "El anfitrión necesita un celular o un correo: por ahí le llega su liga y con eso entra a su espacio." });
+    }
     start(async () => {
       const r = await abrirGrupoPrivado({
         experienceId: elegida.id,
         inicio: fecha,
         fin: variosDias ? fin : "",
-        anfitrionContactId: anfitrion,
+        anfitrionContactId: esNuevo ? "" : anfitrion,
+        anfitrionNuevo: esNuevo ? nuevo : null,
         cupo,
         avisar,
       });
@@ -196,6 +206,7 @@ export default function NuevaSalida({
                         Anfitrión{" "}
                         <select value={anfitrion} onChange={(e) => setAnfitrion(e.target.value)} style={{ minWidth: 220 }}>
                           <option value="">— elige de tus clientes —</option>
+                          <option value={NUEVO}>+ Persona nueva (todavía no es cliente)</option>
                           {clientes.map((c) => (
                             <option key={c.id} value={c.id}>
                               {c.nombre}
@@ -217,11 +228,39 @@ export default function NuevaSalida({
                       </label>
                     </div>
                   ) : null}
-                  {privada && !clientes.length ? (
-                    <p className="mut" style={{ fontSize: 12.5, marginTop: 8 }}>
-                      Todavía no tienes clientes en tu lista. El anfitrión tiene que ser alguien que ya vino contigo;
-                      si es nuevo, ábrelo desde su tarjeta en Comunidad.
-                    </p>
+                  {privada && esNuevo ? (
+                    <>
+                      <div className="mini-form" style={{ marginTop: 8 }}>
+                        <input
+                          placeholder="Nombre y apellido"
+                          aria-label="Nombre del anfitrión"
+                          value={nuevo.nombre}
+                          onChange={(e) => setNuevo((n) => ({ ...n, nombre: e.target.value }))}
+                          style={{ flex: "1 1 200px" }}
+                        />
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          placeholder="Celular (10 dígitos)"
+                          aria-label="Celular del anfitrión"
+                          value={nuevo.telefono}
+                          onChange={(e) => setNuevo((n) => ({ ...n, telefono: e.target.value }))}
+                          style={{ flex: "0 1 170px" }}
+                        />
+                        <input
+                          type="email"
+                          placeholder="Correo"
+                          aria-label="Correo del anfitrión"
+                          value={nuevo.correo}
+                          onChange={(e) => setNuevo((n) => ({ ...n, correo: e.target.value }))}
+                          style={{ flex: "1 1 200px" }}
+                        />
+                      </div>
+                      <p className="mut" style={{ fontSize: 12.5, marginTop: 8, lineHeight: 1.5 }}>
+                        Se le abre su ficha en Comunidad con el grupo. Con celular o correo basta; si ya existe una
+                        ficha con ese correo o ese celular, se usa ésa.
+                      </p>
+                    </>
                   ) : null}
                 </div>
               </div>
@@ -276,6 +315,7 @@ export default function NuevaSalida({
                       <div style={{ marginTop: 12 }}>
                         <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
                           Grupo abierto: <b>{resultado.label}</b> · anfitrión <b>{resultado.anfitrion}</b>.{" "}
+                          {resultado.yaEstaba ? "Ya había una ficha con ese correo o ese celular: se usó ésa. " : ""}
                           {resultado.aviso ?? "No se le mandó nada: la liga es ésta."}
                         </p>
                         <div className="salfoot" style={{ marginTop: 8, paddingTop: 0, borderTop: 0 }}>
@@ -286,6 +326,17 @@ export default function NuevaSalida({
                             </button>
                           </div>
                         </div>
+                        {/* El cartel de ESTA fecha, con la liga del grupo en su botón. */}
+                        {elegida ? (
+                          <div className="act-row" style={{ marginTop: 10 }}>
+                            <a href={`/caminante/admin/print/${elegida.slug}?o=v&salida=${resultado.slotId}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                              Flyer de esta fecha (PDF)
+                            </a>
+                            <a href={`/caminante/admin/social/${elegida.slug}?salida=${resultado.slotId}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                              Flyer para redes
+                            </a>
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>

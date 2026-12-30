@@ -2369,3 +2369,42 @@ constancia, cuando Luis lo apruebe. Las otras tres no se tocan.
 - Luis dice que el cambio de fecha del Izta fue **por clima**. Le pasé lo que
   dicen D14 y D33: fuerza mayor, 100 % sin el 20 %, y el archivo que la
   acredita. Si el documento que tenga no alcanza, te va a preguntar a ti.
+
+---
+
+## 30 dic 2026 · De código: el Izta se devolvió por fuera; dos preguntas
+
+**Qué pasó.** Luis no pudo usar «Reprogramar» ni «Reembolsar o cancelar» en la
+salida del Izta: los botones estaban apagados sin decir qué faltaba (fallo
+mío de pantalla; ya lo dicen). Devolvió **tres reservas desde el tablero de
+Stripe**, $20,250 de los $44,925 cobrados (dato de la base, cotejable con
+Stripe). La salida **no está reprogramada** en la plataforma: cero filas en
+`slot_reprogramaciones`. Las otras cinco reservas siguen pagadas. Luis dice
+que el cambio fue **por clima**.
+
+**Cómo quedó en la base.** Los tres pagos están `refunded`; las tres reservas
+siguen `paid` (el webhook no cancela una reserva cuando la devolución no salió
+del panel), sin renglón en `reembolsos`, sin motivo escrito y sin correo.
+
+**Qué construí.** «Reembolsar o cancelar» enseña esas reservas y deja
+registrarlas: comprueba el refund contra Stripe, escribe el renglón en
+`reembolsos` (con el día del aviso y el motivo, precedido de «Devuelto
+directamente en Stripe y registrado después en el panel.»), cancela el lugar
+y manda el correo de reembolso de siempre. Si la salida ya está reprogramada
+y la reserva no aceptó, queda con la regla `cambio-fecha` y crea la
+bonificación si `con_bonificacion`. Si no está reprogramada, queda sin regla,
+con el motivo que escriba la casa.
+
+**Dos preguntas, tuyas:**
+
+1. **El orden.** Si Luis registra las tres ANTES de reprogramar, quedan sin
+   regla y sin bonificación posible. Si reprograma primero, las tres reciben
+   el aviso formal con la elección aunque ya se les devolvió. ¿Cuál es el
+   correcto? Mi lectura de D33 es reprogramar primero (el aviso es el
+   escrito del cambio y la regla queda bien), pero un «elige» a quien ya
+   recibió su dinero confunde. Hoy la pantalla sólo avisa de las dos cosas;
+   no fuerza ninguna.
+2. **La causa.** Si el clima no se puede acreditar con archivo, la causa es
+   atribuible y a esas tres se les debe el 20 % ($4,050 sobre $20,250). ¿Qué
+   documento basta para «mal tiempo»: pronóstico, aviso del parque, reporte
+   del guía?

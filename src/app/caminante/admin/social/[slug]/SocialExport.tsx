@@ -92,9 +92,12 @@ function download(dataUrl: string, name: string) {
 export default function SocialExport({
   titulo,
   formato = "post",
+  salida,
 }: {
   titulo: string;
   formato?: "post" | "story";
+  /** El flyer es de UNA salida: cambiar de formato no debe perderla. */
+  salida?: string;
 }) {
   const [busy, setBusy] = useState<number | "all" | null>(null);
   const base = titulo.replace(/[^\w\sáéíóúñ-]/gi, "").trim().replace(/\s+/g, "-").toLowerCase() || "flyer";
@@ -149,7 +152,7 @@ export default function SocialExport({
           return (
             <a
               key={f}
-              href={`?f=${f}`}
+              href={`?f=${f}${salida ? `&salida=${salida}` : ""}`}
               style={{
                 borderRadius: 999, padding: "6px 14px", fontSize: 13, fontWeight: 600,
                 textDecoration: "none", color: on ? "#20211c" : "#fff",

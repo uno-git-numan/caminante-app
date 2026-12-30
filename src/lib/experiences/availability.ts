@@ -90,7 +90,16 @@ export async function fetchSlotAvailability(
 // token. `includePrivate` = vistas de admin (preview/print) que ven todo.
 export async function fetchOpenSlotsForTemplate(
   experienceId: string,
-  opts?: { grupoToken?: string | null; includePrivate?: boolean },
+  opts?: {
+    grupoToken?: string | null;
+    includePrivate?: boolean;
+    /**
+     * Sólo ESTA salida (el flyer de una fecha, 30 dic 2026). Vale aunque ya no
+     * esté a la venta —un grupo lleno sigue necesitando su cartel—, pero no si
+     * se canceló. Es de vistas de admin: va con `includePrivate`.
+     */
+    soloSalida?: string | null;
+  },
 ): Promise<SlotAvailabilityPublic[]> {
   const sb = createSupabaseAdminClient();
   const token = cleanGrupoToken(opts?.grupoToken);
@@ -98,8 +107,8 @@ export async function fetchOpenSlotsForTemplate(
     .from("experience_slots")
     .select("id, label, starts_at, ends_at, capacity_total, status")
     .eq("experience_id", experienceId)
-    .eq("status", "open")
     .order("starts_at", { ascending: true });
+  slotsQuery = opts?.soloSalida ? slotsQuery.eq("id", opts.soloSalida).neq("status", "cancelled") : slotsQuery.eq("status", "open");
   if (!opts?.includePrivate) {
     slotsQuery = token
       ? slotsQuery.or(`visibility.eq.public,access_token.eq.${token}`)
