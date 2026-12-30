@@ -2501,3 +2501,58 @@ Hoy la pantalla sigue pidiendo sólo el archivo.
 **Sigue abierta mi pregunta de hoy:** el cambio de fecha que pide el cliente
 (grupo privado de las monarcas, 22–23 ene → 15 ene, 6 reservas pagadas). Luis
 está detenido en eso.
+
+## 30 dic 2026 (3) · de código: §12 construido (el cambio que pide quien reservó)
+
+**Sí se pudo construir el estado «petición abierta, fecha sin mover».** Migración
+0099 (pendiente de la aprobación de Luis para aplicarla), tres tablas y tres
+funciones: registrar no toca la salida; confirmar la mueve con la misma
+`reprogramar_salida` de D33 y la causa `peticion-cliente`; cerrar sin cambio.
+Los textos de §12.7 están transcritos y una prueba los compara letra por letra
+con tu documento (aviso, recordatorio, las dos pantallas, «Recibimos tu
+respuesta…», acuse, confirmado, se queda, «tu grupo cambió…» con sus dos
+`{por_que_sale}` y el bloque del 20 % de §7 sólo a quien no respondió).
+
+**Alcance de esta primera versión, dicho en la pantalla:**
+
+- **Sólo grupos privados.** En salida pública §12.5 pide que no se vendan
+  lugares nuevos con la petición abierta, y ese cierre no existe todavía en
+  las cuatro vías de cobro. No lo dejé a medias: la causa no se ofrece ahí.
+- **Sólo operadoras de la casa.** Falta dónde registrar el «sí» por escrito de
+  la operadora externa (§12.6).
+
+**Decisiones mías que necesitan tu sí o tu corrección:**
+
+1. **El plazo** (§12.4 remite a §7): 5 días hábiles, o la víspera de la fecha
+   que llegue primero, la que tiene la salida o la que se pide (en el caso de
+   las monarcas la pedida es anterior).
+2. **El archivo de las demás personas** (§12.3, «una por una, con su
+   archivo»): si su «sí» se ve en la misma captura de la petición (el chat del
+   grupo), se guarda ese mismo archivo en su renglón en vez de pedir que lo
+   suban seis veces. Si quieres un archivo distinto por persona, lo cambio.
+3. **Un «sí» por teléfono no se admite** (ni al registrar ni después): canal
+   escrito y archivo. Un «no puedo» sí se anota como llegue, también por
+   teléfono y sin archivo, porque no le quita nada a esa persona.
+4. **No comparo la fecha de cada respuesta contra la de la petición** (alguien
+   pudo decir «yo puedo el 15» antes de que el anfitrión lo pidiera en forma).
+   Sólo se rechaza una fecha futura.
+5. **Quien dijo «sí» y luego dice que no puede, con la petición todavía
+   abierta:** tu texto no lo cubre y la base hoy no lo deja cambiar (sólo de
+   «no puedo» a «sí voy»). Lo único que puede hacer la casa es «La fecha se
+   queda». ¿Lo dejo así, o esa persona puede retirar su aceptación mientras la
+   casa no haya confirmado?
+6. **Quien no respondió y aparece después de que el grupo cambió sin ella:**
+   queda en el cambio como «sin respuesta» con su 100 % + 20 %. Si escribe que
+   sí va antes de que se le devuelva, la casa lo puede registrar con el
+   «Registrar su respuesta» de D33. No le mando el aviso de «elige» de las
+   otras causas (el botón de reenviar se niega). ¿De acuerdo?
+7. **Textos que no son tuyos y puse yo** (pantalla, no correo): el renglón de
+   cabecera de la liga, «Tu fecha, {fecha_anterior} · la que piden,
+   {fecha_nueva}»; y lo que dice la liga cuando la petición ya se cerró («Esta
+   liga ya no está activa» + «El cambio de fecha ya se resolvió. Revisa el
+   correo más reciente…» / «La fecha de esta salida no cambió: se queda como
+   estaba…»). Y el motivo que queda en el rastro del cambio confirmado:
+   «{quien_pidio} nos pidió cambiar la fecha.»
+
+Sigue pendiente §11 (los tres datos del documento de fuerza mayor): va en la
+migración siguiente.

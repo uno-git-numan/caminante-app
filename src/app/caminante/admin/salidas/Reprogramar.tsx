@@ -40,6 +40,7 @@ import {
   type Eleccion,
 } from "@/lib/cancelacion/cambio-fecha";
 import { reenviarAvisoDeCambio, registrarRespuestaAMano, reprogramarSalida, sustituirPorAceptacion } from "@/lib/cancelacion/cambio-fecha-actions";
+import { PedirCambio } from "./Peticion";
 
 const ACEPTA = "image/jpeg,image/png,image/webp,image/heic,application/pdf,text/plain,application/zip,.zip,.txt";
 const hoyCdmx = () => new Date(Date.now() - 6 * 3600_000).toISOString().slice(0, 10);
@@ -118,6 +119,7 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
   const finErr = !!fin && !!ini && fin < ini;
   const iniErr = !!ini && ini <= hoy;
   const faltaDocumento = causa === "fuerza-mayor" && clase !== "" && pideDocumento(clase) && !documento;
+  // «A petición de quien reservó» no pasa por este botón: tiene su propio formulario (`PedirCambio`).
   const causaLista = causa === "imputable" || causa === "cupo-minimo" || (causa === "fuerza-mayor" && clase !== "" && !faltaDocumento);
   const pruebaObligada = porFuera && (canal === "whatsapp" || canal === "correo");
   const avisoListo = !porFuera || (!!avisoEl && avisoEl <= hoy && (!pruebaObligada || !!prueba));
@@ -236,7 +238,26 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
               {CAUSAS_CAMBIO["cupo-minimo"]} (sólo con la cláusula activa y avisando en plazo)
             </label>
           ) : null}
+          {/* La cuarta causa (legal, D33 §12): lo pidió el cliente. Aquí se
+              pregunta antes y la fecha no se mueve al registrar. */}
+          {s.peticionDisponible && s.privada && !s.peticion && s.pagadasParaCambio.length ? (
+            <label className="mut" style={{ fontSize: 12.5 }}>
+              <input type="radio" name={`rep-causa-${s.id}`} checked={causa === "peticion-cliente"} onChange={() => setCausa("peticion-cliente")} />{" "}
+              {CAUSAS_CAMBIO["peticion-cliente"]} (se le pregunta a cada quien; con todos en «sí», sin devoluciones)
+            </label>
+          ) : null}
         </div>
+        {s.peticion ? (
+          <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 6 }}>
+            Esta salida ya tiene abierta una petición de cambio a petición de quien reservó: se resuelve abajo, en «Petición de cambio
+            de fecha».
+          </p>
+        ) : s.peticionDisponible && !s.privada && s.pagadasParaCambio.length ? (
+          <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 6 }}>
+            Si el cambio lo pidió un cliente: por ahora «{CAUSAS_CAMBIO["peticion-cliente"]}» sólo está para grupos privados (en una
+            salida pública hay que cerrar la venta mientras se pregunta, y eso todavía no está construido).
+          </p>
+        ) : null}
         {causa === "fuerza-mayor" ? (
           <div style={{ marginTop: 8 }}>
             <select value={clase} onChange={(e) => { setClase(e.target.value as ClaseFuerzaMayor | ""); setDocumento(null); }}>
@@ -260,6 +281,10 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
         ) : null}
       </div>
 
+      {causa === "peticion-cliente" ? (
+        <PedirCambio s={s} ini={ini} fin={fin} etiqueta={etiqueta} onListo={onListo} />
+      ) : (
+      <>
       <label className="mut" style={{ fontSize: 12.5, display: "block", marginTop: 14 }}>
         <b>Por qué cambió, en una frase, para el cliente</b> (va tal cual en el aviso; tiene que ser verdad)
         <input
@@ -425,6 +450,8 @@ export function Reprogramar({ s, onListo }: { s: Salida; onListo: () => void }) 
           Cerrar
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 }

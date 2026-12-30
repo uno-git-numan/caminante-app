@@ -19,6 +19,8 @@ import { fetchThemeForReservation } from "@/lib/operators/branding";
 import PubStyles from "../../ui/pub/PubStyles";
 import PubShell from "../../ui/pub/PubShell";
 import WhiteLabelStyles, { wlApp, wlDoc } from "../../ui/wl/WhiteLabelStyles";
+import { fetchPeticionPorToken } from "@/lib/cancelacion/peticion-servidor";
+import { PeticionEscritorio, PeticionMovil, type PartesDePeticion } from "./Peticion";
 
 // LA LIGA DE CADA PERSONA ANTE UN CAMBIO DE FECHA — /caminante/cambio-de-fecha/<token>
 // (D33 de legal). Llega desde el aviso por correo o desde la liga que la casa
@@ -260,7 +262,31 @@ export default async function CambioDeFechaPage({
   const token = cleanCambioToken(raw);
   if (!token) notFound();
   const v = await fetchCambioPorToken(token);
-  if (!v) notFound();
+  if (!v) {
+    // La misma dirección sirve a la petición que hace quien reservó (D33 §12):
+    // ahí la fecha todavía no cambia y la pregunta es otra.
+    const pet = await fetchPeticionPorToken(token);
+    if (!pet) notFound();
+    const temaPet = await fetchThemeForReservation(pet.reservationId);
+    const partesPet: PartesDePeticion = {
+      v: pet,
+      error: error ? String(error).slice(0, 300) : null,
+      primero: elijo === "no-puedo" ? "no-puedo" : elijo === "voy" ? "voy" : null,
+      wa: pet.contacto.whatsapp ? `https://wa.me/${pet.contacto.whatsapp.replace(/\D/g, "")}` : null,
+    };
+    return (
+      <>
+        <PubStyles />
+        <WhiteLabelStyles theme={temaPet} />
+        <section className={`pub-no${wlApp(temaPet)} mx-auto w-full max-w-xl px-6 py-16`}>
+          <PeticionEscritorio {...partesPet} />
+        </section>
+        <PubShell scope={wlDoc(temaPet)}>
+          <PeticionMovil {...partesPet} />
+        </PubShell>
+      </>
+    );
+  }
 
   const tema = await fetchThemeForReservation(v.reservationId);
   const partes: Partes = {

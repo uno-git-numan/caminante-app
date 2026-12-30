@@ -329,8 +329,53 @@ tablero de Stripe.
   reprogramación: la salida se cancela con su causa.
 - ⚠️ Pendiente (necesita migración): los tres datos del documento de fuerza
   mayor de §11 (qué es, quién lo emitió, su fecha) y el aviso de la pantalla
-  si el documento es posterior al aviso; y la causa «lo pidió el cliente»
-  para mover una fecha a petición del grupo (pregunta abierta con legal).
+  si el documento es posterior al aviso.
+
+### Cuando el cambio lo pide el cliente (D33 §12, 30 dic 2026)
+
+Luis: «el cliente me pidió reprogramar la fecha del 22 al 15 de enero. La
+plataforma no me está dejando cambiar esa fecha». Las tres causas que había
+eran mentira para ese caso. Cuarta causa: **«a petición de quien reservó»**
+(`peticion-cliente`, migración **0099**).
+
+- ⚠️ **Aquí se pregunta ANTES: registrar la petición NO mueve la fecha.** La
+  petición del anfitrión vale por su reserva, no por las demás (LFPC 42). Cada
+  reserva pagada responde «voy» o «no puedo»; la casa confirma con las
+  respuestas a la vista y **ahí** se mueve (`confirmar_peticion_cambio` llama
+  a la `reprogramar_salida` de siempre).
+- **Reprogramar → «A petición de quien reservó»** (`admin/salidas/Peticion.tsx`,
+  `PedirCambio`): quién lo pidió (de las reservas pagadas), el día, el canal
+  (sólo escritos) y la captura. Sin motivo de texto libre. En el mismo paso se
+  marca quién más ya dijo que sí por escrito; sin archivo propio se guarda el
+  de la petición (el chat del grupo). Quien lo pidió recibe un acuse; el aviso
+  con su liga sale sólo a quien falta.
+- **«Petición de cambio de fecha»** (`PeticionAbierta`, en la cápsula): con
+  todas en «sí», **«Confirmar el cambio»** y no hay dinero. Si no: **«La fecha
+  se queda»**, o **«Cambiar sin esas personas»** (sólo grupo privado), que
+  enseña ANTES lo que cuesta: 100 % a quien dijo «no puedo» y a quien no
+  respondió, **más el 20 % sólo a quien no respondió**. Esas reservas quedan
+  apuntadas en el cambio (`devolucion` / sin respuesta) y la devolución se
+  confirma en «Reembolsar o cancelar» por la regla `cambio-fecha`, como
+  siempre. Nunca las ventanas de cancelación.
+- La liga es la misma dirección `/caminante/cambio-de-fecha/<token>`: si el
+  token es de una petición, la página pregunta «voy / no puedo». De «no puedo»
+  a «sí voy» se puede (la casa lo anota con su mensaje); al revés no.
+- Quien paga con la petición abierta paga la fecha original y entra a la
+  lista: el cron `cambio-de-fecha` le manda su aviso, recuerda un día hábil
+  antes del plazo y le avisa a la casa cuando vence. El sistema nunca mueve la
+  fecha solo.
+- Código: `lib/cancelacion/peticion.ts` (puro, textos de legal comparados por
+  una prueba), `peticion-servidor.ts`, `peticion-actions.ts`. Tablas
+  `slot_peticiones_cambio` (una abierta por salida), `peticion_ligas`,
+  `peticion_respuestas` (append-only; rige la última).
+- ⚠️ **Sólo grupos privados de operadoras de la casa, por ahora.** Salida
+  pública: legal pide cerrar la venta mientras se pregunta (§12.5) y esa
+  puerta no existe en las cuatro vías de cobro. Operadora externa: falta
+  registrar su «sí» por escrito (§12.6). La pantalla lo dice.
+- Sin la 0099 la causa no se dibuja (`Salida.peticionDisponible`).
+- El ensayo de la migración vive en un Postgres en memoria (PGlite, fuera del
+  repo): registrar no mueve la fecha, las respuestas sólo van en un sentido,
+  el 20 % sólo a quien no respondió, y los candados con NULL.
 
 ## Grupo privado con anfitrión nuevo y el flyer de una fecha (30 dic 2026)
 

@@ -324,6 +324,43 @@ es aceptación.**
   `registrations.slot_label` conserva la fecha vieja, que es la de la firma.
 - ⚠️ Falta: abrir «Reprogramar» a la operadora (hoy lo hace la casa por ella),
   y revisar la póliza de seguro contra la fecha nueva (D31).
+- **Un botón apagado dice qué le falta** (30 dic 2026,
+  `lib/cancelacion/que-falta.ts`, puro): la misma lista apaga el botón y se
+  enseña («Falta: …»), en Reprogramar, en Reembolsos y en la petición.
+- **Lo devuelto directo en el procesador se registra aquí**
+  (`lib/payments/por-fuera.ts`, `registrarDevolucionPorFuera`): comprueba la
+  devolución contra Stripe, cancela el lugar, guarda el motivo y manda el
+  correo. **No mueve dinero.** Pregunta por qué se devolvió: por el cambio de
+  fecha no se puede sin reprogramar antes (D33 §10).
+- **Quién ya respondió por fuera se marca al reprogramar**
+  (`lib/cancelacion/respuestas-por-fuera.ts`): el aviso con las dos opciones
+  sale sólo a quien quedó sin respuesta (`mandarAvisos` con `excepto`).
+
+**El cambio que pide quien reservó** (D33 §12, migración **0099**; cuarta
+causa `peticion-cliente`). Es otro mecanismo: **se pregunta antes y la fecha
+no se mueve al registrar.**
+- `slot_peticiones_cambio` (una abierta por salida; guarda quién pidió, la
+  prueba, el aviso con su huella y cómo se cerró), `peticion_ligas` (la liga
+  de cada reserva pagada) y `peticion_respuestas` (append-only: `acepta` /
+  `no-puedo`; rige la última; de «no puedo» a «acepta» sí, al revés no; sólo
+  con la petición abierta).
+- Tres funciones, cada una en una transacción: `registrar_peticion_cambio`
+  (no toca `experience_slots`), `confirmar_peticion_cambio` (comprueba que las
+  reservas pagadas de la base sean las que la pantalla vio, exige unanimidad
+  salvo `p_sin_ellas` en grupo privado, llama a `reprogramar_salida` con la
+  causa nueva y deja cada fila de `reprogramacion_respuestas` con lo que
+  respondió) y `cerrar_peticion_sin_cambio`.
+- **El dinero:** todas aceptan → nada. «Cambiar sin esas personas»: «no puedo»
+  → `devolucion` con `con_bonificacion = false`; sin respuesta → sin elección
+  con `con_bonificacion = true` (frente a esa reserva la fecha la movió la
+  casa). De ahí en adelante es el camino de siempre: «Reembolsar o cancelar»
+  propone el 100 % por `cambio-fecha` y la bonificación nace al devolver. La
+  pantalla enseña el costo antes (`cuentaDeLaPeticion`).
+- A quien no respondió NO le sale el aviso de «elige» de las otras causas
+  (nace con `aviso_enviado_at` y `recordatorio_at` puestos, y
+  `reenviarAvisoDeCambio` se niega): recibe «tu grupo cambió de fecha y va tu
+  devolución», con el bloque del 20 %.
+- Sólo grupos privados de operadoras de la casa (ver CLAUDE.md).
 
 **Cancelar una salida pide la causa** (`experience_slots.cancelacion_causa`):
 `imputable` (causa de quien opera; **«cupo mínimo no alcanzado» cae aquí y

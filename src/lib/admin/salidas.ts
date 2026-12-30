@@ -41,6 +41,7 @@ import type { Experience } from "@/lib/experiences/types";
 import { claveDeSalida, faltaParaSalirDe } from "@/lib/operadores/para-salir";
 import { devueltoPorFuera, type PagoParaFuera } from "@/lib/payments/por-fuera";
 import { cambiosDeSalidas, type CambioDeSalida } from "@/lib/cancelacion/cambio-fecha-servidor";
+import { peticionesDeSalidas, type PeticionDeSalida } from "@/lib/cancelacion/peticion-servidor";
 
 const TZ = "America/Mexico_City";
 
@@ -195,7 +196,7 @@ export type Salida = {
    * cambia. «Reprogramar» marca aquí quién ya respondió por fuera (D33 §10).
    * Vacío para quien no devuelve.
    */
-  pagadasParaCambio: { reservationId: string; nombre: string; devueltaPorFuera: boolean }[];
+  pagadasParaCambio: { reservationId: string; nombre: string; devueltaPorFuera: boolean; /** Organiza el grupo privado: el aviso de una petición suya lo nombra (D33 §12.7). */ esAnfitrion: boolean }[];
   /** La cláusula de cupo mínimo de esta salida (D26). La ven la casa y la operadora. */
   grupoMinimo: GrupoMinimoDeSalida;
   /**
@@ -203,6 +204,13 @@ export type Salida = {
    * reserva. null = nunca se reprogramó (o no es la casa quien mira).
    */
   cambio: CambioDeSalida | null;
+  /**
+   * La petición de cambio de fecha ABIERTA que hizo quien reservó (D33 §12):
+   * la fecha todavía no se mueve. Sólo para quien puede devolver.
+   */
+  peticion: PeticionDeSalida | null;
+  /** La base ya tiene la 0099: «Reprogramar» ofrece la causa «a petición de quien reservó». */
+  peticionDisponible: boolean;
   /**
    * Los documentos que le faltan a la operadora para que ESTA salida se realice
    * (convenio v3.5, Anexo B: pólizas, credencial del guía, permisos). Vacío =
@@ -318,7 +326,7 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
       sb
         .from("experience_slots")
         .select(
-          "id, experience_id, label, starts_at, ends_at, capacity_total, price_mxn, status, visibility, access_token, feedback_token",
+          "id, experience_id, label, starts_at, ends_at, capacity_total, price_mxn, status, visibility, access_token, feedback_token, anfitrion_contact_id",
         ),
       sb.from("reservations").select("id, experience_id, slot_id, contact_id, num_people, status, total_amount_mxn, amount_due_mxn, payment_link_url, notes, created_at, politica_variante, politica_aceptada_at"),
       sb.from("registrations").select("reservation_id, signed_at"),
@@ -391,10 +399,13 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
     visibility: string | null;
     access_token: string | null;
     feedback_token: string | null;
+    anfitrion_contact_id: string | null;
   }[]).filter((s) => expIds.has(s.experience_id));
   const slotIds = new Set(slots.map((s) => s.id));
   // Los cambios de fecha (0095). Sólo la casa; vacío antes de la migración.
   const cambios = devuelve ? await cambiosDeSalidas(sb, [...slotIds]).catch(() => new Map<string, CambioDeSalida>()) : new Map<string, CambioDeSalida>();
+  // `null` = la migración 0099 no está aplicada: la causa no se ofrece.
+  const peticiones = devuelve ? await peticionesDeSalidas(sb, [...slotIds]).catch(() => null) : null;
 
   type ResvRow = {
     id: string;
@@ -681,10 +692,17 @@ export async function fetchSalidas(): Promise<LineaDeSalidas> {
             .filter((r) => (ESTADOS_PAGADOS as readonly string[]).includes(r.status))
             .map((r) => {
               const c = cById.get(r.contact_id);
-              return { reservationId: r.id, nombre: c?.full_name || c?.email || "—", devueltaPorFuera: devueltasPorFuera.some((d) => d.reservationId === r.id) };
+              return {
+                reservationId: r.id,
+                nombre: c?.full_name || c?.email || "—",
+                devueltaPorFuera: devueltasPorFuera.some((d) => d.reservationId === r.id),
+                esAnfitrion: !!s.anfitrion_contact_id && r.contact_id === s.anfitrion_contact_id,
+              };
             })
         : [],
       cambio: cambios.get(s.id) ?? null,
+      peticion: peticiones?.get(s.id) ?? null,
+      peticionDisponible: peticiones != null,
       grupoMinimo: (() => {
         const c = clausPorSlot.get(s.id);
         const pagados = mias

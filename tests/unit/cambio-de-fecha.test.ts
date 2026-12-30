@@ -258,7 +258,8 @@ describe("la migración 0095 y el código dicen lo mismo", () => {
   const sql = readFileSync("supabase/migrations/0095_cambio_de_fecha.sql", "utf8");
   const lista = (re: RegExp) => [...(sql.match(re)?.[1] ?? "").matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
   it("las causas, los canales del aviso y los de la respuesta", () => {
-    expect(lista(/causa in \(([^)]*)\)/)).toEqual(Object.keys(CAUSAS_CAMBIO).sort());
+    // La cuarta causa (`peticion-cliente`) la añade la 0099; lo comprueba peticion.test.ts.
+    expect(lista(/causa in \(([^)]*)\)/)).toEqual(Object.keys(CAUSAS_CAMBIO).filter((c) => c !== "peticion-cliente").sort());
     expect(lista(/aviso_canal in \(([^)]*)\)/)).toEqual(Object.keys(CANALES_AVISO).sort());
     expect(lista(/canal in \(([^)]*)\)\),\n  registrada_por/)).toEqual(["liga", ...Object.keys(CANALES_A_MANO)].sort());
   });

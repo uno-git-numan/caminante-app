@@ -433,6 +433,9 @@ export async function reenviarAvisoDeCambio(respuestaId: string): Promise<Ok> {
   const { data: slotDe } = await sb.from("slot_reprogramaciones").select("slot_id").eq("id", fila.reprogramacion_id).maybeSingle();
   const cambio = slotDe?.slot_id ? await ultimoCambio(sb, slotDe.slot_id as string) : null;
   if (!cambio || cambio.id !== fila.reprogramacion_id) return { ok: false, error: "La fecha volvió a cambiar: ese aviso ya no es el vigente." };
+  // A petición de quien reservó (D33 §12) no hay aviso de «elige»: a quien no
+  // respondió ya se le escribió que su grupo cambió y que va su devolución.
+  if (cambio.causa === "peticion-cliente") return { ok: false, error: "Este cambio lo pidió el grupo: a esta persona ya se le avisó que va su devolución. Si te dice por escrito que sí va, regístralo con «Registrar su respuesta»." };
   const r = await mandarAvisos(sb, cambio, { soloRespuestaId: fila.id });
   revalidatePath("/caminante/admin/salidas");
   if (r.sinCorreo) return { ok: false, error: "Esa persona no tiene correo: mándale su liga por WhatsApp." };

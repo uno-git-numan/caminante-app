@@ -39,6 +39,7 @@ import { LinkEspecial, LinksPendientes } from "./LinkEspecial";
 import { CodigosDeSalida } from "./CodigoDescuento";
 import { GrupoMinimo } from "./GrupoMinimo";
 import { CambioDeFecha, Reprogramar } from "./Reprogramar";
+import { PeticionAbierta } from "./Peticion";
 
 const pct = (a: number, b: number | null) => (b && b > 0 ? Math.min(100, (a / b) * 100) : a > 0 ? 100 : 0);
 /** Con coma decimal: es un número que se lee, no un identificador. */
@@ -971,6 +972,7 @@ export default function Capsula({ s, sitio, devuelve = false, veRoster = false }
                 ) : null}
               </div>
               {devuelve && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {devuelve ? <PeticionAbierta s={s} /> : null}
               {devuelve ? <CambioDeFecha s={s} /> : null}
               {devuelve && reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>
@@ -1122,6 +1124,7 @@ export default function Capsula({ s, sitio, devuelve = false, veRoster = false }
               {conCodigo ? <CodigosDeSalida slotId={s.id} codigos={s.codigos} titulo={s.experiencia} fechaLarga={s.fechaLarga} liga={s.ligaVenta} abierta={s.estado === "open"} precioLista={s.precioLista} onListo={() => setConCodigo(false)} /> : null}
               {conMinimo ? <GrupoMinimo s={s} /> : null}
               {devuelve && reprogramando ? <Reprogramar s={s} onListo={() => setReprogramando(false)} /> : null}
+              {devuelve ? <PeticionAbierta s={s} /> : null}
               {devuelve ? <CambioDeFecha s={s} /> : null}
               {reembolsando ? <Reembolsos s={s} onListo={() => setReembolsando(false)} /> : null}
             </>

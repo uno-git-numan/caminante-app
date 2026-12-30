@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revisarCambiosDeFecha } from "@/lib/cancelacion/cambio-fecha-servidor";
+import { revisarPeticiones } from "@/lib/cancelacion/peticion-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +12,9 @@ export const maxDuration = 60;
 //    asunto), una sola vez, sólo a quien no ha respondido.
 //  · Ese día, y cada día de los tres últimos antes de la salida nueva → aviso a
 //    la casa: toda reserva sin aceptación se devuelve al 100 % antes de salir.
-// El sistema nunca devuelve solo. Inerte antes de la 0095.
+// Y las peticiones de cambio que hizo quien reservó (D33 §12, 0099): el aviso
+// a quien pagó después, el recordatorio, y a la casa cuando vence el plazo.
+// El sistema nunca devuelve ni mueve una fecha solo. Inerte antes de la 0095.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
@@ -19,7 +22,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
   try {
-    return NextResponse.json({ ok: true, ...(await revisarCambiosDeFecha()) });
+    const cambios = await revisarCambiosDeFecha();
+    const peticiones = await revisarPeticiones().catch((e) => ({ avisos: 0, recordatorios: 0, avisosALaCasa: 0, errores: [(e as Error).message] }));
+    return NextResponse.json({ ok: true, ...cambios, peticiones });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "error" }, { status: 500 });
   }

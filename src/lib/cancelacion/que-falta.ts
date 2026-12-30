@@ -16,7 +16,7 @@ export type ParaReprogramar = {
   /** El fin es anterior al inicio. */
   finAntes: boolean;
   etiqueta: string;
-  causa: "" | "imputable" | "fuerza-mayor" | "cupo-minimo";
+  causa: "" | "imputable" | "fuerza-mayor" | "cupo-minimo" | "peticion-cliente";
   /** Qué fuerza mayor fue («» si no se ha elegido). */
   clase: string;
   /** Esa fuerza mayor se acredita con un archivo y no se ha subido. */

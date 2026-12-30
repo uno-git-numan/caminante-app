@@ -14,11 +14,15 @@
 import { diasNaturales, sumarDiasHabiles } from "@/lib/cancelacion/politica";
 
 /** Las tres causas. Deciden la bonificación de quien pide su devolución. */
-export type CausaCambio = "imputable" | "fuerza-mayor" | "cupo-minimo";
+export type CausaCambio = "imputable" | "fuerza-mayor" | "cupo-minimo" | "peticion-cliente";
 export const CAUSAS_CAMBIO: Record<CausaCambio, string> = {
   imputable: "Por causa de quien opera",
   "fuerza-mayor": "Fuerza mayor",
   "cupo-minimo": "No se juntó el grupo mínimo",
+  // La cuarta causa (legal, D33 §12, migración 0099). No pasa por
+  // «Reprogramar y avisar»: aquí se pregunta ANTES y la fecha se mueve cuando
+  // la casa confirma (ver `peticion.ts`).
+  "peticion-cliente": "A petición de quien reservó",
 };
 export const esCausaCambio = (x: unknown): x is CausaCambio => typeof x === "string" && x in CAUSAS_CAMBIO;
 
