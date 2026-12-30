@@ -22,6 +22,7 @@ import { cleanCambioToken, esCanalAMano, esCanalEscrito, plazoDeRespuesta, rutaD
 import { fechaLimiteInicial } from "@/lib/grupo/salida-privada";
 import {
   cuentaDeLaPeticion,
+  faltaSuRespuesta,
   esCanalPeticion,
   esRespuestaPeticion,
   faltaParaLaPeticion,
@@ -75,7 +76,7 @@ export type EntradaPeticion = {
  */
 export async function registrarPeticion(
   i: EntradaPeticion,
-): Promise<Ok<{ reservas: number; yaRespondieron: number; enviados: number; sinCorreo: number; fallidos: number; responderHasta: string; todasAceptan: boolean }>> {
+): Promise<Ok<{ reservas: number; porResponder: number; enviados: number; sinCorreo: number; fallidos: number; responderHasta: string; todasAceptan: boolean }>> {
   const auth = await quienDevuelve();
   if (!auth.ok) return auth;
   if (!(await devuelveEnSalida(auth, i.slotId))) return { ok: false, error: FUERA_DE_SU_ALCANCE };
@@ -204,10 +205,15 @@ export async function registrarPeticion(
   const x = await peticionPorId(sb, id as string);
   let envio = { enviados: 0, sinCorreo: 0, fallidos: 0 };
   let todasAceptan = false;
+  let porResponder = pagadas.length - 1;
   if (x) {
     await mandarAcuse(sb, x);
+    // A quien le falta responder: quien no ha dicho nada y quien sólo tiene
+    // anotado un «no puedo» de antes del aviso (§12.8 a).
+    const antes = await reservasDePeticion(sb, x);
+    porResponder = antes.filter(faltaSuRespuesta).length;
+    todasAceptan = cuentaDeLaPeticion(antes).todasAceptan;
     envio = await mandarAvisosDePeticion(sb, x);
-    todasAceptan = cuentaDeLaPeticion(await reservasDePeticion(sb, x)).todasAceptan;
   }
   await avisarALaCasaSiEquipo(
     auth,
@@ -216,7 +222,7 @@ export async function registrarPeticion(
     `Petición de cambio de fecha registrada (a petición de quien reservó): se pide el ${i.inicio}${fin && fin !== i.inicio ? ` a ${fin}` : ""}. La fecha NO se movió: falta que respondan las reservas pagadas y que se confirme.`,
   );
   revalidatePath("/caminante/admin/salidas");
-  return { ok: true, reservas: pagadas.length, yaRespondieron: otras.length + 1, ...envio, responderHasta, todasAceptan };
+  return { ok: true, reservas: pagadas.length, porResponder, ...envio, responderHasta, todasAceptan };
 }
 
 /** La petición y su salida, con el alcance comprobado. */
@@ -239,7 +245,7 @@ export async function registrarRespuestaDePeticionAMano(i: {
   el: string;
   canal: CanalAMano;
   prueba: string | null;
-}): Promise<Ok> {
+}): Promise<Ok<{ informada: boolean }>> {
   const c = await peticionAlAlcance(i.peticionId);
   if (!c.ok) return c;
   if (!c.auth.quien) return { ok: false, error: "No se pudo identificar tu sesión: vuelve a entrar y regístralo otra vez." };
@@ -248,9 +254,10 @@ export async function registrarRespuestaDePeticionAMano(i: {
   if (!YMD.test(i.el) || i.el > hoy) return { ok: false, error: "Pon el día en que la persona contestó (no puede ser futuro)." };
   if (i.respuesta === "acepta" && !esCanalEscrito(i.canal)) return { ok: false, error: "La aceptación es por escrito: una llamada no alcanza. Que te lo mande por WhatsApp o correo." };
   if (i.prueba != null && !rutaDePruebaValida(i.prueba)) return { ok: false, error: "El archivo no se subió bien: súbelo otra vez." };
-  if (!i.prueba && (i.respuesta === "acepta" || i.canal === "whatsapp" || i.canal === "correo")) {
-    return { ok: false, error: "Sube la captura o el correo donde la persona lo dice." };
-  }
+  // El «sí» es por escrito y con archivo. Un «no puedo» se anota como llegue:
+  // si no es por escrito, con archivo y posterior al aviso, la base lo guarda
+  // como «anotado» y a esa persona se le sigue preguntando (§12.8 a).
+  if (!i.prueba && i.respuesta === "acepta") return { ok: false, error: "Sube la captura o el correo donde la persona dice que sí va." };
   const r = await registrarRespuestaDePeticion(c.sb, {
     peticionId: c.x.id,
     reservationId: i.reservationId,
@@ -297,7 +304,8 @@ export async function confirmarPeticion(i: { peticionId: string; sinEllas: boole
   // La foto de ANTES: de aquí salen los correos, y es lo que la base vuelve a comprobar.
   const reservas = await reservasDePeticion(sb, x);
   const cuenta = cuentaDeLaPeticion(reservas);
-  const puede = opcionesDeLaCasa(cuenta, x.privada);
+  const puede = opcionesDeLaCasa(cuenta, x.privada, reservas.some((r) => r.pidio && r.respuesta === "acepta"));
+  if (!puede.confirmar && !puede.cambiarSinEllas) return { ok: false, error: puede.porQueNo ?? "No se puede confirmar todavía." };
   if (!cuenta.todasAceptan) {
     if (!i.sinEllas) return { ok: false, error: "No todas las reservas pagadas han aceptado: la fecha no se mueve. Si el grupo decide cambiar sin esas personas, usa «Cambiar sin esas personas»." };
     if (!puede.cambiarSinEllas) return { ok: false, error: puede.porQueNo ?? "No se puede cambiar sin esas personas." };

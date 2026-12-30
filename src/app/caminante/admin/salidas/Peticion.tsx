@@ -24,6 +24,7 @@ import {
   BOTON_NO_PUEDO,
   BOTON_VOY,
   CANALES_PETICION,
+  cuentaComo,
   faltaParaLaPeticion,
   opcionesDeLaCasa,
   quienPidio,
@@ -189,8 +190,9 @@ export function PedirCambio({ s, ini, fin, etiqueta, onListo }: { s: Salida; ini
         <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 10 }}>
           <b style={{ fontSize: 13 }}>¿Quién más ya respondió por escrito?</b>
           <p className="mut" style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 4 }}>
-            A quien dejes en «{RESPONDIO[""]}» le llega el correo con su liga para responder. Si su respuesta se ve en la misma
-            captura de la petición (el chat del grupo), no subas otro archivo: se guarda ésa.
+            Marca sólo a quien se le lee el mensaje. Si su «sí» se ve en la misma captura de la petición (el chat del grupo), no
+            subas otro archivo: se guarda ésa. A quien dejes en «{RESPONDIO[""]}» le llega el correo con su liga. Un «no puede» de
+            antes del aviso se anota, pero a esa persona también le llega su liga para que lo confirme.
           </p>
           {otras.map((r) => {
             const m = marcaDe(r.reservationId);
@@ -278,7 +280,7 @@ export function PedirCambio({ s, ini, fin, etiqueta, onListo }: { s: Salida; ini
             });
             setOcupado(false);
             if (!r.ok) { setAviso({ ok: false, texto: r.error }); return; }
-            const faltanResp = r.reservas - r.yaRespondieron;
+            const faltanResp = r.porResponder;
             const partes = [
               "La petición quedó registrada. La fecha NO se ha movido.",
               r.todasAceptan
@@ -310,14 +312,15 @@ export function PeticionAbierta({ s }: { s: Salida }) {
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [copiada, setCopiada] = useState("");
-  const [aMano, setAMano] = useState<{ id: string; respuesta: RespuestaPeticion; el: string; canal: CanalAMano; prueba: Subido; soloAcepta: boolean } | null>(null);
+  // `fija`: la respuesta que se anota no se elige (cambió de opinión, o retiró su «sí»).
+  const [aMano, setAMano] = useState<{ id: string; respuesta: RespuestaPeticion; el: string; canal: CanalAMano; prueba: Subido; fija: boolean } | null>(null);
   // Cada decisión pide un segundo clic con lo que va a pasar escrito.
   const [paso, setPaso] = useState<"" | "confirmar" | "queda" | "sin-ellas">("");
   if (!pt) return null;
 
   const hoy = hoyCdmx();
   const c = pt.cuenta;
-  const puede = opcionesDeLaCasa(c, pt.privada);
+  const puede = opcionesDeLaCasa(c, pt.privada, pt.pidioAcepta);
   const faltanResp = c.noPueden + c.sinRespuesta;
   const vencido = hoy > pt.responderHasta;
 
@@ -362,25 +365,30 @@ export function PeticionAbierta({ s }: { s: Salida }) {
       <p style={{ fontSize: 13.5, marginTop: 8 }}>
         <b>{c.aceptan}</b> {c.aceptan === 1 ? "acepta" : "aceptan"} · <b>{c.noPueden}</b> no {c.noPueden === 1 ? "puede" : "pueden"} · <b>{c.sinRespuesta}</b> sin
         respuesta
+        {c.anotadas ? ` (${c.anotadas === 1 ? "1 dijo que no puede, sin confirmarlo" : `${c.anotadas} dijeron que no pueden, sin confirmarlo`})` : ""}
       </p>
 
       <div style={{ marginTop: 10 }}>
-        {pt.reservas.map((r) => (
+        {pt.reservas.map((r) => {
+          const como = cuentaComo(r);
+          return (
           <div key={r.reservationId} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <span className="av">{iniciales(r.nombre)}</span>
               <span style={{ fontSize: 14 }}>{r.nombre}</span>
-              <span className="mut" style={{ fontSize: 12.5, color: r.respuesta == null ? "var(--orange)" : undefined }}>
+              <span className="mut" style={{ fontSize: 12.5, color: como === "sin-respuesta" ? "var(--orange)" : undefined }}>
                 {r.pidio ? "Lo pidió · " : ""}
                 {RESPONDIO[r.respuesta ?? ""]}
                 {r.respondioEl ? ` · ${diaConAnio(r.respondioEl)}${r.canal ? `, ${CANAL[r.canal] ?? r.canal}` : ""}` : ""}
+                {/* §12.8 a: sólo quita el 20 % el «no puedo» que es elección informada. */}
+                {r.respuesta === "no-puedo" && !r.informada ? " · sólo anotado: falta que lo confirme en su liga, o por escrito después del aviso" : ""}
               </span>
               {r.prueba ? (
                 <a className="mut" style={{ fontSize: 12.5 }} href={verArchivo(r.prueba)} target="_blank" rel="noopener">
                   ver prueba
                 </a>
               ) : null}
-              {r.respuesta == null ? (
+              {como === "sin-respuesta" ? (
                 <>
                   {!r.avisoEnviado ? <span className="mut" style={{ fontSize: 12.5 }}>{r.tieneCorreo ? "El correo no ha salido" : "Sin correo"}</span> : null}
                   {r.liga ? (
@@ -415,22 +423,31 @@ export function PeticionAbierta({ s }: { s: Salida }) {
                   ) : null}
                 </>
               ) : null}
-              {r.respuesta !== "acepta" ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() =>
-                    setAMano(aMano?.id === r.reservationId ? null : { id: r.reservationId, respuesta: "acepta", el: hoy, canal: "whatsapp", prueba: null, soloAcepta: r.respuesta === "no-puedo" })
-                  }
-                >
-                  {aMano?.id === r.reservationId ? "Cerrar" : r.respuesta === "no-puedo" ? "Cambió de opinión: sí va" : "Anotar su respuesta"}
-                </button>
-              ) : null}
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() =>
+                  setAMano(
+                    aMano?.id === r.reservationId
+                      ? null
+                      : // Quien aceptó sólo puede retirar su «sí»; quien dio un «no puedo» informado, sólo decir que sí va.
+                        { id: r.reservationId, respuesta: como === "acepta" ? "no-puedo" : "acepta", el: hoy, canal: "whatsapp", prueba: null, fija: como !== "sin-respuesta" },
+                  )
+                }
+              >
+                {aMano?.id === r.reservationId ? "Cerrar" : como === "acepta" ? "Retiró su «sí»" : como === "no-puedo" ? "Cambió de opinión: sí va" : "Anotar su respuesta"}
+              </button>
             </div>
             {aMano?.id === r.reservationId ? (
               <div className="mini-form" style={{ marginTop: 8 }}>
-                {aMano.soloAcepta ? (
-                  <span className="mut" style={{ fontSize: 12.5 }}>Sólo con su mensaje por escrito donde dice que sí va.</span>
+                {aMano.fija ? (
+                  <span className="mut" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+                    {aMano.respuesta === "acepta"
+                      ? "Sólo con su mensaje por escrito donde dice que sí va."
+                      : r.pidio
+                        ? "Es quien pidió el cambio: si retira su «sí», ya no hay petición que confirmar y sólo queda «La fecha se queda»."
+                        : "Mientras no confirmes el cambio, puede retirarlo. Su «sí» no se borra: queda este renglón encima."}
+                  </span>
                 ) : (
                   <label className="mut" style={{ fontSize: 12.5 }}>
                     Contestó{" "}
@@ -457,10 +474,16 @@ export function PeticionAbierta({ s }: { s: Salida }) {
                   Captura o correo donde lo dice: <Archivo valor={aMano.prueba} onCambio={(v) => setAMano((m) => (m ? { ...m, prueba: v } : m))} deshabilitado={!!ocupado} />
                 </span>
                 {(() => {
-                  const pideArchivo = aMano.respuesta === "acepta" || aMano.canal === "whatsapp" || aMano.canal === "correo";
-                  const falta = [!aMano.el ? "el día" : "", pideArchivo && !aMano.prueba ? "la captura o el correo" : "", aMano.respuesta === "acepta" && aMano.canal === "telefono" ? "que sea por escrito" : ""].filter(Boolean);
+                  const falta = [!aMano.el ? "el día" : "", aMano.respuesta === "acepta" && !aMano.prueba ? "la captura o el correo donde dice que sí va" : "", aMano.respuesta === "acepta" && aMano.canal === "telefono" ? "que sea por escrito" : ""].filter(Boolean);
                   return (
                     <>
+                      {aMano.respuesta === "no-puedo" ? (
+                        <span className="mut" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+                          Un «no puedo» sólo le quita el 20 % si lo da en su liga, o por escrito, con archivo, el mismo día o después del
+                          aviso que se le mandó. De cualquier otra forma se anota, se le manda su liga para que lo confirme y, si el grupo
+                          cambia sin que lo haga, se le debe el 100 % más el 20 %.
+                        </span>
+                      ) : null}
                       <button
                         type="button"
                         className="btn btn-orange btn-sm"
@@ -471,7 +494,15 @@ export function PeticionAbierta({ s }: { s: Salida }) {
                           const x = await registrarRespuestaDePeticionAMano({ peticionId: pt.id, reservationId: r.reservationId, respuesta: aMano.respuesta, el: aMano.el, canal: aMano.canal, prueba: aMano.prueba?.path ?? null });
                           setOcupado("");
                           if (!x.ok) { setAviso({ ok: false, texto: x.error }); return; }
-                          setAviso({ ok: true, texto: aMano.respuesta === "acepta" ? `Quedó anotado que ${r.nombre} sí puede en la fecha nueva.` : `Quedó anotado que ${r.nombre} no puede en esa fecha.` });
+                          setAviso({
+                            ok: true,
+                            texto:
+                              aMano.respuesta === "acepta"
+                                ? `Quedó anotado que ${r.nombre} sí puede en la fecha nueva.`
+                                : x.informada
+                                  ? `Quedó anotado que ${r.nombre} no puede en esa fecha.`
+                                  : `Quedó anotado que ${r.nombre} dijo que no puede, pero no cuenta como su elección: se le mandó su liga para que lo confirme.`,
+                          });
                           setAMano(null);
                           router.refresh();
                         }}
@@ -485,7 +516,8 @@ export function PeticionAbierta({ s }: { s: Salida }) {
               </div>
             ) : null}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Lo que la casa decide. Un botón apagado dice qué le falta. */}
@@ -509,8 +541,9 @@ export function PeticionAbierta({ s }: { s: Salida }) {
             {c.sinRespuesta ? (
               <>
                 {" "}
-                más {formatMXN(c.sinEllas.bonificaciones)} de bonificación del 20 % ({c.sinRespuesta} sin respuesta: frente a esa reserva la fecha
-                la movió la casa)
+                más {formatMXN(c.sinEllas.bonificaciones)} de bonificación del 20 % ({c.sinRespuesta} sin respuesta
+                {c.anotadas ? `, contando ${c.anotadas === 1 ? "la que dijo" : `las ${c.anotadas} que dijeron`} que no puede sin confirmarlo` : ""}: frente a{" "}
+                {c.sinRespuesta === 1 ? "esa reserva" : "esas reservas"} la fecha la movió la casa)
               </>
             ) : null}
             . Salen del grupo y se les avisa por correo; su devolución la confirmas en «Reembolsar o cancelar» a más tardar el siguiente

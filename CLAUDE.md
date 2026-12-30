@@ -358,8 +358,18 @@ eran mentira para ese caso. Cuarta causa: **«a petición de quien reservó»**
   confirma en «Reembolsar o cancelar» por la regla `cambio-fecha`, como
   siempre. Nunca las ventanas de cancelación.
 - La liga es la misma dirección `/caminante/cambio-de-fecha/<token>`: si el
-  token es de una petición, la página pregunta «voy / no puedo». De «no puedo»
-  a «sí voy» se puede (la casa lo anota con su mensaje); al revés no.
+  token es de una petición, la página pregunta «voy / no puedo». Con la
+  petición abierta se cambia de opinión en los dos sentidos: de «no puedo» a
+  «sí voy», y **retirar el «sí»** («Ya no puedo en esa fecha», §12.8 d). Si lo
+  retira quien pidió el cambio, sólo queda «La fecha se queda».
+- ⚠️ **No todo «no puedo» quita el 20 %** (legal, §12.8 a): sólo el que es
+  una elección informada: por la liga, o por escrito, con archivo, el mismo
+  día o después del aviso que se le mandó. Uno por teléfono o anterior al
+  aviso (el chat del grupo) se anota y rompe la unanimidad, pero a esa
+  persona se le manda su liga y, si el grupo cambia sin que confirme, cuenta
+  como sin respuesta: 100 % + 20 %. Lo decide la base
+  (`peticion_respuestas.informada`, la calcula el trigger); en el código,
+  `cuentaComo` / `faltaSuRespuesta` de `peticion.ts`.
 - Quien paga con la petición abierta paga la fecha original y entra a la
   lista: el cron `cambio-de-fecha` le manda su aviso, recuerda un día hábil
   antes del plazo y le avisa a la casa cuando vence. El sistema nunca mueve la

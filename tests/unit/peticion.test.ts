@@ -11,11 +11,14 @@ import {
   ASUNTO_SIN_TI,
   BOTON_NO_PUEDO,
   BOTON_VOY,
+  BOTON_YA_NO_PUEDO,
   CANALES_PETICION,
   CAUSA_PETICION,
+  cuentaComo,
   cuentaDeLaPeticion,
   despuesDeResponder,
   faltaParaLaPeticion,
+  faltaSuRespuesta,
   motivoDeLaPeticion,
   opcionesDeLaCasa,
   PLAZOS_SI_CAMBIA,
@@ -25,6 +28,7 @@ import {
   RECIBIMOS_PUEDES,
   renglonesDeLaPeticion,
   siAlguienNoPuede,
+  SI_YA_NO_PUEDES,
   textoDeAcuse,
   textoDeConfirmado,
   textoDeLaPeticion,
@@ -123,12 +127,13 @@ describe("los textos son los de legal, letra por letra (§12.7)", () => {
 });
 
 describe("las cuentas de la casa (§12.4)", () => {
-  const r = (id: string, respuesta: "acepta" | "no-puedo" | null, pagado: number) => ({ reservationId: id, respuesta, pagado });
+  // `informada`: por omisión, la respuesta es una elección (por la liga, o escrita después del aviso).
+  const r = (id: string, respuesta: "acepta" | "no-puedo" | null, pagado: number, informada = respuesta != null) => ({ reservationId: id, respuesta, pagado, informada });
 
   it("todas aceptan: se confirma sin dinero de por medio", () => {
     const c = cuentaDeLaPeticion([r("a", "acepta", 5000), r("b", "acepta", 5000)]);
     expect(c.todasAceptan).toBe(true);
-    expect(opcionesDeLaCasa(c, true)).toEqual({ confirmar: true, cambiarSinEllas: false, porQueNo: null });
+    expect(opcionesDeLaCasa(c, true, true)).toEqual({ confirmar: true, cambiarSinEllas: false, porQueNo: null });
   });
 
   it("sin reservas no hay nada que confirmar", () => {
@@ -140,19 +145,42 @@ describe("las cuentas de la casa (§12.4)", () => {
     expect(c).toMatchObject({ aceptan: 1, noPueden: 1, sinRespuesta: 2, todasAceptan: false });
     expect(c.sinEllas.devoluciones).toBe(8000.5);
     expect(c.sinEllas.bonificaciones).toBe(800.1); // 20 % de 3000 + 20 % de 1000.50
-    expect(opcionesDeLaCasa(c, true)).toEqual({ confirmar: false, cambiarSinEllas: true, porQueNo: null });
+    expect(opcionesDeLaCasa(c, true, true)).toEqual({ confirmar: false, cambiarSinEllas: true, porQueNo: null });
+  });
+
+  it("§12.8 a: un «no puedo» de palabra o anterior al aviso se anota, pero cuenta como sin respuesta y se le debe el 20 %", () => {
+    const anotado = r("b", "no-puedo", 4000, false);
+    expect(cuentaComo(anotado)).toBe("sin-respuesta");
+    expect(faltaSuRespuesta(anotado)).toBe(true); // se le sigue mandando su liga
+    expect(cuentaComo(r("b", "no-puedo", 4000))).toBe("no-puedo");
+    expect(faltaSuRespuesta(r("b", "no-puedo", 4000))).toBe(false);
+    expect(faltaSuRespuesta(r("a", "acepta", 1))).toBe(false);
+    expect(faltaSuRespuesta(r("c", null, 1))).toBe(true);
+
+    const c = cuentaDeLaPeticion([r("a", "acepta", 5000), anotado, r("c", "no-puedo", 3000)]);
+    expect(c).toMatchObject({ aceptan: 1, noPueden: 1, sinRespuesta: 1, anotadas: 1, todasAceptan: false }); // rompe la unanimidad
+    expect(c.sinEllas.devoluciones).toBe(7000);
+    expect(c.sinEllas.bonificaciones).toBe(800); // 20 % sólo de la anotada; la informada no lo lleva
+  });
+
+  it("§12.8 d: si quien lo pidió retiró su «sí», sólo queda dejar la fecha", () => {
+    const c = cuentaDeLaPeticion([r("a", "no-puedo", 5000), r("b", "acepta", 5000)]);
+    const o = opcionesDeLaCasa(c, true, false);
+    expect(o.confirmar).toBe(false);
+    expect(o.cambiarSinEllas).toBe(false);
+    expect(o.porQueNo).toContain("La fecha se queda");
   });
 
   it("salida pública: sólo por unanimidad", () => {
     const c = cuentaDeLaPeticion([r("a", "acepta", 5000), r("b", null, 4000)]);
-    const o = opcionesDeLaCasa(c, false);
+    const o = opcionesDeLaCasa(c, false, true);
     expect(o.confirmar).toBe(false);
     expect(o.cambiarSinEllas).toBe(false);
     expect(o.porQueNo).toContain("falta 1");
   });
 
   it("si nadie aceptó no hay grupo que cambie", () => {
-    const o = opcionesDeLaCasa(cuentaDeLaPeticion([r("a", "no-puedo", 5000), r("b", null, 4000)]), true);
+    const o = opcionesDeLaCasa(cuentaDeLaPeticion([r("a", "no-puedo", 5000), r("b", null, 4000)]), true, true);
     expect(o.cambiarSinEllas).toBe(false);
     expect(o.porQueNo).toBe("Nadie ha aceptado la fecha nueva.");
   });
@@ -205,8 +233,30 @@ describe("la migración 0099 y el código dicen lo mismo", () => {
     const confirmar = sql.slice(sql.indexOf("function public.confirmar_peticion_cambio"), sql.indexOf("function public.cerrar_peticion_sin_cambio"));
     expect(confirmar).toContain("public.reprogramar_salida(");
     expect(confirmar).toContain("'peticion-cliente'");
-    // El 20 % sólo a quien NO respondió.
-    expect(confirmar).toMatch(/'con_bonificacion', not exists \(select 1 from public\.peticion_respuestas/);
+    // El 20 % a quien NO respondió y a quien sólo tiene anotado un «no puedo» que no es elección (§12.8 a).
+    expect(confirmar).toMatch(/'con_bonificacion', coalesce\(\(select not pr\.informada from public\.peticion_respuestas pr/);
+    expect(confirmar).toMatch(/order by pr\.orden desc limit 1\), true\)/);
+    // Sólo la elección informada se transcribe al cambio; lo anotado queda sin respuesta.
+    expect(confirmar).toMatch(/rr\.reservation_id = u\.reservation_id and u\.informada;/);
+    // Sin el «sí» vigente de quien lo pidió no hay nada que confirmar (§12.8 d).
+    expect(confirmar).toContain("Quien pidió el cambio ya no lo acepta");
+  });
+
+  it("§12.8: la base decide si un «no puedo» es elección informada, y deja retirar el «sí» con la petición abierta", () => {
+    const guarda = sql.slice(sql.indexOf("function public.guard_peticion_respuesta"), sql.indexOf("create trigger", sql.indexOf("function public.guard_peticion_respuesta")));
+    // Por la liga, o por escrito con archivo el mismo día o después del aviso a esa reserva.
+    expect(guarda).toContain("new.canal = 'liga'");
+    expect(guarda).toMatch(/new\.prueba_path is not null/);
+    expect(guarda).toMatch(/\(new\.respondio_at at time zone 'America\/Mexico_City'\)::date >= \(v_aviso at time zone 'America\/Mexico_City'\)::date/);
+    expect(guarda).toMatch(/new\.informada := coalesce\(/); // sin aviso (NULL) no es informada
+    // Ya no existe el candado «quien aceptó ya aceptó»: sólo se rechaza repetir lo mismo.
+    expect(guarda).toContain("if v_ultima = new.respuesta and (v_ultima_informada or not new.informada) then");
+    expect(sql).toMatch(/\n\s+informada boolean not null default false/);
+  });
+
+  it("los textos de §12.8 d, letra por letra", () => {
+    const doc = leer("design/legal/CAMBIO-DE-FECHA-2026-12-22.md");
+    expect(doc).toContain(`> ${SI_YA_NO_PUEDES}\n> [${BOTON_YA_NO_PUEDO}]`);
   });
 
   it("todo candado con comparación lleva su columna NOT NULL (un CHECK deja pasar NULL)", () => {

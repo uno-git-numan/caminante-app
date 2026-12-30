@@ -113,6 +113,9 @@ export const textoDeNoPuedo = (d: Fechas & { privada: boolean }): string =>
 
 export const RECIBIMOS_PUEDES = (fechaAnterior: string) =>
   `**Recibimos tu respuesta: puedes en la nueva fecha.** Tu reserva sigue en el ${fechaAnterior} hasta que te confirmemos el cambio.`;
+/** Bajo «Recibimos tu respuesta: puedes…», mientras la petición siga abierta (§12.8 d). El botón lleva a la pantalla «No puedo en esa fecha». */
+export const SI_YA_NO_PUEDES = "Si ya no puedes, dínoslo antes de que te confirmemos el cambio:";
+export const BOTON_YA_NO_PUEDO = "Ya no puedo en esa fecha";
 export const RECIBIMOS_NO_PUEDES = (fechaAnterior: string) =>
   `**Recibimos tu respuesta: no puedes en esa fecha.** Tu reserva sigue en el ${fechaAnterior}. Te avisamos qué se decide.`;
 export function despuesDeResponder(respuesta: RespuestaPeticion, fechaAnterior: string): { titulo: string; texto: string } {
@@ -149,21 +152,44 @@ export type ReservaEnPeticion = {
   reservationId: string;
   /** `null` = sin respuesta. */
   respuesta: RespuestaPeticion | null;
+  /**
+   * ¿La respuesta que rige es una elección informada? (§12.8 a; la calcula la
+   * base). Un «no puedo» sólo quita el 20 % si se dio por la liga, o por
+   * escrito con archivo el mismo día o después del aviso que se le mandó.
+   */
+  informada: boolean;
   /** Lo pagado y vivo de esa reserva. */
   pagado: number;
 };
 
+/**
+ * Cómo cuenta cada reserva para el dinero y para el aviso. Un «no puedo» que
+ * sólo está anotado (por teléfono, o escrito antes del aviso) rompe la
+ * unanimidad, pero a esa persona se le sigue preguntando y, si el grupo cambia
+ * sin que confirme, cuenta como sin respuesta: 100 % + 20 %.
+ */
+export function cuentaComo(r: Pick<ReservaEnPeticion, "respuesta" | "informada">): "acepta" | "no-puedo" | "sin-respuesta" {
+  if (r.respuesta === "acepta") return "acepta";
+  return r.respuesta === "no-puedo" && r.informada ? "no-puedo" : "sin-respuesta";
+}
+/** A esta reserva todavía se le manda el aviso con su liga (y el recordatorio). */
+export const faltaSuRespuesta = (r: Pick<ReservaEnPeticion, "respuesta" | "informada">): boolean => cuentaComo(r) === "sin-respuesta";
+
 export type CuentaDeLaPeticion = {
   aceptan: number;
+  /** «No puedo» como elección informada. */
   noPueden: number;
+  /** Sin respuesta, más los «no puedo» que sólo están anotados. */
   sinRespuesta: number;
+  /** De las sin respuesta, cuántas dijeron «no puedo» sin que cuente como elección. */
+  anotadas: number;
   /** Todas las reservas pagadas aceptaron: se puede confirmar sin dinero de por medio. */
   todasAceptan: boolean;
   /** Lo que cuesta «cambiar sin esas personas» (§12.4): se enseña ANTES de confirmar. */
   sinEllas: {
     /** 100 % a quien dijo «no puedo» y a quien no respondió. */
     devoluciones: number;
-    /** 20 % de lo pagado por cada reserva sin respuesta. */
+    /** 20 % de lo pagado por cada reserva sin respuesta (incluye los «no puedo» sólo anotados). */
     bonificaciones: number;
   };
 };
@@ -171,13 +197,14 @@ export type CuentaDeLaPeticion = {
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function cuentaDeLaPeticion(reservas: ReservaEnPeticion[]): CuentaDeLaPeticion {
-  const aceptan = reservas.filter((r) => r.respuesta === "acepta");
-  const noPueden = reservas.filter((r) => r.respuesta === "no-puedo");
-  const sin = reservas.filter((r) => r.respuesta == null);
+  const aceptan = reservas.filter((r) => cuentaComo(r) === "acepta");
+  const noPueden = reservas.filter((r) => cuentaComo(r) === "no-puedo");
+  const sin = reservas.filter((r) => cuentaComo(r) === "sin-respuesta");
   return {
     aceptan: aceptan.length,
     noPueden: noPueden.length,
     sinRespuesta: sin.length,
+    anotadas: sin.filter((r) => r.respuesta === "no-puedo").length,
     todasAceptan: reservas.length > 0 && aceptan.length === reservas.length,
     sinEllas: {
       devoluciones: r2([...noPueden, ...sin].reduce((s, r) => s + r.pagado, 0)),
@@ -186,8 +213,13 @@ export function cuentaDeLaPeticion(reservas: ReservaEnPeticion[]): CuentaDeLaPet
   };
 }
 
-/** Qué puede hacer la casa con la petición abierta, y por qué no lo demás. */
-export function opcionesDeLaCasa(c: CuentaDeLaPeticion, privada: boolean): { confirmar: boolean; cambiarSinEllas: boolean; porQueNo: string | null } {
+/**
+ * Qué puede hacer la casa con la petición abierta, y por qué no lo demás.
+ * `pidioAcepta`: quien lo pidió sigue en «sí». Si lo retiró, sólo queda dejar
+ * la fecha (§12.8 d).
+ */
+export function opcionesDeLaCasa(c: CuentaDeLaPeticion, privada: boolean, pidioAcepta: boolean): { confirmar: boolean; cambiarSinEllas: boolean; porQueNo: string | null } {
+  if (!pidioAcepta) return { confirmar: false, cambiarSinEllas: false, porQueNo: "Quien pidió el cambio retiró su «sí»: sólo queda «La fecha se queda»." };
   if (c.todasAceptan) return { confirmar: true, cambiarSinEllas: false, porQueNo: null };
   const faltan = c.noPueden + c.sinRespuesta;
   if (c.aceptan === 0) return { confirmar: false, cambiarSinEllas: false, porQueNo: "Nadie ha aceptado la fecha nueva." };

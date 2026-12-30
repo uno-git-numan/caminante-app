@@ -4,8 +4,10 @@ import type { PeticionVista } from "@/lib/cancelacion/peticion-servidor";
 import { responderPeticion } from "@/lib/cancelacion/peticion-actions";
 import { BOTON_CONFIRMO } from "@/lib/cancelacion/cambio-fecha";
 import {
+  BOTON_YA_NO_PUEDO,
   despuesDeResponder,
   PLAZOS_SI_CAMBIA,
+  SI_YA_NO_PUEDES,
   renglonesDeLaPeticion,
   textoDeNoPuedo,
   textoDeVoy,
@@ -29,8 +31,13 @@ export type PartesDePeticion = {
   v: PeticionVista;
   error: string | null;
   primero: "voy" | "no-puedo" | null;
+  /** Ya dijo que sí y abrió «Ya no puedo en esa fecha» (§12.8 d): se le enseña la pantalla «No puedo en esa fecha». */
+  retirar: boolean;
   wa: string | null;
 };
+
+/** La liga de «Ya no puedo en esa fecha»: sólo abre la pantalla; retirar el «sí» es el formulario de ahí. */
+const ligaDeRetiro = (token: string) => `/caminante/cambio-de-fecha/${token}?elijo=ya-no-puedo`;
 
 function Formulario({ token, respuesta, children }: { token: string; respuesta: "acepta" | "no-puedo"; children: ReactNode }) {
   return (
@@ -42,7 +49,8 @@ function Formulario({ token, respuesta, children }: { token: string; respuesta: 
   );
 }
 
-const cerrado = (v: PeticionVista): { titulo: string; texto: string } | null => {
+const cerrado = (v: PeticionVista, retirar: boolean): { titulo: string; texto: string } | null => {
+  if (v.estado === "acepta" && retirar) return null;
   if (v.estado === "acepta" || v.estado === "no-puedo") return despuesDeResponder(v.estado, v.datos.fechaAnterior);
   if (v.estado === "cerrada") {
     return {
@@ -59,9 +67,9 @@ const cerrado = (v: PeticionVista): { titulo: string; texto: string } | null => 
 
 const conContacto = (v: PeticionVista) => v.estado === "cerrada" || v.estado === "cancelada";
 
-export function PeticionEscritorio({ v, error, primero, wa }: PartesDePeticion) {
+export function PeticionEscritorio({ v, error, primero, retirar, wa }: PartesDePeticion) {
   const r = renglonesDeLaPeticion(v.datos);
-  const fin = cerrado(v);
+  const fin = cerrado(v, retirar);
   const voy = (
     <div key="voy" className="mt-4 rounded-2xl border border-sand bg-white p-5">
       <p className="text-base font-semibold text-lagoon">{TITULO_VOY}</p>
@@ -100,6 +108,19 @@ export function PeticionEscritorio({ v, error, primero, wa }: PartesDePeticion) 
         <>
           <p className="mt-6 text-lg font-semibold text-lagoon">{fin.titulo}</p>
           <p className="mt-2 text-sm leading-relaxed text-olive">{fin.texto}</p>
+          {v.estado === "acepta" ? (
+            <p className="mt-4 text-sm leading-relaxed text-olive">
+              {SI_YA_NO_PUEDES}{" "}
+              <Link href={ligaDeRetiro(v.token)} className="font-semibold text-forest underline">
+                {BOTON_YA_NO_PUEDO}
+              </Link>
+            </p>
+          ) : null}
+        </>
+      ) : v.estado === "acepta" ? (
+        <>
+          {error ? <p className="mt-4 text-sm font-semibold text-dune">{error}</p> : null}
+          {noPuedo}
         </>
       ) : (
         <>
@@ -146,9 +167,9 @@ export function PeticionEscritorio({ v, error, primero, wa }: PartesDePeticion) 
   );
 }
 
-export function PeticionMovil({ v, error, primero, wa }: PartesDePeticion) {
+export function PeticionMovil({ v, error, primero, retirar, wa }: PartesDePeticion) {
   const r = renglonesDeLaPeticion(v.datos);
-  const fin = cerrado(v);
+  const fin = cerrado(v, retirar);
   const parrafo = { fontSize: 15, lineHeight: 1.6, color: "var(--ink-soft)" } as const;
   const voy = (
     <div key="voy" className="pub-blk">
@@ -194,6 +215,16 @@ export function PeticionMovil({ v, error, primero, wa }: PartesDePeticion) {
           <div className="pub-blk" style={{ marginTop: 18 }}>
             <span className="pub-lbl">{fin.titulo}</span>
             <p style={parrafo}>{fin.texto}</p>
+            {v.estado === "acepta" ? (
+              <>
+                <p style={{ ...parrafo, marginTop: 10 }}>{SI_YA_NO_PUEDES}</p>
+                <div className="pub-acts">
+                  <Link className="pub-cta pub-cta-ghost" href={ligaDeRetiro(v.token)}>
+                    {BOTON_YA_NO_PUEDO}
+                  </Link>
+                </div>
+              </>
+            ) : null}
             {conContacto(v) ? (
               <div className="pub-acts">
                 {wa ? (
@@ -209,6 +240,11 @@ export function PeticionMovil({ v, error, primero, wa }: PartesDePeticion) {
               </div>
             ) : null}
           </div>
+        ) : v.estado === "acepta" ? (
+          <>
+            {error ? <p style={{ fontSize: 13.5, color: "var(--orange)", fontWeight: 600, margin: "10px 0" }}>{error}</p> : null}
+            {noPuedo}
+          </>
         ) : (
           <>
             <div className="pub-blk" style={{ marginTop: 18 }}>

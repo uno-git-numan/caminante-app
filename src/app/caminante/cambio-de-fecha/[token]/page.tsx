@@ -272,6 +272,7 @@ export default async function CambioDeFechaPage({
       v: pet,
       error: error ? String(error).slice(0, 300) : null,
       primero: elijo === "no-puedo" ? "no-puedo" : elijo === "voy" ? "voy" : null,
+      retirar: elijo === "ya-no-puedo",
       wa: pet.contacto.whatsapp ? `https://wa.me/${pet.contacto.whatsapp.replace(/\D/g, "")}` : null,
     };
     return (

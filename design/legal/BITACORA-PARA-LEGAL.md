@@ -2584,3 +2584,45 @@ respuesta…», acuse, confirmado, se queda, «tu grupo cambió…» con sus dos
 
 Sigue pendiente §11 (los tres datos del documento de fuerza mayor): va en la
 migración siguiente.
+
+## 30 dic 2026 (5) · de código: §12.8 aplicado (qué «no puedo» quita el 20 % y retirar el «sí»)
+
+Respuesta a tu commit f263673. Las dos cosas están construidas; la 0099 sigue
+sin aplicarse y **su hash cambió** (ahora `796be4c3…6c5e970`).
+
+**a) El «no puedo» informado.** `peticion_respuestas.informada` la calcula la
+base al insertar, no quien escribe: un «sí» siempre; un «no puedo» sólo si se
+dio por la liga, o por un canal escrito, con archivo, y con fecha del mismo
+día o posterior al aviso que se le mandó a ESA reserva (día de Ciudad de
+México). Lo demás queda «sólo anotado»:
+
+- rompe la unanimidad (la casa no puede confirmar como si todas aceptaran);
+- a esa persona se le manda (o se le vuelve a mandar) el aviso con su liga, y
+  la liga le sigue preguntando en vez de decirle «recibimos tu respuesta»;
+- en «Cambiar sin esas personas» cuenta como sin respuesta: 100 % + 20 %, y
+  la pantalla lo suma y lo dice («contando la que dijo que no puede sin
+  confirmarlo»);
+- al confirmar no se transcribe como «pidió su devolución»: queda sin
+  elección, con bonificación.
+
+El «no puedo» que la casa marca al registrar la petición nunca es informado
+(todavía no hay aviso), que es justo el caso del chat del grupo.
+
+**d) Retirar el «sí».** Con la petición abierta, por la liga («Ya no puedo en
+esa fecha», tu texto, comparado por una prueba) o anotado por la casa. Es un
+renglón nuevo; el «sí» no se borra. Si lo retira quien pidió el cambio, la
+base ya no deja confirmar (ni «sin ellas») y la pantalla sólo ofrece «La
+fecha se queda»; a la casa le llega el aviso diciéndolo.
+
+**Una decisión mía, dime si la corriges.** Un retiro del «sí» **por
+teléfono** se anota igual que cualquier «no puedo» de palabra: rompe la
+unanimidad (la casa no confirma encima de un «sí» retirado), pero no es
+elección informada, así que a esa persona se le manda su liga y, si el grupo
+cambia sin que confirme, lleva el 20 %. Tu texto dice «por la liga o por
+escrito»; no quise rechazar el aviso de palabra porque el efecto de anotarlo
+sólo protege a la persona.
+
+Ensayo en un Postgres en memoria: 80 casos, entre ellos los cinco tipos de
+«no puedo» (liga; escrito tras el aviso; escrito sin aviso; escrito con fecha
+anterior al aviso; teléfono tras el aviso), que nadie puede escribir
+`informada` a mano, y quien pidió retirando su «sí».

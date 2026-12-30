@@ -31,7 +31,9 @@ import {
   ASUNTO_SIN_TI,
   BOTON_NO_PUEDO,
   BOTON_VOY,
+  cuentaComo,
   cuentaDeLaPeticion,
+  faltaSuRespuesta,
   quienPidio,
   renglonesDeLaPeticion,
   textoDeAcuse,
@@ -98,6 +100,8 @@ export type ReservaDePeticion = {
   email: string | null;
   /** La última respuesta de esa reserva (la que rige). `null` = sin respuesta. */
   respuesta: RespuestaPeticion | null;
+  /** ¿Es una elección informada? (§12.8 a; la calcula la base). Sin respuesta, `false`. */
+  informada: boolean;
   /** YYYY-MM-DD (CDMX). */
   respondioEl: string | null;
   respondioAt: string | null;
@@ -130,14 +134,14 @@ export async function reservasDePeticion(sb: SupabaseClient, x: FilaPeticion): P
   const ids = reservas.map((r) => r.id);
   const [{ data: cs }, { data: resp }, { data: ligas }, { data: pagos }] = await Promise.all([
     sb.from("contacts").select("id, full_name, email").in("id", [...new Set(reservas.map((r) => r.contact_id))]),
-    sb.from("peticion_respuestas").select("reservation_id, respuesta, respondio_at, canal, prueba_path, orden").eq("peticion_id", x.id).order("orden", { ascending: true }),
+    sb.from("peticion_respuestas").select("reservation_id, respuesta, informada, respondio_at, canal, prueba_path, orden").eq("peticion_id", x.id).order("orden", { ascending: true }),
     sb.from("peticion_ligas").select("reservation_id, token, aviso_enviado_at, recordatorio_at").eq("peticion_id", x.id),
     sb.from("payments").select("reservation_id, amount_mxn, refunded_mxn").in("reservation_id", ids).eq("status", "paid"),
   ]);
   const porContacto = new Map(((cs ?? []) as { id: string; full_name: string | null; email: string | null }[]).map((c) => [c.id, c]));
   // Ordenadas de vieja a nueva: la última que se escribe en el mapa es la que rige.
-  const ultima = new Map<string, { respuesta: RespuestaPeticion; respondio_at: string; canal: string; prueba_path: string | null }>();
-  for (const r of (resp ?? []) as { reservation_id: string; respuesta: RespuestaPeticion; respondio_at: string; canal: string; prueba_path: string | null }[]) ultima.set(r.reservation_id, r);
+  const ultima = new Map<string, { respuesta: RespuestaPeticion; informada: boolean; respondio_at: string; canal: string; prueba_path: string | null }>();
+  for (const r of (resp ?? []) as { reservation_id: string; respuesta: RespuestaPeticion; informada: boolean; respondio_at: string; canal: string; prueba_path: string | null }[]) ultima.set(r.reservation_id, r);
   const liga = new Map(((ligas ?? []) as { reservation_id: string; token: string; aviso_enviado_at: string | null; recordatorio_at: string | null }[]).map((l) => [l.reservation_id, l]));
   const pagado = new Map<string, number>();
   for (const pg of (pagos ?? []) as { reservation_id: string; amount_mxn: number | null; refunded_mxn: number | null }[]) {
@@ -152,6 +156,7 @@ export async function reservasDePeticion(sb: SupabaseClient, x: FilaPeticion): P
       nombre: (c?.full_name || c?.email || "—").trim(),
       email: c?.email ?? null,
       respuesta: u?.respuesta ?? null,
+      informada: u?.informada === true,
       respondioEl: u ? ymdCdmx(u.respondio_at) : null,
       respondioAt: u?.respondio_at ?? null,
       canal: u?.canal ?? null,
@@ -251,8 +256,10 @@ async function correoDeResultado(to: string, nombre: string | null, asunto: stri
 }
 
 /**
- * Manda el aviso a las reservas pagadas que no han respondido. A quien pagó
- * después de registrar la petición le abre su liga aquí mismo.
+ * Manda el aviso a las reservas pagadas a las que les falta responder: las que
+ * no han dicho nada y las que sólo tienen anotado un «no puedo» que no cuenta
+ * como elección (§12.8 a). A quien pagó después de registrar la petición le
+ * abre su liga aquí mismo.
  * `soloReservationId` = reenviar a una sola (aunque ya se le haya mandado).
  */
 export async function mandarAvisosDePeticion(
@@ -262,7 +269,7 @@ export async function mandarAvisosDePeticion(
 ): Promise<{ enviados: number; sinCorreo: number; fallidos: number }> {
   const res = { enviados: 0, sinCorreo: 0, fallidos: 0 };
   if (x.estado !== "abierta") return res;
-  const reservas = (await reservasDePeticion(sb, x)).filter((r) => r.respuesta == null && (!o.soloReservationId || r.reservationId === o.soloReservationId));
+  const reservas = (await reservasDePeticion(sb, x)).filter((r) => faltaSuRespuesta(r) && (!o.soloReservationId || r.reservationId === o.soloReservationId));
   if (!reservas.length) return res;
   const { datos } = await datosDeLaPeticionDe(sb, x);
   for (const r of reservas) {
@@ -313,12 +320,14 @@ export async function mandarCierre(
   for (const r of reservas) {
     if (!r.email) { res.sinCorreo += 1; continue; }
     let ok: boolean;
+    const como = cuentaComo(r);
     if (cierre === "sin-cambio") {
       ok = await correoDeResultado(r.email, r.nombre, ASUNTO_SE_QUEDA(datos.experiencia), [textoDeSeQueda(datos)]);
-    } else if (r.respuesta === "acepta") {
+    } else if (como === "acepta") {
       ok = await correoDeResultado(r.email, r.nombre, ASUNTO_CONFIRMADO(datos.experiencia, datos.fechaNueva), [textoDeConfirmado(datos)]);
     } else {
-      const caso = r.respuesta === "no-puedo" ? "no-puedo" : "sin-respuesta";
+      // Un «no puedo» que sólo estaba anotado cuenta como sin respuesta (§12.8 a).
+      const caso = como === "no-puedo" ? "no-puedo" : "sin-respuesta";
       ok = await correoDeResultado(r.email, r.nombre, ASUNTO_SIN_TI(datos.experiencia), [
         textoDeSinTi({ experiencia: datos.experiencia, fechaNueva: datos.fechaNueva, caso }),
         // A quien no respondió se le debe además el 20 % (§12.4): el bloque de §7.
@@ -363,7 +372,7 @@ async function avisarALaCasa(sb: SupabaseClient, x: FilaPeticion, titulo: string
 export async function registrarRespuestaDePeticion(
   sb: SupabaseClient,
   i: { peticionId: string; reservationId: string; respuesta: RespuestaPeticion; cuando: string; canal: string; quien: string | null; prueba: string | null },
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true; /** Quedó como elección informada (un «sí» siempre lo es). */ informada: boolean } | { ok: false; error: string }> {
   const x = await peticionPorId(sb, i.peticionId);
   if (!x) return { ok: false, error: "No se encontró esa petición de cambio de fecha." };
   if (x.estado !== "abierta") return { ok: false, error: "Esa petición ya se cerró: revisa el correo más reciente." };
@@ -384,9 +393,28 @@ export async function registrarRespuestaDePeticion(
     const m = error.message || "";
     return { ok: false, error: /ya había|ya se cerró/.test(m) ? m : `No se pudo guardar la respuesta: ${m}.` };
   }
+  // ¿Quedó como elección informada? Lo decide la base (§12.8 a).
+  const { data: escrita } = await sb.from("peticion_respuestas").select("informada").eq("peticion_id", x.id).eq("reservation_id", i.reservationId).order("orden", { ascending: false }).limit(1);
+  const informada = ((escrita ?? [])[0] as { informada?: boolean } | undefined)?.informada === true;
+  if (!informada) {
+    // Sólo anotado: a esa persona se le manda (o se le vuelve a mandar) su liga para que confirme.
+    await mandarAvisosDePeticion(sb, x, { soloReservationId: i.reservationId }).catch(() => undefined);
+  }
   // Lo que anota la casa a mano no se le avisa a la casa.
-  if (i.canal === "liga") await avisarALaCasa(sb, x, i.respuesta === "acepta" ? "Una persona aceptó la fecha nueva" : "Una persona no puede en la fecha nueva");
-  return { ok: true };
+  if (i.canal === "liga") {
+    // Si quien retira su «sí» es quien pidió el cambio, ya no hay petición que confirmar (§12.8 d).
+    const retiroQuienPidio = i.respuesta === "no-puedo" && i.reservationId === x.pidio_reservation_id;
+    await avisarALaCasa(
+      sb,
+      x,
+      i.respuesta === "acepta"
+        ? "Una persona aceptó la fecha nueva"
+        : retiroQuienPidio
+          ? "Quien pidió el cambio ya no puede en la fecha nueva: cierra la petición con «La fecha se queda»"
+          : "Una persona no puede en la fecha nueva",
+    );
+  }
+  return { ok: true, informada };
 }
 
 // ── La liga de la persona ────────────────────────────────────────────────────
@@ -414,12 +442,15 @@ export async function fetchPeticionPorToken(token: string): Promise<PeticionVist
   const [{ data: resv }, { datos, experienceId }, { data: ult }] = await Promise.all([
     sb.from("reservations").select("id, status, contact_id, politica_aceptada_at").eq("id", l.reservation_id as string).maybeSingle(),
     datosDeLaPeticionDe(sb, x),
-    sb.from("peticion_respuestas").select("respuesta").eq("peticion_id", x.id).eq("reservation_id", l.reservation_id as string).order("orden", { ascending: false }).limit(1),
+    sb.from("peticion_respuestas").select("respuesta, informada").eq("peticion_id", x.id).eq("reservation_id", l.reservation_id as string).order("orden", { ascending: false }).limit(1),
   ]);
   if (!resv) return null;
   const { data: contacto } = await sb.from("contacts").select("full_name").eq("id", resv.contact_id as string).maybeSingle();
   const nombre = ((contacto?.full_name as string | null) ?? "").trim();
-  const respuesta = ((ult ?? [])[0]?.respuesta as RespuestaPeticion | undefined) ?? null;
+  const ultima = ((ult ?? [])[0] as { respuesta: RespuestaPeticion; informada: boolean } | undefined) ?? null;
+  // Un «no puedo» que la casa sólo anotó no es su elección: la liga le sigue preguntando.
+  const como = cuentaComo({ respuesta: ultima?.respuesta ?? null, informada: ultima?.informada === true });
+  const respuesta: RespuestaPeticion | null = como === "sin-respuesta" ? null : como;
 
   let estado: PeticionVista["estado"] = "pendiente";
   if (x.estado !== "abierta") estado = "cerrada";
@@ -455,6 +486,8 @@ export type PeticionDeSalida = {
   /** Sin el correo: a la pantalla sólo le importa si tiene. */
   reservas: (Omit<ReservaDePeticion, "token" | "respondioAt" | "email"> & { liga: string | null; tieneCorreo: boolean })[];
   cuenta: CuentaDeLaPeticion;
+  /** Quien lo pidió sigue en «sí». Si lo retiró, sólo queda dejar la fecha (§12.8 d). */
+  pidioAcepta: boolean;
 };
 
 /** `null` = la 0099 no está aplicada: la pantalla no ofrece la causa (un botón que no puede funcionar no se dibuja). */
@@ -477,6 +510,7 @@ export async function peticionesDeSalidas(sb: SupabaseClient, slotIds: string[])
         reservationId: r.reservationId,
         nombre: r.nombre,
         respuesta: r.respuesta,
+        informada: r.informada,
         respondioEl: r.respondioEl,
         canal: r.canal,
         prueba: r.prueba,
@@ -489,6 +523,7 @@ export async function peticionesDeSalidas(sb: SupabaseClient, slotIds: string[])
         tieneCorreo: !!r.email,
       })),
       cuenta: cuentaDeLaPeticion(reservas),
+      pidioAcepta: reservas.some((r) => r.pidio && r.respuesta === "acepta"),
     });
   }
   return out;

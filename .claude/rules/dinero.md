@@ -342,8 +342,16 @@ no se mueve al registrar.**
 - `slot_peticiones_cambio` (una abierta por salida; guarda quién pidió, la
   prueba, el aviso con su huella y cómo se cerró), `peticion_ligas` (la liga
   de cada reserva pagada) y `peticion_respuestas` (append-only: `acepta` /
-  `no-puedo`; rige la última; de «no puedo» a «acepta» sí, al revés no; sólo
-  con la petición abierta).
+  `no-puedo`; rige la última, por `orden`; con la petición abierta se cambia
+  en los dos sentidos, y retirar el «sí» es un renglón nuevo, §12.8 d).
+- ⚠️ **`peticion_respuestas.informada` sostiene dinero** (§12.8 a): un «no
+  puedo» sólo quita el 20 % si es elección informada: por la liga, o por
+  escrito con archivo el mismo día o después del aviso mandado a esa reserva
+  (`peticion_ligas.aviso_enviado_at`). La calcula el trigger, no quien
+  escribe. Si es `false`: se le sigue mandando su liga, rompe la unanimidad
+  y, al confirmar «sin ellas», NO se transcribe al cambio: queda sin
+  respuesta con `con_bonificacion = true`. Sin el «sí» vigente de quien lo
+  pidió, `confirmar_peticion_cambio` no confirma.
 - Tres funciones, cada una en una transacción: `registrar_peticion_cambio`
   (no toca `experience_slots`), `confirmar_peticion_cambio` (comprueba que las
   reservas pagadas de la base sean las que la pantalla vio, exige unanimidad

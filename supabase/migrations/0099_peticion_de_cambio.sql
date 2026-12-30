@@ -16,8 +16,10 @@
 --       fecha) y cómo se cerró. Una sola abierta por salida.
 --   3 · `peticion_ligas`: la liga de cada reserva pagada y sus marcas de envío.
 --   4 · `peticion_respuestas`: append-only. «acepta» o «no-puedo». La que rige
---       es la última de cada reserva (por `orden`, no por la hora); de «no
---       puedo» a «acepta» se puede, al revés no.
+--       es la última de cada reserva (por `orden`, no por la hora). Mientras la
+--       petición está abierta se puede cambiar en los dos sentidos: de «no
+--       puedo» a «sí voy», y retirar el «sí» (§12.8 d). `informada` dice si un
+--       «no puedo» es una elección informada (§12.8 a): sólo ése quita el 20 %.
 --   5 · Tres funciones, cada una en una transacción: registrar, confirmar
 --       (mueve la fecha con `reprogramar_salida` y deja a cada reserva con lo
 --       que respondió) y cerrar sin cambio.
@@ -178,6 +180,13 @@ create table if not exists public.peticion_respuestas (
   canal          text not null check (canal in ('liga', 'correo', 'whatsapp', 'telefono', 'otro')),
   registrada_por uuid,
   prueba_path    text,
+  -- ¿Es una elección informada? (§12.8 a). La calcula la base al insertar, no
+  -- quien escribe: un «sí» siempre; un «no puedo» sólo si se dio por la liga
+  -- (ahí se lee qué pasa si el grupo cambia) o por escrito, con archivo, el
+  -- mismo día o después del aviso que se le mandó a esa reserva. Un «no puedo»
+  -- NO informado se anota y rompe la unanimidad, pero si el grupo cambia sin
+  -- esa persona cuenta como sin respuesta: 100 % + 20 %.
+  informada boolean not null default false,
   -- El orden en que se escribieron. La hora no alcanza: dos respuestas de la
   -- misma reserva en el mismo instante quedarían empatadas, y «la última» es
   -- la que rige.
@@ -192,13 +201,16 @@ create index if not exists peticion_respuestas_por_peticion
   on public.peticion_respuestas (peticion_id, reservation_id, orden desc);
 alter table public.peticion_respuestas enable row level security;  -- sin policies: sólo service-role
 
--- Sólo se añade, sólo con la petición abierta, y sólo en un sentido: quien
--- dijo «no puedo» puede decir después que sí va (§12.4); quien aceptó ya aceptó.
+-- Sólo se añade y sólo con la petición abierta. Mientras la casa no confirme,
+-- nada ha cambiado: quien dijo «no puedo» puede decir que sí va, y quien dijo
+-- «sí» puede retirarlo (§12.8 d). Lo que no entra es repetir lo ya dicho.
 create or replace function public.guard_peticion_respuesta() returns trigger
 language plpgsql as $$
 declare
   v_estado text;
   v_ultima text;
+  v_ultima_informada boolean;
+  v_aviso timestamptz;
 begin
   if tg_op <> 'INSERT' then
     raise exception 'peticion_respuestas es append-only (rastro legal): ni UPDATE ni DELETE';
@@ -207,15 +219,30 @@ begin
   if v_estado is distinct from 'abierta' then
     raise exception 'Esa petición de cambio de fecha ya se cerró.';
   end if;
-  select respuesta into v_ultima
+  -- ¿Elección informada? No se le cree a quien escribe: se calcula aquí.
+  select aviso_enviado_at into v_aviso
+    from public.peticion_ligas
+   where peticion_id = new.peticion_id and reservation_id = new.reservation_id;
+  new.informada := coalesce(
+    new.respuesta = 'acepta'
+    or new.canal = 'liga'
+    or (new.canal in ('whatsapp', 'correo', 'otro')
+        and new.prueba_path is not null and length(btrim(new.prueba_path)) > 0
+        and v_aviso is not null
+        and (new.respondio_at at time zone 'America/Mexico_City')::date >= (v_aviso at time zone 'America/Mexico_City')::date),
+    false);
+
+  select respuesta, informada into v_ultima, v_ultima_informada
     from public.peticion_respuestas
    where peticion_id = new.peticion_id and reservation_id = new.reservation_id
    order by orden desc
    limit 1;
-  if v_ultima = 'acepta' then
-    raise exception 'Esa reserva ya había aceptado.';
-  end if;
-  if v_ultima = 'no-puedo' and new.respuesta <> 'acepta' then
+  -- Lo mismo otra vez no es un renglón nuevo, salvo el «no puedo» que antes
+  -- sólo estaba anotado y ahora sí es una elección informada.
+  if v_ultima = new.respuesta and (v_ultima_informada or not new.informada) then
+    if new.respuesta = 'acepta' then
+      raise exception 'Esa reserva ya había aceptado.';
+    end if;
     raise exception 'Esa reserva ya había respondido.';
   end if;
   return new;
@@ -226,7 +253,9 @@ create trigger peticion_respuestas_guard
   for each row execute function public.guard_peticion_respuesta();
 
 comment on table public.peticion_respuestas is
-  'Lo que respondió cada reserva pagada a una petición de cambio de fecha (D33 §12): acepta o no-puedo. Append-only; rige la última de cada reserva. Sin fila = sin respuesta.';
+  'Lo que respondió cada reserva pagada a una petición de cambio de fecha (D33 §12): acepta o no-puedo. Append-only; rige la última de cada reserva (orden). Sin fila = sin respuesta.';
+comment on column public.peticion_respuestas.informada is
+  'La calcula el trigger. Un «no puedo» sólo quita la bonificación del 20 % si es elección informada: por la liga, o por escrito con archivo el mismo día o después del aviso enviado a esa reserva (D33 §12.8 a). Si es false y el grupo cambia sin esa persona, se le debe 100 % + 20 %.';
 
 -- 5a · Registrar la petición -------------------------------------------------------
 create or replace function public.registrar_peticion_cambio(
@@ -362,6 +391,18 @@ begin
     raise exception 'La fecha de la salida cambió desde que se registró la petición: ciérrala sin cambio y regístrala otra vez.';
   end if;
 
+  -- Si quien lo pidió retiró su «sí» (o ya no tiene su lugar), no hay petición
+  -- que confirmar: la fecha se queda (§12.8 d).
+  if not exists (
+    select 1 from public.reservations r
+     where r.id = v_p.pidio_reservation_id and r.slot_id = v_p.slot_id and r.status in ('partially_paid', 'paid', 'completed')
+       and (select pr.respuesta from public.peticion_respuestas pr
+             where pr.peticion_id = p_peticion and pr.reservation_id = r.id
+             order by pr.orden desc limit 1) = 'acepta'
+  ) then
+    raise exception 'Quien pidió el cambio ya no lo acepta: cierra la petición con «La fecha se queda».';
+  end if;
+
   select count(*) into v_pagadas from public.reservations
    where slot_id = v_p.slot_id and status in ('partially_paid', 'paid', 'completed');
   select count(*) into v_aceptan
@@ -389,11 +430,14 @@ begin
   end if;
 
   -- A quien no respondió se le debe el 20 % si el grupo cambia sin ella: frente
-  -- a esa reserva la fecha la movió la casa (§12.4). A nadie más.
+  -- a esa reserva la fecha la movió la casa (§12.4). Igual a quien sólo tiene
+  -- anotado un «no puedo» que no es elección informada (§12.8 a). A nadie más.
   select jsonb_agg(jsonb_build_object(
            'reservation_id', r.id,
            'token', x->>'token',
-           'con_bonificacion', not exists (select 1 from public.peticion_respuestas pr where pr.peticion_id = p_peticion and pr.reservation_id = r.id),
+           'con_bonificacion', coalesce((select not pr.informada from public.peticion_respuestas pr
+                                          where pr.peticion_id = p_peticion and pr.reservation_id = r.id
+                                          order by pr.orden desc limit 1), true),
            'aviso_huella', v_p.aviso_huella))
     into v_respuestas
     from public.reservations r
@@ -407,8 +451,9 @@ begin
     v_p.responder_hasta, false, false, p_fecha_limite, p_quien, v_respuestas
   );
 
-  -- Cada reserva queda con lo que respondió: «acepta» va; «no puedo» es su
-  -- devolución del 100 % por la regla cambio-fecha.
+  -- Cada reserva queda con lo que eligió: «acepta» va; el «no puedo» informado
+  -- es su devolución del 100 % por la regla cambio-fecha. El «no puedo» que
+  -- sólo estaba anotado NO se transcribe: queda sin respuesta, con su 20 %.
   update public.reprogramacion_respuestas rr
      set respuesta = case u.respuesta when 'acepta' then 'acepta' else 'devolucion' end,
          respondio_at = u.respondio_at,
@@ -416,12 +461,12 @@ begin
          registrada_por = u.registrada_por,
          prueba_path = case when u.canal = 'liga' then null else u.prueba_path end
     from (
-      select distinct on (pr.reservation_id) pr.reservation_id, pr.respuesta, pr.respondio_at, pr.canal, pr.registrada_por, pr.prueba_path
+      select distinct on (pr.reservation_id) pr.reservation_id, pr.respuesta, pr.respondio_at, pr.canal, pr.registrada_por, pr.prueba_path, pr.informada
         from public.peticion_respuestas pr
        where pr.peticion_id = p_peticion
        order by pr.reservation_id, pr.orden desc
     ) u
-   where rr.reprogramacion_id = v_id and rr.reservation_id = u.reservation_id;
+   where rr.reprogramacion_id = v_id and rr.reservation_id = u.reservation_id and u.informada;
 
   -- A quien no respondió no le sale el aviso de «elige» de las otras causas:
   -- recibe el correo de que su grupo cambió y va su devolución.
