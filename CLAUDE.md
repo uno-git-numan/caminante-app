@@ -386,6 +386,11 @@ eran mentira para ese caso. Cuarta causa: **«a petición de quien reservó»**
   **Aplicada el 30 dic 2026** (hash `796be4c3…6c5e970`; candados 64/64
   contra la base real, en un bloque que se revierte solo y que incluye
   confirmar con la `reprogramar_salida` de verdad).
+- **Documentación de handover** (reprogramar, la petición, lo devuelto por
+  fuera y quién devuelve, en un solo manual): Notion «Caminante · Cambio de
+  fecha de una salida cobrada: reprogramar, la petición del cliente y lo
+  devuelto por fuera (sistema)», en Caminante foundations, y el doc «Cambio de
+  fecha de una salida cobrada (sistema)» en Drive `numan/CAMINANTE/`.
 - El ensayo de la migración vive en un Postgres en memoria (PGlite, fuera del
   repo): registrar no mueve la fecha, las respuestas sólo van en un sentido,
   el 20 % sólo a quien no respondió, y los candados con NULL.
