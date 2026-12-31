@@ -224,6 +224,19 @@ existía. Y la salida de hongos del 26 jul viajó con **18 personas y nadie reci
 encuesta** — la casilla nacía apagada, ningún gate la exigía, y el único síntoma
 fue el silencio.
 
+## La salud deja de mostrarse tres días después de la salida (D34, 0100)
+
+`fetchRoster` quita los seis campos de salud de la copia firmada cuando la
+salida terminó hace tres días o más (`copiaBloqueada` + `sinSalud`, en
+`lib/salud/retencion.ts`), y `RosterTabla` enseña en su lugar la frase de legal
+(`saludNota`). Se quita en la consulta y no en la pantalla porque de ahí salen
+también la impresión, el CSV y el roster del teléfono. El contacto de
+emergencia sí se sigue viendo. La casa abre una copia bloqueada desde esa
+misma pantalla, con motivo y bitácora (`CopiasBloqueadas.tsx` →
+`abrirCopiaBloqueada`). Regla completa en CLAUDE.md, «Cuánto viven los datos
+de salud». **Una pantalla nueva que enseñe salud usa `fetchRoster`; no lee
+`medical_snapshot` por su cuenta** (invariante 30).
+
 ## Las TRES cuentas de una salida
 
 | Cuenta | Qué es | De dónde |

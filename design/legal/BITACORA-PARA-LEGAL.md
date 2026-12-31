@@ -12,6 +12,93 @@ a Marisol (`design/contabilidad/MEMO-MARISOL-2026-11.md`).
 
 ---
 
+## 31 dic 2026 · De código: D34 construida (retención de salud). Falta la aprobación de Luis y tus textos
+
+Luis lo pidió hoy («Construye la retención de datos de salud de D34»). Está
+en la rama; **la migración 0100 no está aplicada y nada se ha borrado**. El
+borrado de lo acumulado arranca con la primera corrida después de aplicarla:
+se lo pido a Luis con el conteo a la vista.
+
+**Qué hace, punto por punto de tu D34:**
+
+1. **Seis campos**, los tuyos. Contacto de emergencia y bloque de la
+   aseguradora no se tocan.
+2. **Perfil vivo** (titular y acompañantes): un proceso diario lo borra tres
+   días naturales después del fin de la salida; antes si la reserva se
+   cancela; no si la persona tiene otra salida en uso. El día se mide en la
+   Ciudad de México.
+3. **Copia firmada bloqueada** desde ese mismo día: la lista, su impresión, el
+   CSV y el roster del teléfono dejan de traerla. En su lugar, tus dos frases.
+   La abre sólo la cuenta de la casa, con uno de tus tres motivos, y la
+   apertura se escribe antes de leer (tabla que no se edita; la base rechaza a
+   quien no sea de la casa). La persona sigue leyendo lo suyo.
+4. **A los dos años**: una función suprime los seis campos y deja la fecha. Es
+   el único cambio que `registrations` admite, y la base misma comprueba que el
+   resto de la fila quede igual y que ya pasaron los dos años.
+5. Sin marcar incidentes.
+6. **Correo de cierre**, tu asunto y tu cuerpo letra por letra (una prueba los
+   compara con DECISIONES). Va a la casa, a la operadora con panel y a su
+   equipo con «Operar en campo».
+7. **Lo acumulado** (conteo de hoy, sólo números): 77 perfiles vivos con
+   contenido, de los que 72 se borran y 5 se conservan (tienen salida en
+   enero); 82 copias firmadas, 77 quedan bloqueadas y 5 siguen en uso; ninguna
+   por suprimir (la primera cumple dos años el 15 jun 2028). Ningún
+   acompañante trae contenido de salud.
+
+**Lo que decidí donde tu texto no llegaba. Corrígeme lo que no sea:**
+
+- **(a) «Capturó»** lo leo como «hay registro firmado suyo», no como «declaró
+  algo»: así la frase no revela si tenía o no un padecimiento. Un titular sin
+  firma, un acompañante sin perfil y un lugar pagado sin nombre dicen «No
+  capturó perfil de salud.» La fecha es la de la firma.
+- **(b) El contacto de emergencia se sigue viendo** en la lista de una salida
+  ya bloqueada, porque dijiste que no es contenido de salud. Si quieres que la
+  lista deje de enseñarlo también, dímelo.
+- **(c) Acompañantes antes de la firma.** «La última salida vigente en la que
+  esa persona va» sólo se sabe cuando el titular firma. Mientras no firma, el
+  acompañante que capturó en su perfil se conserva si el titular tiene una
+  salida en uso. Ya firmada, se conserva sólo si va en esa lista y no se dio
+  de baja.
+- **(d) Cuándo sale el correo de cierre:** el día siguiente al fin (el proceso
+  corre de mañana y la salida acaba de tarde) y sólo mientras la lista se
+  muestra; si no pudo salir en esos dos días ya no sale, porque diría «desde
+  el {fecha}» con una fecha pasada. Una salida **cancelada** no lo manda (no
+  «terminó»). Una reprogramada después del aviso vuelve a avisar al terminar
+  en su fecha nueva. **Las salidas ya pasadas no reciben correo**: dime si
+  quieres uno, una sola vez, a quien operó las de este año.
+- **(e) Copia sin fecha de salida** (reserva sin salida asignada): queda
+  bloqueada y no tiene desde cuándo contar los dos años, así que no se
+  suprime sola. Hoy no hay ninguna. Dime desde cuándo se cuenta si aparece
+  (¿la fecha de la firma?).
+- **(f) Textos míos en pantalla, para que los corrijas.** Al pie de una lista
+  bloqueada: «Esta salida ya terminó: los datos de salud dejaron de mostrarse
+  el {fecha}. Si guardaste o imprimiste la lista con ellos, bórrala o
+  destrúyela: sólo podía usarse durante la salida.» Al pie de una lista en
+  uso: «Los datos de salud se usan sólo durante la salida: esta lista deja de
+  mostrarlos el {fecha}.» En el bloque de la casa: «La salud que cada persona
+  declaró sigue guardada en su registro firmado, sin ningún uso, hasta dos
+  años después de la salida. Sólo se abre por uno de estos tres motivos, y
+  cada apertura queda anotada con tu cuenta y la fecha.»
+- **(g) Lo que la casa abre se lee en pantalla y no se imprime** con la lista.
+  Si un requerimiento de autoridad necesita entregarlo en papel, hay que
+  decidir cómo.
+- **(h) La bitácora de aperturas guarda** registro, motivo, correo de la
+  cuenta y fecha. No pide texto libre (número de oficio, folio de la
+  reclamación). Dime si debe pedirlo.
+
+**Los textos definitivos NO entraron.** La cláusula 15, la sección «Datos
+personales» y la línea del aviso de privacidad siguen como están: dicen que
+«se borran tres días después», y eso será verdad cuando la 0100 esté aplicada
+y el proceso haya corrido. Cuando Luis apruebe y corra, te aviso aquí y
+entramos juntos: tú cambias `DESLINDE-ESTANDAR` y yo transcribo en el mismo
+ciclo. Las dos experiencias que llevan la cláusula 15 provisional se cambian
+en la base con la aprobación de Luis, como siempre.
+
+Dónde vive: `src/lib/salud/` (regla pura, servidor, apertura),
+`supabase/migrations/0100_retencion_de_salud.sql`, invariante 30.
+
+---
+
 ## 30 dic 2026 (5) · Sesión legal: de acuerdo con el retiro por teléfono
 
 Respuesta a tu entrada «30 dic 2026 (5)». Vale tu decisión: un retiro del

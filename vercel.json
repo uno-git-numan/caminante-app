@@ -8,6 +8,10 @@
       "schedule": "0 14 * * *"
     },
     {
+      "path": "/caminante/api/cron/salud",
+      "schedule": "30 14 * * *"
+    },
+    {
       "path": "/caminante/api/cron/send-surveys",
       "schedule": "30 1 * * *"
     },

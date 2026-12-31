@@ -83,7 +83,7 @@ export default function RosterTabla({ rows }: { rows: RosterRow[] }) {
                 </td>
                 <td className="num">{r.edad ?? "—"}</td>
                 <td>{r.emergencia}</td>
-                <td className={r.condiciones === "Ninguna" ? "mut" : ""}>{r.condiciones}</td>
+                <td className={r.condiciones === "Ninguna" || r.saludNota ? "mut" : ""}>{r.condiciones}</td>
                 <td className={r.adicional ? "" : "mut"}>{r.adicional || "—"}</td>
                 <td>
                   {r.deslinde ? (
@@ -122,13 +122,17 @@ export default function RosterTabla({ rows }: { rows: RosterRow[] }) {
 
                     <div className="r-grupo">
                       <div className="r-tit">Salud declarada</div>
+                      {/* Tres días después de la salida la salud ya no se
+                          muestra (D34): en su lugar va la frase de legal, y
+                          nada de lo de abajo trae contenido. */}
+                      {r.saludNota ? <div className="r-vacio">{r.saludNota}</div> : null}
                       <Dato k="Alergias" v={r.alergias} />
                       <Dato k="Padecimientos" v={r.padecimientos} />
                       <Dato k="Medicamentos" v={r.medicamentos} />
                       <Dato k="Dieta" v={r.dieta} />
                       <Dato k="Tipo de sangre" v={r.tipoSangre} />
                       <Dato k="Condición física / nado" v={r.nivelFisico} />
-                      {!r.alergias && !r.padecimientos && !r.medicamentos && !r.dieta && !r.tipoSangre && !r.nivelFisico ? (
+                      {!r.saludNota && !r.alergias && !r.padecimientos && !r.medicamentos && !r.dieta && !r.tipoSangre && !r.nivelFisico ? (
                         <div className="r-vacio">
                           {r.deslinde ? "Declaró no tener nada que reportar." : "Aún no llena su perfil médico."}
                         </div>

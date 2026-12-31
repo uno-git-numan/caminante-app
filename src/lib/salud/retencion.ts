@@ -10,7 +10,8 @@
 //   · La copia del registro firmado no se vacía: se BLOQUEA desde ese mismo
 //     momento, y a los dos años del final de la salida se suprime.
 //
-// Aquí sólo se decide; borrar, bloquear y suprimir viven en el servidor.
+// Aquí sólo se decide; borrar, bloquear y suprimir viven en el servidor
+// (`retencion-servidor.ts`), y lo que la base admite, en la migración 0100.
 
 /** Los seis, con el nombre de la columna (y de la llave dentro de la copia firmada). */
 export const CAMPOS_DE_SALUD = ["blood_type", "conditions", "medications", "allergies", "dietary_restrictions", "fitness_notes"] as const;
@@ -93,4 +94,144 @@ export function sinSalud<T extends Record<string, unknown>>(fila: T): T {
   const out: Record<string, unknown> = { ...fila };
   for (const c of CAMPOS_DE_SALUD) if (c in out) out[c] = null;
   return out as T;
+}
+
+// ── Los acompañantes ─────────────────────────────────────────────────────────
+//
+// Legal (22 dic, precisión a): el perfil del acompañante se borra «tres días
+// después del fin de la última salida vigente en la que esa persona va». Quién
+// va lo dice la firma del titular (la lista congelada, menos las bajas).
+//
+// ⚠️ Mientras el titular NO ha firmado no se sabe quién va: el acompañante que
+// capturó en su perfil para esa salida se conserva. Si se borrara cada noche,
+// quien preparó a su familia antes de firmar los encontraría vacíos al firmar.
+
+/** Una reserva del titular, vista desde UN acompañante. */
+export type ReservaDelTitular = ReservaParaSalud & {
+  /** ¿El titular ya firmó el registro de esta reserva? */
+  firmada: boolean;
+  /** ¿Este acompañante va en la lista firmada, sin baja? Sólo cuenta si está firmada. */
+  va: boolean;
+};
+
+export function acompananteSeBorra(reservas: readonly ReservaDelTitular[], hoy: string): boolean {
+  return !reservas.some((r) => enUso(r, hoy) && (!r.firmada || r.va));
+}
+
+// ── Lo que dice la lista cuando la copia ya está bloqueada ───────────────────
+//
+// Textos de legal (D34, precisiones del 22 dic). «Capturó» es que hay registro
+// firmado de esa persona; NO dice si declaró algo, que es justo lo que ya no
+// se enseña.
+
+/** `capturoEl` ya viene en palabras («23 de noviembre de 2026»). Null = no hay registro suyo. */
+export function notaDeSalud(capturoEl: string | null): string {
+  return capturoEl
+    ? `Capturó su perfil de salud el ${capturoEl}. El contenido ya no se muestra.`
+    : "No capturó perfil de salud.";
+}
+
+// ── El correo de cierre a quien pudo abrir la lista ──────────────────────────
+
+/** El primer día en que el panel ya no enseña la salud de una salida que terminó en `fin`. */
+export function dejaDeMostrarseEl(fin: string): string {
+  return sumarDias(fin, DIAS_DE_GRACIA);
+}
+
+export function asuntoDeCierre(experiencia: string): string {
+  return `${experiencia}: la salida terminó`;
+}
+
+/** `desde` ya viene en palabras. Texto de legal, letra por letra. */
+export function cuerpoDeCierre(desde: string): string {
+  return `La salida terminó. Borra o destruye hoy la lista con los datos de salud de los participantes: sólo podías usarla durante la salida. Si la compartiste con guías o proveedores, pídeles hoy lo mismo. Desde el ${desde} el panel deja de mostrarla.`;
+}
+
+/**
+ * ¿Toca mandar hoy el correo de cierre de esta salida?
+ * Cuando ya terminó (el día siguiente a su fin, no el mismo: el cron corre de
+ * mañana y la salida acaba de tarde) y la lista todavía se muestra. `avisadoDe`
+ * es el día de fin por el que ya se mandó: una salida reprogramada después del
+ * aviso vuelve a avisar cuando termina en su fecha nueva.
+ */
+export function tocaAvisoDeCierre(fin: string | null, avisadoDe: string | null, hoy: string): boolean {
+  if (!fin || avisadoDe === fin) return false;
+  return fin < hoy && hoy < dejaDeMostrarseEl(fin);
+}
+
+// ── El plan de una corrida ───────────────────────────────────────────────────
+//
+// Con los datos ya leídos, qué se borra y qué se suprime HOY. Puro: el
+// servidor lee, esto decide, el servidor escribe. Sólo viajan ids.
+
+export type DatosDeRetencion = {
+  /** Todas las reservas, de cualquier estado. `fin` = día en CDMX en que termina su salida. */
+  reservas: readonly { id: string; contactId: string; fin: string | null; cancelada: boolean }[];
+  /** Contactos cuyo perfil vivo trae contenido de salud. */
+  perfiles: readonly string[];
+  /** Acompañantes cuyo perfil vivo trae contenido de salud. */
+  acompanantes: readonly { id: string; titular: string }[];
+  /** Registros firmados. `van` = los acompañantes de su lista congelada, sin los dados de baja. */
+  firmas: readonly { id: string; reservaId: string; suprimida: boolean; van: readonly string[] }[];
+};
+
+export type PlanDeRetencion = {
+  /** Contactos a los que se les borra el perfil vivo. */
+  perfiles: string[];
+  /** Acompañantes a los que se les borra el perfil vivo. */
+  acompanantes: string[];
+  /** Registros firmados cuya salud se suprime (ya pasaron los dos años). */
+  copias: string[];
+  /** Copias firmadas que hoy están bloqueadas (incluye las que se suprimen hoy). */
+  bloqueadas: number;
+  /** Copias firmadas que siguen en uso: su salida no ha terminado, o terminó hace menos de tres días. */
+  enUso: number;
+  /** Copias sin fecha de salida: quedan bloqueadas y no tienen desde cuándo contar los dos años. */
+  copiasSinFecha: number;
+};
+
+export function planDeRetencion(d: DatosDeRetencion, hoy: string): PlanDeRetencion {
+  const porContacto = new Map<string, DatosDeRetencion["reservas"][number][]>();
+  const porId = new Map<string, DatosDeRetencion["reservas"][number]>();
+  for (const r of d.reservas) {
+    porId.set(r.id, r);
+    const l = porContacto.get(r.contactId);
+    if (l) l.push(r);
+    else porContacto.set(r.contactId, [r]);
+  }
+  const firmasDe = new Map<string, DatosDeRetencion["firmas"][number][]>();
+  for (const f of d.firmas) {
+    const l = firmasDe.get(f.reservaId);
+    if (l) l.push(f);
+    else firmasDe.set(f.reservaId, [f]);
+  }
+
+  const perfiles = d.perfiles.filter((c) => perfilSeBorra(porContacto.get(c) ?? [], hoy));
+  const acompanantes = d.acompanantes
+    .filter((a) =>
+      acompananteSeBorra(
+        (porContacto.get(a.titular) ?? []).map((r) => {
+          const fs = firmasDe.get(r.id) ?? [];
+          return { fin: r.fin, cancelada: r.cancelada, firmada: fs.length > 0, va: fs.some((f) => f.van.includes(a.id)) };
+        }),
+        hoy,
+      ),
+    )
+    .map((a) => a.id);
+
+  const copias: string[] = [];
+  let bloqueadas = 0;
+  let enUsoN = 0;
+  let copiasSinFecha = 0;
+  for (const f of d.firmas) {
+    const r = porId.get(f.reservaId);
+    const reserva: ReservaParaSalud = { fin: r?.fin ?? null, cancelada: r?.cancelada ?? false };
+    if (enUso(reserva, hoy)) enUsoN++;
+    else bloqueadas++;
+    if (f.suprimida) continue;
+    const el = seSuprimeEl(reserva.fin);
+    if (!el) copiasSinFecha++;
+    else if (el <= hoy) copias.push(f.id);
+  }
+  return { perfiles, acompanantes, copias, bloqueadas, enUso: enUsoN, copiasSinFecha };
 }

@@ -1044,6 +1044,87 @@ const REGLAS = [
       ].join("\n");
     },
   },
+
+  // ── 30 · La salud deja de mostrarse al terminar la salida ─────────────────
+  {
+    nombre: "La copia de salud bloqueada no sale por ningún lado sin motivo ni bitácora",
+    comprueba() {
+      // Hasta el 31 dic 2026 la lista de una salida de hace seis meses enseñaba
+      // las alergias de quien fue igual que la de mañana, y ningún proceso
+      // borraba nada. Legal (D34): tres días después de la salida la copia
+      // firmada queda bloqueada; sólo la abre la casa, con motivo, y cada
+      // apertura se escribe antes de leer. El contenido se quita en la
+      // consulta, no en la pantalla: de ahí salen pantalla, impresión, CSV y
+      // el roster del teléfono.
+      const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+      const consulta = leer("src/lib/admin/queries.ts");
+      const apertura = leer("src/lib/salud/apertura-actions.ts");
+      const proceso = leer("src/lib/salud/retencion-servidor.ts");
+      if (!consulta || !apertura || !proceso) {
+        return "No encontré la consulta del roster, la apertura de copias o el proceso de retención de salud. Si se movieron, este guardián tiene que apuntar a su nueva casa.";
+      }
+      const q = sinComentarios(consulta);
+      const roster = q.slice(q.indexOf("export async function fetchRoster("));
+      if (
+        !roster.includes("const bloqueada = copiaBloqueada({ fin, cancelada: false }, diaEnZona(new Date()));") ||
+        !roster.includes("sinSalud(g.medical_snapshot)") ||
+        !roster.includes("sinSalud(p.medical_snapshot)")
+      ) {
+        return [
+          "`fetchRoster` (src/lib/admin/queries.ts) ya no quita la salud de la copia firmada",
+          "cuando la salida terminó hace tres días o más (`copiaBloqueada` + `sinSalud`,",
+          "del titular y de cada acompañante).",
+          "",
+          "Sin eso, la lista, su impresión, el CSV y el roster del teléfono vuelven a",
+          "enseñar la salud de salidas que ya terminaron (D34 de legal).",
+        ].join("\n");
+      }
+      const a = sinComentarios(apertura);
+      const casa = a.indexOf('if ((await alcanceActual())?.tipo !== "casa") return');
+      const bitacora = a.indexOf('from("salud_aperturas").insert(');
+      const contenido = a.indexOf("medical_snapshot");
+      if (casa < 0 || bitacora < 0 || contenido < 0 || !(casa < bitacora && bitacora < contenido)) {
+        return [
+          "`abrirCopiaBloqueada` (src/lib/salud/apertura-actions.ts) tiene que hacer, en este orden:",
+          "comprobar que es la casa, escribir la apertura en `salud_aperturas`, y sólo",
+          "después leer la copia. Si la bitácora no se escribió, no se enseña nada.",
+        ].join("\n");
+      }
+      const c = sinComentarios(proceso);
+      const corrida = c.slice(c.indexOf("export async function correrRetencion("));
+      const puerta = corrida.indexOf("if (!(await hayMigracion(sb)))");
+      if (puerta < 0 || puerta > corrida.indexOf(".update(SIN_SALUD")) {
+        return "`correrRetencion` (src/lib/salud/retencion-servidor.ts) ya no se detiene antes de borrar cuando la migración 0100 no está aplicada. El borrado es irreversible.";
+      }
+      // Nadie más lee la copia firmada de salud.
+      const permitidos = new Set(["src/lib/admin/queries.ts", "src/lib/registration/actions.ts", "src/lib/salud/apertura-actions.ts"]);
+      const otros = [];
+      const recorrer = (dir) => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const f = join(dir, e.name);
+          if (e.isDirectory()) { recorrer(f); continue; }
+          if (!/\.tsx?$/.test(e.name)) continue;
+          const rel = f.slice(raiz.length + 1);
+          if (permitidos.has(rel)) continue;
+          if (/medical_snapshot/.test(sinComentarios(readFileSync(f, "utf8")))) otros.push(rel);
+        }
+      };
+      const src = join(raiz, "src");
+      if (existsSync(src)) recorrer(src);
+      if (otros.length) {
+        return [
+          "Estos archivos leen o escriben `medical_snapshot` (la copia firmada de salud) fuera",
+          "de los tres lugares que respetan el bloqueo:",
+          "",
+          ...otros.map((x) => `  · ${x}`),
+          "",
+          "La copia sale sólo por `fetchRoster` (que la quita cuando está bloqueada) y por",
+          "`abrirCopiaBloqueada` (la casa, con motivo y bitácora). La escribe la firma.",
+        ].join("\n");
+      }
+      return null;
+    },
+  },
 ];
 
 // ── Autoprueba: comprobar que las reglas SÍ detectan lo que dicen detectar ────

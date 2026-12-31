@@ -156,7 +156,7 @@ Luego **promover desde la UI de Vercel** (menú «…» → Promote to Productio
 
 ## Verificar
 
-`npm run verificar` corre el guardián de invariantes (29 reglas, cada una nacida de
+`npm run verificar` corre el guardián de invariantes (30 reglas, cada una nacida de
 un incidente). Corre solo en cada `prebuild` y **tumba el deploy** si se rompe una.
 
 Preferencia de verificación: **build de Vercel** (aislado y fiel) > `tsc` local en
@@ -614,10 +614,71 @@ no le quitó acceso a nadie: la única persona de equipo con operadora ya la
 tenía.
 
 Documentación de handover del roster y de la salud (quién la ve, por dónde
-sale y la retención de D34, que está decidida y **sin construir**): Notion
-«Caminante · El roster y los datos de salud: quién los ve (sistema)», en
-Caminante foundations, y el doc «El roster y los datos de salud: quién los ve
-(sistema)» en Drive `numan/CAMINANTE/`.
+sale y cuánto se conserva): Notion «Caminante · El roster y los datos de salud:
+quién los ve (sistema)», en Caminante foundations, y el doc «El roster y los
+datos de salud: quién los ve (sistema)» en Drive `numan/CAMINANTE/`.
+
+## Cuánto viven los datos de salud (D34, 31 dic 2026)
+
+Ningún proceso borraba datos de salud: el perfil vivo se quedaba para siempre
+y la lista de una salida de hace seis meses enseñaba las alergias de quien fue
+igual que la de mañana. La regla es de legal (D34 en
+`design/legal/DECISIONES-LEGAL-FISCAL-2026-11-11.md`):
+
+| Qué | Regla |
+|---|---|
+| «Contenido de salud» | Seis campos: tipo de sangre, padecimientos, medicamentos, alergias, restricciones alimentarias y condición física. El contacto de emergencia y el bloque de la aseguradora **no** lo son y no se tocan |
+| Perfil vivo (titular y acompañantes) | Se borra **tres días naturales** después de que termina la salida; antes si la reserva se cancela; no mientras la persona tenga otra salida en uso |
+| Copia del registro firmado | **No se vacía: se bloquea** desde ese mismo día. La lista ya no la enseña, tampoco a quien operó |
+| A los dos años del fin de la salida | Los seis campos de la copia se suprimen y queda la fecha (`registrations.salud_suprimida_at`) |
+
+- **La regla es pura**: `lib/salud/retencion.ts` (plazos, `enUso`,
+  `copiaBloqueada`, `planDeRetencion`, las frases de legal). El servidor lee,
+  la regla decide, el servidor escribe (`retencion-servidor.ts`).
+- **El contenido se quita en `fetchRoster`, no en la pantalla**: de esa
+  consulta salen la pantalla, la impresión, el CSV y el roster del teléfono.
+  Bloqueada, cada persona dice «Capturó su perfil de salud el {fecha}. El
+  contenido ya no se muestra.» o «No capturó perfil de salud.» («capturó» =
+  hay registro firmado suyo; no dice si declaró algo). El contacto de
+  emergencia se sigue viendo. ⚠️ `fetchRoster` traía la tabla `registrations`
+  ENTERA, con la copia de salud de todas las salidas, para quedarse con las de
+  una: ahora pide sólo las de esa salida.
+- **Abrir una copia bloqueada**: sólo la cuenta de la casa, en el roster de la
+  salida («Copias bloqueadas · sólo la casa»), con un motivo de lista cerrada
+  (reclamación o incidente de esa persona · requerimiento de autoridad ·
+  solicitud de la propia persona). `abrirCopiaBloqueada`
+  (`lib/salud/apertura-actions.ts`) escribe `salud_aperturas` **antes** de leer;
+  sin bitácora no se enseña nada. Ni la operadora, ni «Operar en campo», ni
+  «Reprogramar y devolver» la abren. La persona sí lee lo suyo (RLS propia).
+- **Cron `salud`** (diario, 8:30 CDMX): borra perfiles, suprime las copias que
+  cumplieron dos años (`suprimir_salud_de_registro`) y manda el correo de
+  cierre («{experiencia}: la salida terminó», texto de legal) a quien pudo
+  abrir la lista: la casa, la operadora con panel y su equipo con «Operar en
+  campo». El correo sale el día siguiente al fin, una vez por fecha
+  (`experience_slots.salud_aviso_de`; una salida reprogramada vuelve a avisar).
+  Cada corrida deja una fila con números en `salud_retencion_corridas`.
+  `GET /caminante/api/admin/salud-retencion` (sólo la casa) dice qué haría hoy
+  y qué hizo la última vez: números, nunca contenido.
+- **Migración 0100**: `registrations` sigue append-only y admite **un solo
+  UPDATE**: el que deja la fila igual salvo los seis campos en nulo y la fecha
+  puesta, y sólo si la salida terminó hace dos años o más. Lo comprueba el
+  candado, no el código. `salud_aperturas` sólo acepta un correo de
+  `admin_whitelist`.
+- ⚠️ **Sin la 0100 el cron no borra nada** (lo primero que hace es leer su
+  tabla de corridas) y la casa no puede abrir copias; el bloqueo en la lista
+  sí rige desde que el código está en producción, porque no depende de la base.
+  **La primera corrida es el borrado de lo acumulado** (irreversible): por eso
+  la 0100 la aprueba Luis con el conteo a la vista.
+- ⚠️ **Los textos definitivos (cláusula 15, «Datos personales» y la línea del
+  aviso de privacidad) NO han entrado.** Son de legal, están en D34, y entran
+  cuando el mecanismo ya esté corriendo: legal cambia `DESLINDE-ESTANDAR` en
+  el mismo ciclo en que código los transcribe (una prueba los compara).
+- Invariante 30: `fetchRoster` quita la salud bloqueada, la apertura va casa →
+  bitácora → contenido, el cron no borra sin la migración, y nadie más toca
+  `medical_snapshot`.
+- El ensayo de la 0100 vive en un Postgres en memoria (PGlite, fuera del
+  repo): 82 candados, entre ellos que la supresión no pasa un día antes de los
+  dos años y que no se puede aprovechar para cambiar otra cosa de la fila.
 
 ## El panel de la PLATAFORMA (28 ago 2026)
 

@@ -4,6 +4,8 @@ import AdminShell from "../../ui/AdminShell";
 import { fetchRoster } from "@/lib/admin/queries";
 import { formatFechaCorta } from "@/lib/admin/formato";
 import RosterTabla from "./RosterTabla";
+import CopiasBloqueadas from "./CopiasBloqueadas";
+import { copiasDeLaSalida } from "@/lib/salud/apertura-servidor";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Roster de salida · Admin — Caminante" };
@@ -33,6 +35,15 @@ export default async function RosterPage({
   // lugares compró. Es dinero y es una persona en el cerro; se dice, no se
   // esconde, y lo resuelve una persona — no un ajuste en la consulta.
   const deMas = enLista - roster.lugaresPagados;
+
+  // Salida terminada hace tres días o más: la lista ya no trae salud (D34 de
+  // legal). La casa —y sólo la casa— ve además el bloque para abrir una copia
+  // bloqueada con motivo. Un registro guarda la copia del titular y la de sus
+  // acompañantes: se lista por titular.
+  const titulares = roster.saludBloqueada
+    ? roster.rows.filter((r) => !r.titular && r.registroId).map((r) => ({ registroId: r.registroId as string, nombre: r.nombre }))
+    : [];
+  const copias = roster.saludBloqueada ? await copiasDeLaSalida(titulares.map((t) => t.registroId)) : null;
 
   return (
     <AdminShell active="personas">
@@ -103,13 +114,29 @@ export default async function RosterPage({
         <div className="card" style={{ overflow: "hidden" }}>
           <RosterTabla rows={roster.rows} />
         </div>
-        <p className="mut no-print" style={{ fontSize: 12, marginTop: 10 }}>
-          Toca un nombre para abrir su ficha: teléfono, correo, contacto de emergencia y todo lo
-          que declaró de salud. Al imprimir salen todas abiertas.
-          <br />
-          Datos sensibles (LFPDPPP): solo para el equipo de guías. Los acompañantes heredan el
-          deslinde firmado por su titular.
-        </p>
+        {roster.saludBloqueada ? (
+          <p className="mut" style={{ fontSize: 12, marginTop: 10 }}>
+            Esta salida ya terminó: los datos de salud dejaron de mostrarse
+            {roster.saludDesde ? ` el ${roster.saludDesde}` : ""}. Si guardaste o imprimiste la lista con
+            ellos, bórrala o destrúyela: sólo podía usarse durante la salida.
+          </p>
+        ) : (
+          <p className="mut no-print" style={{ fontSize: 12, marginTop: 10 }}>
+            Toca un nombre para abrir su ficha: teléfono, correo, contacto de emergencia y todo lo
+            que declaró de salud. Al imprimir salen todas abiertas.
+            <br />
+            Datos sensibles (LFPDPPP): solo para el equipo de guías. Los acompañantes heredan el
+            deslinde firmado por su titular.
+            {roster.saludHasta ? (
+              <>
+                <br />
+                Los datos de salud se usan sólo durante la salida: esta lista deja de mostrarlos el{" "}
+                {roster.saludHasta}.
+              </>
+            ) : null}
+          </p>
+        )}
+        {copias ? <CopiasBloqueadas titulares={titulares} copias={copias} /> : null}
       </section>
     </AdminShell>
   );

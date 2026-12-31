@@ -61,6 +61,10 @@ Supabase pide su propia confirmación cuando detecta operaciones destructivas.
   service-role. Corregir un dato = editar `medical_profiles` y, si importa
   legalmente, re-firmar con nueva `waiverVersion`. Borrar filas de prueba exige
   `disable trigger … enable` en transacción — **acción sensible que ejecuta Luis**.
+  **Una sola excepción (0100, D34):** `suprimir_salud_de_registro(id)` pone en
+  nulo los seis campos de salud de la copia firmada y deja
+  `salud_suprimida_at`. El candado lo deja pasar sólo si el resto de la fila
+  queda idéntico y la salida terminó hace dos años o más.
 - **`contacts.mailing_unsubscribed_at` es sagrada**: nada la reactiva salvo el
   propio usuario en su perfil. El módulo de boletín solo la LEE para excluir.
 - **`experience_slots.capacity_total` NULL = salida SIN TOPE**, no cero.

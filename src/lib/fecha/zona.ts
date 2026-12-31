@@ -13,6 +13,15 @@
 
 export const CDMX = "America/Mexico_City";
 
+/**
+ * El día de calendario (`AAAA-MM-DD`) en que cae un instante, visto desde una
+ * zona. Una salida que termina a las 23:00 de la Ciudad de México ya es «el
+ * día siguiente» en UTC: los plazos que se cuentan por día se miden con esto.
+ */
+export function diaEnZona(instante: string | Date, zona: string = CDMX): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(instante));
+}
+
 /** "2026-09-09T09:00" leído en una zona → el instante real. Null si no sirve. */
 export function desdeHoraLocal(valor: string, zona: string = CDMX): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec((valor || "").trim());

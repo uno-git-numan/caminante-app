@@ -9,6 +9,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sombreroPuesto } from "@/lib/auth/sombrero";
 import { alcanceActual, esOperador } from "@/lib/auth/alcance";
 import { veSalud } from "@/lib/auth/salud";
+import { copiaBloqueada, dejaDeMostrarseEl, notaDeSalud, sinSalud } from "@/lib/salud/retencion";
+import { diaEnPalabras, diaEnZona } from "@/lib/fecha/zona";
 import { HOLDING_STATUSES } from "@/lib/experiences/availability";
 import type { Experience } from "@/lib/experiences/types";
 // Los formateadores puros viven en ./formato y NO se re-exportan desde aquí:
@@ -1192,6 +1194,16 @@ export type RosterRow = {
   // Sale del nivel de precio elegido al pagar. El guía necesita saberlo antes de
   // llegar, no en la recepción del hotel.
   adicional: string | null;
+  // ── Cuando la salud ya no se muestra (D34 de legal) ─────────────────────
+  //
+  // Tres días después de que termina la salida, la copia firmada queda
+  // BLOQUEADA: los seis campos de arriba llegan en null y aquí viene la frase
+  // de legal que va en su lugar («Capturó su perfil de salud el … El contenido
+  // ya no se muestra.» o «No capturó perfil de salud.»). Null = la salud está
+  // en uso y los campos traen lo declarado.
+  saludNota: string | null;
+  /** El registro firmado del que sale esta fila (el del titular). Null si no firmó. */
+  registroId: string | null;
 };
 
 export type Roster = {
@@ -1200,6 +1212,12 @@ export type Roster = {
   experienciaSlug: string;
   salidaLabel: string;
   startsAt: string | null;
+  /** La salida terminó hace tres días o más: la salud ya no se muestra (D34). */
+  saludBloqueada: boolean;
+  /** Bloqueada: desde qué día dejó de mostrarse, en palabras. */
+  saludDesde: string | null;
+  /** En uso: el día en que dejará de mostrarse, en palabras. */
+  saludHasta: string | null;
   rows: RosterRow[];
   /** Suma de `num_people` de las reservas que apartan lugar: lo PAGADO. */
   lugaresPagados: number;
@@ -1282,7 +1300,7 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
   const sb = createSupabaseAdminClient();
   const { data: slot } = await sb
     .from("experience_slots")
-    .select("id, label, starts_at, experience_id")
+    .select("id, label, starts_at, ends_at, experience_id")
     .eq("id", slotId)
     .maybeSingle();
 
@@ -1310,20 +1328,65 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
     .eq("id", slot.experience_id)
     .maybeSingle();
 
-  const [{ data: resvs }, { data: regs }, { data: bajas }] = await Promise.all([
-    sb
-      .from("reservations")
-      .select("id, contact_id, num_people, status, notes")
-      .eq("slot_id", slotId)
-      .in("status", HOLDING_STATUSES),
-    sb
-      .from("registrations")
-      .select("reservation_id, contact_id, signed_at, medical_snapshot, identity_snapshot, participants")
-      .order("signed_at", { ascending: true }),
+  // ── ¿LA SALUD SIGUE EN USO? (D34 de legal, 31 dic 2026) ───────────────────
+  //
+  // Hasta hoy esta lista enseñaba la salud de quien fue a una salida de hace
+  // seis meses igual que la de mañana. La regla de legal: tres días naturales
+  // después de que termina la salida, la copia firmada queda BLOQUEADA y la
+  // lista deja de enseñarla, también a quien operó. Sólo la abre la casa, con
+  // motivo y bitácora (`lib/salud/apertura-actions.ts`).
+  //
+  // ⚠️ El contenido se quita AQUÍ, al salir de la base, y no en la pantalla:
+  // de esta consulta salen la pantalla, la impresión, el CSV y el roster del
+  // teléfono. Si se escondiera en una de ellas, las otras tres lo seguirían
+  // enseñando.
+  const finIso = ((slot as { ends_at?: string | null }).ends_at ?? slot.starts_at) as string | null;
+  const fin = finIso ? diaEnZona(finIso) : null;
+  const bloqueada = copiaBloqueada({ fin, cancelada: false }, diaEnZona(new Date()));
+
+  const { data: resvs } = await sb
+    .from("reservations")
+    .select("id, contact_id, num_people, status, notes")
+    .eq("slot_id", slotId)
+    .in("status", HOLDING_STATUSES);
+  const resvIds = ((resvs || []) as { id: string }[]).map((r) => r.id);
+  // ⚠️ Sólo los registros de ESTA salida. Antes se traía la tabla entera —la
+  // copia de salud de todas las personas de todas las salidas— para quedarse
+  // con seis filas.
+  const [{ data: regsLeidos }, { data: bajas }] = await Promise.all([
+    resvIds.length
+      ? sb
+          .from("registrations")
+          .select("id, reservation_id, contact_id, signed_at, medical_snapshot, identity_snapshot, participants")
+          .in("reservation_id", resvIds)
+          .order("signed_at", { ascending: true })
+      : Promise.resolve({ data: [] as unknown[] } as { data: unknown[] }),
     // Las bajas (0045). El deslinde firmado es inmutable y conserva a quien se
     // dio de baja; el ROSTER no, porque es la lista de quién sube al cerro.
-    sb.from("participant_withdrawals").select("reservation_id, dependent_id, full_name"),
+    resvIds.length
+      ? sb.from("participant_withdrawals").select("reservation_id, dependent_id, full_name").in("reservation_id", resvIds)
+      : Promise.resolve({ data: [] as unknown[] } as { data: unknown[] }),
   ]);
+  type RegLeido = {
+    id: string;
+    reservation_id: string;
+    contact_id: string;
+    signed_at: string;
+    medical_snapshot: Snap | null;
+    identity_snapshot: (Snap & { birth_date?: string; full_name?: string }) | null;
+    participants:
+      | { dependent_id?: string; full_name?: string; birth_date?: string | null; relationship?: string; medical_snapshot?: Snap }[]
+      | null;
+  };
+  const regs = ((regsLeidos || []) as RegLeido[]).map((g) =>
+    bloqueada
+      ? {
+          ...g,
+          medical_snapshot: g.medical_snapshot ? sinSalud(g.medical_snapshot) : g.medical_snapshot,
+          participants: (g.participants || []).map((p) => (p.medical_snapshot ? { ...p, medical_snapshot: sinSalud(p.medical_snapshot) } : p)),
+        }
+      : g,
+  );
 
   const dadoDeBaja = new Set(
     ((bajas ?? []) as { reservation_id: string; dependent_id: string | null; full_name: string }[]).map(
@@ -1331,18 +1394,7 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
     ),
   );
 
-  const regByResv = new Map(
-    ((regs || []) as {
-      reservation_id: string;
-      contact_id: string;
-      signed_at: string;
-      medical_snapshot: Snap | null;
-      identity_snapshot: (Snap & { birth_date?: string; full_name?: string }) | null;
-      participants:
-        | { full_name?: string; birth_date?: string | null; relationship?: string; medical_snapshot?: Snap }[]
-        | null;
-    }[]).map((g) => [g.reservation_id, g]),
-  );
+  const regByResv = new Map(regs.map((g) => [g.reservation_id, g]));
 
   const contactIds = ((resvs || []) as { contact_id: string }[]).map((r) => r.contact_id);
   const [{ data: contacts }, { data: medicals }] = await Promise.all([
@@ -1350,7 +1402,16 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
       ? sb.from("contacts").select("id, full_name, birth_date, phone, email").in("id", contactIds)
       : Promise.resolve({ data: [] as unknown[] } as { data: unknown[] }),
     contactIds.length
-      ? sb.from("medical_profiles").select("contact_id, allergies, conditions, medications, dietary_restrictions, blood_type, fitness_notes, emergency_name, emergency_relationship, emergency_phone").in("contact_id", contactIds)
+      ? sb
+          .from("medical_profiles")
+          // Bloqueada: del perfil vivo sólo el contacto de emergencia, que no
+          // es contenido de salud. Los seis ni se piden.
+          .select(
+            bloqueada
+              ? "contact_id, emergency_name, emergency_relationship, emergency_phone"
+              : "contact_id, allergies, conditions, medications, dietary_restrictions, blood_type, fitness_notes, emergency_name, emergency_relationship, emergency_phone",
+          )
+          .in("contact_id", contactIds)
       : Promise.resolve({ data: [] as unknown[] } as { data: unknown[] }),
   ]);
   const cById = new Map(
@@ -1379,19 +1440,25 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
     const snap: Snap | null = reg?.medical_snapshot || medByContact.get(r.contact_id) || null;
     const birth = (reg?.identity_snapshot?.birth_date as string | undefined) || c?.birth_date || null;
     const titularNombre = c?.full_name || (reg?.identity_snapshot?.full_name as string) || "—";
+    // «Capturó» = hay registro firmado suyo. No dice si declaró algo: eso es
+    // justo lo que ya no se enseña.
+    const firmoEl = reg ? diaEnPalabras(diaEnZona(reg.signed_at)) : null;
+    const nota = (capturo: boolean) => (bloqueada ? notaDeSalud(capturo ? firmoEl : null) : null);
     rows.push({
       reservationId: r.id,
       nombre: titularNombre,
       edad: edadDe(birth, slot.starts_at as string | null),
       telefono: c?.phone || null,
       emergencia: emergenciaDe(snap),
-      condiciones: resumenMedico(snap),
+      condiciones: nota(!!reg) ?? resumenMedico(snap),
       deslinde: !!reg,
       fechaFirma: reg ? formatDiaMes(reg.signed_at) : null,
       titular: null,
       adicional,
       email: c?.email || null,
       ...fichaDe(snap),
+      saludNota: nota(!!reg),
+      registroId: reg?.id ?? null,
     });
     for (const p of reg?.participants || []) {
       // ⚠️ Se salta ANTES de empujar la fila: si se filtrara después, los
@@ -1406,7 +1473,7 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
         // su titular.
         telefono: null,
         emergencia: emergenciaDe(p.medical_snapshot),
-        condiciones: resumenMedico(p.medical_snapshot),
+        condiciones: nota(!!p.medical_snapshot) ?? resumenMedico(p.medical_snapshot),
         deslinde: true, // el titular firmó por el grupo
         fechaFirma: reg ? formatDiaMes(reg.signed_at) : null,
         titular: titularNombre,
@@ -1415,6 +1482,8 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
         adicional,
         email: null,
         ...fichaDe(p.medical_snapshot),
+        saludNota: nota(!!p.medical_snapshot),
+        registroId: reg?.id ?? null,
       });
     }
     // Lugares PAGADOS sin acompañante capturado (capturarlos es opcional): el
@@ -1430,13 +1499,15 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
         edad: null,
         telefono: null,
         emergencia: "—",
-        condiciones: "—",
+        condiciones: nota(false) ?? "—",
         deslinde: !!reg,
         fechaFirma: reg ? formatDiaMes(reg.signed_at) : null,
         titular: titularNombre,
         adicional,
         email: null,
         ...fichaDe(null),
+        saludNota: nota(false),
+        registroId: reg?.id ?? null,
       });
     }
   }
@@ -1465,6 +1536,9 @@ export async function fetchRoster(slotId: string): Promise<Roster | null> {
     experienciaSlug: exp?.slug || "?",
     salidaLabel: (slot.label as string) || formatFechaCorta(slot.starts_at as string | null),
     startsAt: slot.starts_at as string | null,
+    saludBloqueada: bloqueada,
+    saludDesde: bloqueada && fin ? diaEnPalabras(dejaDeMostrarseEl(fin)) : null,
+    saludHasta: !bloqueada && fin ? diaEnPalabras(dejaDeMostrarseEl(fin)) : null,
     rows,
     lugaresPagados,
     titulares: lista.length,
