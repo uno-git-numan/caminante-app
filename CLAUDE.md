@@ -433,6 +433,11 @@ que mirar el deslinde de hoy, que pudo cambiar después.
   `deslinde_constancias`). `lib/legal/deslinde-firmado.ts` es el lado servidor.
   **Aplicada el 23 dic 2026** (hash `79bb6d50…935ca37c`, candados 18/18):
   desde ese día cada firma nueva guarda su texto.
+- **Documentación de handover:** Notion «Caminante · El texto que se firma: el
+  deslinde y su huella (sistema)», en Caminante foundations, y el doc «El
+  texto que se firma: el deslinde y su huella (sistema)» en Drive
+  `numan/CAMINANTE/`. ⚠️ Al 30 dic 2026 ninguna firma tiene huella todavía
+  (82 firmas, todas anteriores al 23 dic): falta comprobar la primera nueva.
 - **Cada firma abre su texto**: `/caminante/deslinde/<slug>?firma=<id del
   registro>` (Mi espacio → «Ver documento»). Sólo la abre su dueño o la casa:
   dice cuándo firmó y qué eligió en lo opcional. Las firmas anteriores a D35
@@ -590,6 +595,12 @@ empieza por ella (de ahí salen pantalla, impresión, CSV y panel-app) y las
 ligas «Ver roster» no se dibujan sin ella (invariante 27). El día del cierre
 no le quitó acceso a nadie: la única persona de equipo con operadora ya la
 tenía.
+
+Documentación de handover del roster y de la salud (quién la ve, por dónde
+sale y la retención de D34, que está decidida y **sin construir**): Notion
+«Caminante · El roster y los datos de salud: quién los ve (sistema)», en
+Caminante foundations, y el doc «El roster y los datos de salud: quién los ve
+(sistema)» en Drive `numan/CAMINANTE/`.
 
 ## El panel de la PLATAFORMA (28 ago 2026)
 
