@@ -1001,6 +1001,49 @@ const REGLAS = [
       return null;
     },
   },
+
+  // ── 29 · Quien pregunta «¿se puede publicar?» manda los tres requisitos ────
+  {
+    nombre: "listaParaPublicar recibe también la política de cancelación",
+    comprueba() {
+      // `listaParaPublicar` pide deslinde, encuesta y, desde D23 (17 nov 2026),
+      // la política de cancelación. El campo es opcional en el tipo, así que
+      // quien arma el objeto a mano y lo olvida compila sin un aviso, y la
+      // función contesta «falta elegir la política» aunque esté elegida. Pasó
+      // en dos lugares del 17 nov al 31 dic 2026: la tarjeta del catálogo decía
+      // «No vende» en las 12 experiencias publicadas, y el formulario se negaba
+      // a publicar. Quien pasa la experiencia entera no tiene el problema.
+      const malos = [];
+      const recorrer = (dir) => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const f = join(dir, e.name);
+          if (e.isDirectory()) { recorrer(f); continue; }
+          if (!/\.tsx?$/.test(e.name)) continue;
+          const t = readFileSync(f, "utf8");
+          for (const m of t.matchAll(/\blistaParaPublicar\(\s*\{/g)) {
+            // El objeto literal de la llamada, hasta su llave de cierre.
+            let i = m.index + m[0].length, hondo = 1;
+            while (i < t.length && hondo > 0) { if (t[i] === "{") hondo++; else if (t[i] === "}") hondo--; i++; }
+            if (!/\bpoliticaCancelacion\b/.test(t.slice(m.index, i))) {
+              malos.push(`${f.slice(raiz.length + 1)}:${t.slice(0, m.index).split("\n").length}`);
+            }
+          }
+        }
+      };
+      const src = join(raiz, "src");
+      if (!existsSync(src)) return null;
+      recorrer(src);
+      if (malos.length === 0) return null;
+      return [
+        "Estas llamadas a `listaParaPublicar` arman el objeto sin `politicaCancelacion`:",
+        "",
+        ...malos.map((x) => `  · ${x}`),
+        "",
+        "Sin ese campo la función da la política por «sin elegir» y contesta que",
+        "no se puede publicar, aunque la experiencia la tenga elegida.",
+      ].join("\n");
+    },
+  },
 ];
 
 // ── Autoprueba: comprobar que las reglas SÍ detectan lo que dicen detectar ────

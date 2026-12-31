@@ -516,7 +516,10 @@ export default function ExperienceForm({ initial, initialSlots, initialComplemen
       // REGLA DE LUIS: "siempre tiene que estar prendido todo antes de publicar
       // la experiencia" — deslinde COMPLETO (caso Enyd, 9 jul) Y encuesta
       // ACTIVA (caso hongos, 3 ago: 18 personas viajaron sin que nadie midiera).
-      const flujo = listaParaPublicar({ registration: reg, feedback: fb });
+      // La política de cancelación viaja con las otras dos (D23): sin ella la
+      // función la da por «sin elegir» y el formulario se niega a publicar
+      // aunque esté elegida en la sección Precio.
+      const flujo = listaParaPublicar({ registration: reg, feedback: fb, politicaCancelacion: exp.politicaCancelacion });
       if (!flujo.ok) {
         setStatusOk(false);
         setStatus(`No puedes publicar todavía: ${flujo.faltantes.join(" ")}`);

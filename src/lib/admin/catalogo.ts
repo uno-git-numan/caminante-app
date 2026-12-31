@@ -170,7 +170,15 @@ export async function fetchCatalogo(): Promise<Catalogo> {
       salidas: abiertas.map((s) => ({ date: s.starts_at ?? "" })),
     }).filter((i) => DIMENSIONES_DEL_PRODUCTO.includes(i.id));
 
-    const flujo = listaParaPublicar({ registration: data?.registration, feedback: data?.feedback });
+    // ⚠️ Los TRES requisitos, con la política de cancelación (D23). Del 17 nov
+    // al 31 dic 2026 aquí sólo viajaban dos: la función veía la política
+    // «sin elegir» y la tarjeta decía «No vende» en las 12 publicadas, que la
+    // tenían elegida y vendían.
+    const flujo = listaParaPublicar({
+      registration: data?.registration,
+      feedback: data?.feedback,
+      politicaCancelacion: data?.politicaCancelacion,
+    });
 
     const calendario = futuras.length
       ? `${futuras.length === 1 ? "Una fecha publicada" : `${futuras.length} fechas publicadas`}`

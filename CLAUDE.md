@@ -156,7 +156,7 @@ Luego **promover desde la UI de Vercel** (menú «…» → Promote to Productio
 
 ## Verificar
 
-`npm run verificar` corre el guardián de invariantes (27 reglas, cada una nacida de
+`npm run verificar` corre el guardián de invariantes (29 reglas, cada una nacida de
 un incidente). Corre solo en cada `prebuild` y **tumba el deploy** si se rompe una.
 
 Preferencia de verificación: **build de Vercel** (aislado y fiel) > `tsc` local en
@@ -467,6 +467,12 @@ que mirar el deslinde de hoy, que pudo cambiar después.
   2026): el renglón «Deslinde» está completo con registro activo y cláusulas,
   igual que `deslindeListo`. Antes dejaba en «parcial · sin documento (PDF)»
   a toda experiencia con el deslinde generado, que es el camino normal.
+- ⚠️ **`listaParaPublicar` pide TRES cosas** (deslinde, encuesta y, desde D23,
+  la política de cancelación), y el tercer campo es opcional en el tipo: quien
+  arma el objeto a mano y lo olvida compila sin aviso. Del 17 nov al 31 dic
+  2026 la tarjeta del catálogo decía «No vende» en las 12 publicadas y el
+  formulario de la experiencia se negaba a publicar, las dos por eso. El
+  invariante 29 revisa cada llamada con objeto literal.
 
 ## El expediente en tres momentos (23 nov 2026)
 
