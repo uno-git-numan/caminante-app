@@ -25,6 +25,7 @@
 // un grupo, y entonces se elige al anfitrión y la pantalla devuelve la liga.
 // La salida la crea la misma función que usa el tablero (lib/grupo/salida-privada.ts).
 
+import FlyerDeFecha from "./FlyerDeFecha";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { crearSalidaAction } from "@/lib/admin/eventos-actions";
@@ -329,12 +330,7 @@ export default function NuevaSalida({
                         {/* El cartel de ESTA fecha, con la liga del grupo en su botón. */}
                         {elegida ? (
                           <div className="act-row" style={{ marginTop: 10 }}>
-                            <a href={`/caminante/admin/print/${elegida.slug}?o=v&salida=${resultado.slotId}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                              Flyer de esta fecha (PDF)
-                            </a>
-                            <a href={`/caminante/admin/social/${elegida.slug}?salida=${resultado.slotId}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                              Flyer para redes
-                            </a>
+                            <FlyerDeFecha slug={elegida.slug} salidaId={resultado.slotId} />
                           </div>
                         ) : null}
                       </div>

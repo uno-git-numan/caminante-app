@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ligasDelFlyer } from "@/lib/experiences/flyer-ligas";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { anfitrionNuevoValido } from "@/lib/grupo/anfitrion-nuevo";
@@ -54,10 +55,22 @@ describe("el flyer de una sola salida", () => {
   it("cambiar de formato en el flyer de redes no pierde la salida", () => {
     expect(leer("src/app/caminante/admin/social/[slug]/SocialExport.tsx")).toContain('href={`?f=${f}${salida ? `&salida=${salida}` : ""}`}');
   });
-  it("cada salida por venir ofrece su flyer, con clases que existen en el panel", () => {
+  it("el flyer de una fecha sale en vertical, en horizontal y para redes, siempre con su salida", () => {
+    const l = ligasDelFlyer("donde-duermen", "f7c98764-c2c7-48fe-9d0d-e6f8b644f49e");
+    expect(l.vertical).toBe("/caminante/admin/print/donde-duermen?o=v&salida=f7c98764-c2c7-48fe-9d0d-e6f8b644f49e");
+    expect(l.horizontal).toBe("/caminante/admin/print/donde-duermen?o=h&salida=f7c98764-c2c7-48fe-9d0d-e6f8b644f49e");
+    expect(l.redes).toBe("/caminante/admin/social/donde-duermen?salida=f7c98764-c2c7-48fe-9d0d-e6f8b644f49e");
+    // La página de impresión entiende las dos orientaciones que se ofrecen.
+    expect(leer("src/app/caminante/admin/print/[slug]/page.tsx")).toContain('const orient: "h" | "v" = o === "v" ? "v" : "h";');
+  });
+  it("cada salida por venir y cada grupo recién abierto ofrecen las tres, con clases que existen en el panel", () => {
+    const f = leer("src/app/caminante/admin/salidas/FlyerDeFecha.tsx");
+    for (const k of ["l.vertical", "l.horizontal", "l.redes"]) expect(f, k).toContain(`href={${k}}`);
+    expect(f).not.toContain("matmenu"); // esas clases sólo existen dentro de `.kt`
     const c = leer("src/app/caminante/admin/salidas/Capsula.tsx");
-    expect(c).toContain("/caminante/admin/print/${s.slug}?o=v&salida=${s.id}");
-    expect(c).toContain("/caminante/admin/social/${s.slug}?salida=${s.id}");
-    expect(c).not.toContain("matmenu"); // esas clases sólo existen dentro de `.kt`
+    expect(c).toContain("{!s.pasada ? <FlyerDeFecha slug={s.slug} salidaId={s.id} /> : null}");
+    expect(leer("src/app/caminante/admin/salidas/NuevaSalida.tsx")).toContain("<FlyerDeFecha slug={elegida.slug} salidaId={resultado.slotId} />");
+    // Nadie arma esas direcciones a mano en otro lado de Salidas.
+    for (const p of ["Capsula.tsx", "NuevaSalida.tsx"]) expect(leer(`src/app/caminante/admin/salidas/${p}`), p).not.toContain("&salida=");
   });
 });

@@ -35,6 +35,7 @@ import { porQueNoSeRegistraPorFuera } from "@/lib/cancelacion/respuestas-por-fue
 import { mandarmeUnaPrueba } from "@/lib/feedback/prueba";
 import { generarLinkDeGrupo } from "@/lib/feedback/link-grupo";
 import SuEspacio from "@/app/caminante/admin/ui/SuEspacio";
+import FlyerDeFecha from "./FlyerDeFecha";
 import { LinkEspecial, LinksPendientes } from "./LinkEspecial";
 import { CodigosDeSalida } from "./CodigoDescuento";
 import { GrupoMinimo } from "./GrupoMinimo";
@@ -1028,18 +1029,8 @@ export default function Capsula({ s, sitio, devuelve = false, veRoster = false }
                     lista todas sus fechas y lleva a la reserva pública; el de
                     un grupo privado tiene que decir su fecha y llevar a su
                     liga. Mismo deck, con ?salida=. */}
-                {/* Dos ligas y no un menú: el menú «Material» del Kit vive
-                    de clases que sólo existen dentro de `.kt`. */}
-                {!s.pasada ? (
-                  <>
-                    <a href={`/caminante/admin/print/${s.slug}?o=v&salida=${s.id}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                      Flyer de esta fecha (PDF)
-                    </a>
-                    <a href={`/caminante/admin/social/${s.slug}?salida=${s.id}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                      Flyer para redes
-                    </a>
-                  </>
-                ) : null}
+                {/* Vertical, horizontal y redes (31 dic 2026): FlyerDeFecha. */}
+                {!s.pasada ? <FlyerDeFecha slug={s.slug} salidaId={s.id} /> : null}
                 {/* Cerrar deja de VENDER, no borra: la fecha, sus reservas y su
                     roster siguen enteros. Vive aquí y ya no en la ficha de la
                     experiencia, para que todo lo que le pasa a una salida pase

@@ -408,8 +408,13 @@ obtener el flyer de la salida con la fecha para grupos privados».
   `admin/social/[slug]` (`lib/experiences/flyer-de-salida.ts`). La portada
   dice sólo esa fecha y, si la salida es privada, el botón del cierre lleva a
   la liga del grupo y no a la reserva pública. Las ligas están en la cápsula
-  de cada salida por venir y en el resultado de abrir un grupo. Sin
-  `?salida=` el flyer es el de siempre (todas las fechas abiertas).
+  de cada salida por venir y en el resultado de abrir un grupo, y son tres
+  desde el 31 dic 2026 (Luis: «el pdf vertical y horizontal de esa salida con
+  esa fecha»): **PDF vertical, PDF horizontal y Flyer para redes**
+  (`admin/salidas/FlyerDeFecha.tsx`; las direcciones las arma
+  `lib/experiences/flyer-ligas.ts`). Vale también para una salida cerrada: no
+  para una cancelada ni una que ya pasó. Sin `?salida=` el flyer es el de
+  siempre (todas las fechas abiertas).
 
 ## El texto que se firma (D35, 22 dic 2026)
 
