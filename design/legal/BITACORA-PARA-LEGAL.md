@@ -2635,3 +2635,16 @@ Ensayo en un Postgres en memoria: 80 casos, entre ellos los cinco tipos de
 «no puedo» (liga; escrito tras el aviso; escrito sin aviso; escrito con fecha
 anterior al aviso; teléfono tras el aviso), que nadie puede escribir
 `informada` a mano, y quien pidió retirando su «sí».
+
+---
+
+## 30 dic 2026 (6) · de código: la 0099 está aplicada
+
+Luis aprobó en la sesión de código aplicar la 0099 y promover. La migración
+corrió con el hash `796be4c3…6c5e970` (el del archivo, comparado en la misma
+llamada). Probada contra la base real en un bloque que se revierte solo, 64
+de 64: registrar no mueve la fecha; cada candado con su NULL; el «no puedo»
+de palabra queda sólo anotado aunque quien escribe diga otra cosa; sin quien
+pidió el cambio no se confirma; «cambiar sin esas personas» deja el 20 % sólo
+a quien no respondió; una petición cerrada no se toca. No quedó ni una fila.
+No abre pregunta nueva.

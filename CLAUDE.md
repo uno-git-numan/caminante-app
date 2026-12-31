@@ -383,6 +383,9 @@ eran mentira para ese caso. Cuarta causa: **«a petición de quien reservó»**
   puerta no existe en las cuatro vías de cobro. Operadora externa: falta
   registrar su «sí» por escrito (§12.6). La pantalla lo dice.
 - Sin la 0099 la causa no se dibuja (`Salida.peticionDisponible`).
+  **Aplicada el 30 dic 2026** (hash `796be4c3…6c5e970`; candados 64/64
+  contra la base real, en un bloque que se revierte solo y que incluye
+  confirmar con la `reprogramar_salida` de verdad).
 - El ensayo de la migración vive en un Postgres en memoria (PGlite, fuera del
   repo): registrar no mueve la fecha, las respuestas sólo van en un sentido,
   el 20 % sólo a quien no respondió, y los candados con NULL.
