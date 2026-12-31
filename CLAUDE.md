@@ -458,9 +458,15 @@ que mirar el deslinde de hoy, que pudo cambiar después.
   `lib/legal/documentos-enlazados.ts`; ⚠️ **un PDF de deslinde no se cambia
   en su lugar** (invariante 28 compara los bytes en cada build): uno distinto
   lleva otro nombre. Un documento enlazado que no esté en la tabla no se
-  puede firmar. `el-fondo-de-la-barranca` sí pasa al generado (su PDF es el
-  mismo texto), con la aprobación de Luis. Los PDF no se borran: son lo que
-  firmó quien firmó antes.
+  puede firmar. `el-fondo-de-la-barranca` **ya usa el generado desde el 30
+  dic 2026** (su PDF era el mismo texto; Luis lo aprobó ese día y se vació
+  sólo `registration.waiverDocUrl`). Los PDF no se borran: son lo que firmó
+  quien firmó antes, y el de la barranca sigue en `public/legal/` y en la
+  tabla.
+- **El checklist del Kit ya no pide un PDF** (`lib/kit/checklist.ts`, 30 dic
+  2026): el renglón «Deslinde» está completo con registro activo y cláusulas,
+  igual que `deslindeListo`. Antes dejaba en «parcial · sin documento (PDF)»
+  a toda experiencia con el deslinde generado, que es el camino normal.
 
 ## El expediente en tres momentos (23 nov 2026)
 

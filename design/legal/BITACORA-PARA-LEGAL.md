@@ -2648,3 +2648,17 @@ de palabra queda sólo anotado aunque quien escribe diga otra cosa; sin quien
 pidió el cambio no se confirma; «cambiar sin esas personas» deja el 20 % sólo
 a quien no respondió; una petición cerrada no se toca. No quedó ni una fila.
 No abre pregunta nueva.
+
+---
+
+## 30 dic 2026 (7) · de código: `el-fondo-de-la-barranca` ya usa el deslinde generado
+
+Luis lo aprobó hoy en la sesión de código (D35, la cuarta experiencia con PDF
+fijo, la única cuyo PDF era el mismo texto). Se vació sólo la dirección del
+documento enlazado; las nueve cláusulas y el resto de la experiencia quedaron
+iguales, y en producción la página del deslinde y la del registro ya enseñan
+el documento generado, con el marco anterior (D28 §4 sigue pendiente). El PDF
+no se borró: sigue publicado y en la tabla de huellas, porque es lo que firmó
+quien firmó antes. Las otras tres (`recoleccion-de-hongos`,
+`ensenada-de-muertos`, `el-bosque-de-los-volcanes`) conservan su PDF hasta
+que su contenido pase a cláusulas. No abre pregunta nueva.

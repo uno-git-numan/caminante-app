@@ -118,19 +118,19 @@ export function evaluarChecklist(e: ChecklistEntrada): ChecklistItem[] {
   // 4 · DESLINDE (la regla dura: sin esto no se vende) ─────────────────────────
   const r = e.registration;
   const clausulas = textosDeClausulas(r?.waiverClauses).length;
-  const okDeslinde = !!r?.active && clausulas > 0 && has(r?.waiverDocUrl);
+  // El documento ya no es un PDF que haya que subir: se genera de las cláusulas
+  // (`/caminante/deslinde/<slug>`, `lib/legal/deslinde-texto.ts`) y cada firma
+  // guarda su texto (D35). Hasta el 30 dic 2026 este renglón pedía además
+  // `waiverDocUrl` y dejaba en «parcial · sin documento (PDF)» a toda
+  // experiencia con el deslinde generado, que es el camino normal. Misma regla
+  // que `deslindeListo` (lib/experiences/flujo-venta.ts): activo y con cláusulas.
+  const okDeslinde = !!r?.active && clausulas > 0;
   items.push({
     id: "deslinde",
     titulo: "Deslinde",
     detalle: okDeslinde
-      ? `Activo · ${clausulas} cláusulas · con documento`
-      : [
-          r?.active ? null : "sin activar",
-          clausulas ? null : "sin cláusulas",
-          has(r?.waiverDocUrl) ? null : "sin documento (PDF)",
-        ]
-          .filter(Boolean)
-          .join(" · "),
+      ? `Activo · ${clausulas} cláusulas`
+      : [r?.active ? null : "sin activar", clausulas ? null : "sin cláusulas"].filter(Boolean).join(" · "),
     estado: okDeslinde ? "ok" : r?.active || clausulas ? "parcial" : "falta",
     ancla: "#s15",
     desbloquea: "Publicar y COBRAR: sin deslinde completo la venta está bloqueada",
